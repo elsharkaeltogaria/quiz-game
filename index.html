@@ -445,11 +445,12 @@
             <button class="chip sel" data-diff="medium">متوسط 😐</button>
             <button class="chip" data-diff="beast">وحش 👹</button>
           </div>
-          <label class="f-label">تصويت على الفئة الجاية 🗳️</label>
-          <div class="chips" id="vote-chips">
-            <button class="chip sel" data-vote="on">مفعّل — تصويت كل ٣ أسئلة</button>
-            <button class="chip" data-vote="off">مقفول</button>
+          <label class="f-label" style="display:none">تصويت على الفئة الجاية 🗳️</label>
+          <div class="chips" id="vote-chips" style="display:none">
+            <button class="chip" data-vote="on">مفعّل — تصويت كل ٣ أسئلة</button>
+            <button class="chip sel" data-vote="off">مقفول</button>
           </div>
+          <p class="hint" style="margin-top:8px">الفئات بتتختار مرة واحدة هنا قبل الماتش، وبعدين الأسئلة بتمشي ورا بعض على طول من غير وقفات اختيار في النص — زي كَلَك بالظبط.</p>
           <label class="f-label">طريقة اللعب</label>
           <div class="chips" id="team-chips">
             <button class="chip sel" data-team="solo">كل واحد لنفسه</button>
@@ -985,6 +986,185 @@
       { q: "أسرع هدف في تاريخ كأس العالم اتسجل بعد كام ثانية؟", answer: 11, unit: "ثانية", cat: "football" },
       { q: "فيلم «تيتانيك» مدته كام دقيقة تقريبًا؟", answer: 195, unit: "دقيقة", cat: "films" }
     ];
+
+    /* ===== توسيعة كبيرة لبنك الأسئلة — أسئلة جديدة لكل فئة، عشان مع ذاكرة عدم التكرار عبر الماتشات كل مرة يطلع جديد فعلًا ===== */
+    QUESTIONS.push(
+      { q: "كم عدد أيام السنة الكبيسة؟", a: ["٣٦٥", "٣٦٦", "٣٦٤", "٣٦٠"], c: 1 },
+      { q: "ما هي عملة اليابان؟", a: ["اليوان", "الوون", "الين", "الدولار"], c: 2 },
+      { q: "ما هي أكبر قارة في العالم من حيث المساحة؟", a: ["أفريقيا", "آسيا", "أوروبا", "أمريكا الشمالية"], c: 1 },
+      { q: "من يُنسب إليه اختراع الهاتف؟", a: ["توماس إديسون", "غراهام بيل", "ماركوني", "نيكولا تسلا"], c: 1 },
+      { q: "كم عدد حروف الأبجدية العربية؟", a: ["٢٦", "٢٧", "٢٨", "٢٩"], c: 2 },
+      { q: "ما هي العاصمة الفعلية لسويسرا؟", a: ["زيورخ", "جنيف", "برن", "لوزان"], c: 2 },
+      { q: "ما هو أسرع طائر في العالم عند الانقضاض؟", a: ["النسر", "الصقر الشاهين", "الخفاش", "السنونو"], c: 1 },
+      { q: "كم عدد لاعبي فريق كرة السلة داخل الملعب؟", a: ["٤", "٥", "٦", "٧"], c: 1 },
+      { q: "ما هو أول عنصر في الجدول الدوري؟", a: ["الهيليوم", "الأكسجين", "الهيدروجين", "الكربون"], c: 2 },
+      { q: "خلط اللونين الأزرق والأصفر بيدي لون إيه؟", a: ["برتقالي", "أخضر", "بنفسجي", "بني"], c: 1 }
+    );
+    CAT_BANK.geography.push(
+      { q: "ما هي عاصمة تركيا؟", a: ["أنقرة", "إسطنبول", "إزمير", "بورصة"], c: 0 },
+      { q: "ما هي أكبر صحراء حارة في العالم؟", a: ["الصحراء الكبرى", "الربع الخالي", "صحراء كالاهاري", "صحراء غوبي"], c: 0 },
+      { q: "ما هي عاصمة إسبانيا؟", a: ["مدريد", "برشلونة", "فالنسيا", "إشبيلية"], c: 0 },
+      { q: "نهر الأمازون بيصب في أي محيط؟", a: ["المحيط الأطلسي", "المحيط الهادئ", "المحيط الهندي", "المحيط المتجمد"], c: 0 },
+      { q: "جبل كليمنجارو موجود في أي دولة؟", a: ["كينيا", "تنزانيا", "أوغندا", "إثيوبيا"], c: 1 },
+      { q: "ما هي عاصمة كوريا الجنوبية؟", a: ["بيونغ يانغ", "سيول", "بوسان", "طوكيو"], c: 1 },
+      { q: "مضيق جبل طارق بيفصل بين أي بلدين؟", a: ["فرنسا والجزائر", "إسبانيا والمغرب", "إيطاليا وتونس", "تركيا واليونان"], c: 1 },
+      { q: "ما هي أكبر جزيرة في العالم؟", a: ["مدغشقر", "بورنيو", "غرينلاند", "سومطرة"], c: 2 },
+      { q: "ما هي عاصمة الأرجنتين؟", a: ["سانتياغو", "ليما", "بوينس آيرس", "مونتيفيديو"], c: 2 },
+      { q: "قناة بنما بتربط بين محيطين — أي اتنين؟", a: ["الأطلسي والهندي", "الهندي والهادئ", "الأطلسي والهادئ", "المتوسط والأحمر"], c: 2 }
+    );
+    CAT_BANK.literature.push(
+      { q: "من كتب رواية «موسم الهجرة إلى الشمال»؟", a: ["الطيب صالح", "نجيب محفوظ", "غسان كنفاني", "الطاهر بن جلون"], c: 0 },
+      { q: "من مؤلف رواية «دون كيخوته»؟", a: ["وليم شكسبير", "ميغيل دي سرفانتس", "فيكتور هوغو", "غوته"], c: 1 },
+      { q: "ديوان «الشوقيات» لمين من الشعراء؟", a: ["حافظ إبراهيم", "أحمد شوقي", "محمود سامي البارودي", "خليل مطران"], c: 1 },
+      { q: "من كتب رواية «رجال في الشمس»؟", a: ["إميل حبيبي", "جبرا إبراهيم جبرا", "غسان كنفاني", "حنّا مينة"], c: 2 },
+      { q: "حكايات «ألف ليلة وليلة» أصولها من تراث مين؟", a: ["اليابان", "أوروبا الوسطى", "الهند وفارس والعالم العربي", "أمريكا الجنوبية"], c: 2 },
+      { q: "من صاحبة رواية «ذاكرة الجسد»؟", a: ["أحلام مستغانمي", "لطيفة الزيات", "رضوى عاشور", "إنعام كجه جي"], c: 0 },
+      { q: "قصيدة «البردة» الشهيرة في مدح النبي ﷺ كتبها مين؟", a: ["ابن الفارض", "الإمام البوصيري", "المتنبي", "أبو نواس"], c: 1 },
+      { q: "من مؤلف مسرحية «مدرسة المشاغبين»؟", a: ["علي سالم", "سعد الدين وهبة", "ألفريد فرج", "يوسف إدريس"], c: 0 }
+    );
+    CAT_BANK.history.push(
+      { q: "معركة حطين سنة ١١٨٧ قادها مين ضد الصليبيين؟", a: ["عمرو بن العاص", "صلاح الدين الأيوبي", "سيف الدين قطز", "الظاهر بيبرس"], c: 1 },
+      { q: "الحرب العالمية التانية انتهت سنة كام؟", a: ["١٩٤٣", "١٩٤٤", "١٩٤٥", "١٩٤٧"], c: 2 },
+      { q: "أول دستور مصري حديث صدر سنة كام؟", a: ["١٨٨٢", "١٩٢٣", "١٩٥٢", "١٩٧١"], c: 1 },
+      { q: "بناء السد العالي في أسوان بدأ سنة كام؟", a: ["١٩٥٢", "١٩٥٦", "١٩٦٠", "١٩٧٠"], c: 2 },
+      { q: "الإسكندر الأكبر أسس مدينة الإسكندرية سنة كام قبل الميلاد؟", a: ["٣٣١ ق.م", "١٢٠ ق.م", "٣٠ ق.م", "٢٠٠ م"], c: 0 },
+      { q: "ثورة يوليو في مصر قامت سنة كام؟", a: ["١٩١٩", "١٩٣٦", "١٩٥٢", "١٩٧٣"], c: 2 },
+      { q: "اتفاقيات كامب ديفيد اتوقعت سنة كام؟", a: ["١٩٧٧", "١٩٧٨", "١٩٨٢", "١٩٩٣"], c: 1 },
+      { q: "فتح القسطنطينية سنة ١٤٥٣ كان على يد مين؟", a: ["صلاح الدين الأيوبي", "محمد الفاتح", "سليم الأول", "عمر بن الخطاب"], c: 1 }
+    );
+    CAT_BANK.science.push(
+      { q: "ما هو الرمز الكيميائي للصوديوم؟", a: ["So", "Na", "Sd", "Po"], c: 1 },
+      { q: "سرعة الصوت في الهواء كام متر في الثانية تقريبًا؟", a: ["١٥٠", "٣٤٣", "١٠٠٠", "٣٠٠ ألف"], c: 1 },
+      { q: "ما هو أكبر عضو في جسم الإنسان؟", a: ["الكبد", "الجلد", "الرئة", "القلب"], c: 1 },
+      { q: "ما هي وحدة قياس المقاومة الكهربائية؟", a: ["الفولت", "الأمبير", "الأوم", "الواط"], c: 2 },
+      { q: "كوكب المريخ لونه أحمر بسبب إيه؟", a: ["غبار الكبريت", "أكسيد الحديد (الصدأ)", "انعكاس ضوء الشمس", "غاز الميثان"], c: 1 },
+      { q: "الحمض النووي DNA شكله عامل ازاي؟", a: ["خط مستقيم", "حلزون مزدوج", "دائرة مغلقة", "مثلث"], c: 1 },
+      { q: "ما هو أقرب نجم إلى الأرض؟", a: ["الشمس", "بروكسيما سنتوري", "سيريوس", "نجم الشمال"], c: 0 },
+      { q: "درجة تجمد الماء كام درجة مئوية؟", a: ["٠", "١٠", "−٥", "٢"], c: 0 },
+      { q: "كم عدد أوجه المكعب؟", a: ["٤", "٥", "٦", "٨"], c: 2 }
+    );
+    CAT_BANK.football.push(
+      { q: "مين فاز بكأس العالم ٢٠١٨؟", a: ["ألمانيا", "فرنسا", "كرواتيا", "البرازيل"], c: 1 },
+      { q: "نادي الزمالك اتأسس سنة كام؟", a: ["١٩٠٧", "١٩١١", "١٩٠٩", "١٩٢٠"], c: 1 },
+      { q: "محمد صلاح بدأ مشواره الأوروبي مع أي نادي؟", a: ["بازل السويسري", "تشيلسي", "فيورنتينا", "روما"], c: 0 },
+      { q: "كأس الأمم الأفريقية ٢٠١٩ اتلعبت في أي دولة؟", a: ["الكاميرون", "مصر", "المغرب", "السنغال"], c: 1 },
+      { q: "النادي الأهلي فاز بدوري أبطال أفريقيا كام مرة لحد ٢٠٢٤؟", a: ["١٠", "١١", "١٢", "٩"], c: 2 },
+      { q: "مين الهداف التاريخي لكأس العالم؟", a: ["رونالدو البرازيلي", "ميروسلاف كلوزه", "ليونيل ميسي", "بيليه"], c: 1 },
+      { q: "ملعب ويمبلي الشهير موجود في أي مدينة؟", a: ["مانشستر", "ليفربول", "لندن", "برمنجهام"], c: 2 },
+      { q: "أول منتخب عربي وصل نص نهائي كأس العالم هو مين؟", a: ["مصر", "السعودية", "المغرب", "الجزائر"], c: 2 }
+    );
+    CAT_BANK.films.push(
+      { q: "فيلم «الأفوكاتو» من بطولة مين؟", a: ["عادل إمام", "أحمد زكي", "محمود عبد العزيز", "نور الشريف"], c: 0 },
+      { q: "من أخرج فيلم «الكيت كات»؟", a: ["يوسف شاهين", "داود عبد السيد", "محمد خان", "خيري بشارة"], c: 1 },
+      { q: "فيلم «أفاتار» من إخراج مين؟", a: ["ستيفن سبيلبرغ", "جيمس كاميرون", "كريستوفر نولان", "ريدلي سكوت"], c: 1 },
+      { q: "فيلم «بين القصرين» مأخوذ عن ثلاثية مين؟", a: ["توفيق الحكيم", "نجيب محفوظ", "يوسف السباعي", "إحسان عبد القدوس"], c: 1 },
+      { q: "من بطلة فيلم «دعاء الكروان»؟", a: ["سعاد حسني", "فاتن حمامة", "مريم فخر الدين", "هند رستم"], c: 1 },
+      { q: "فيلم «الفيل الأزرق» من بطولة مين؟", a: ["أحمد عز", "كريم عبد العزيز", "أمير كرارة", "محمد رمضان"], c: 1 },
+      { q: "من بطلة فيلم «حسن ونعيمة»؟", a: ["سعاد حسني", "شادية", "فاتن حمامة", "مديحة يسري"], c: 0 },
+      { q: "أول فيلم في سلسلة «هاري بوتر» أخرجه مين؟", a: ["كريس كولومبوس", "ألفونسو كوارون", "ديفيد ييتس", "مايك نيويل"], c: 0 }
+    );
+    CAT_BANK.egyptian.push(
+      { q: "أكمل المثل: «القرش الأبيض ينفع في اليوم…»", a: ["الأسود", "الأحمر", "الطويل", "الصعب"], c: 0 },
+      { q: "الفسيخ المصري بيتعمل أساسًا من سمك إيه؟", a: ["البوري", "البلطي", "الماكريل", "السردين"], c: 0 },
+      { q: "أكمل المثل: «ابن الوز…»", a: ["عوّام", "غوّاص", "صيّاد", "راقص"], c: 0 },
+      { q: "شم النسيم بييجي تاني يوم بعد أي عيد؟", a: ["راس السنة", "عيد القيامة", "عيد الفطر", "المولد النبوي"], c: 1 },
+      { q: "«الممبار» هو عبارة عن إيه؟", a: ["كبدة متبلة", "أمعاء محشية بالرز", "لحم مفروم", "كرشة مطبوخة"], c: 1 },
+      { q: "أكمل المثل: «اللي ميعرفش يقول…»", a: ["عدس", "فول", "بصل", "ثوم"], c: 0 },
+      { q: "في إسكندرية، الطعمية مشهورة باسم تاني هو إيه؟", a: ["الفلافل", "الكفتة", "الحواوشي", "البصارة"], c: 0 },
+      { q: "أغنية «يا مسهرني» غنتها مين؟", a: ["أم كلثوم", "فيروز", "وردة", "نجاة الصغيرة"], c: 0 }
+    );
+    CAT_BANK.weird.push(
+      { q: "حقيقة غريبة: قلب الحوت الأزرق حجمه يقارب حجم إيه؟", a: ["سيارة صغيرة", "كرة قدم", "بطيخة", "تلفزيون"], c: 0 },
+      { q: "حقيقة غريبة: الإنسان والزرافة عندهما نفس عدد فقرات الرقبة — كام فقرة؟", a: ["٧", "١٠", "٥", "١٢"], c: 0 },
+      { q: "حقيقة غريبة: الموز بيشارك الإنسان نسبة من حمضه النووي — كام تقريبًا؟", a: ["٥٠٪ تقريبًا", "٥٪", "٩٩٪", "٠٪"], c: 0 },
+      { q: "حقيقة غريبة: دم الأخطبوط لونه إيه؟", a: ["أزرق", "أحمر", "أخضر", "شفاف"], c: 0 },
+      { q: "حقيقة غريبة: أظافر الإيد بتنمو مقارنة بأظافر الرجل ازاي؟", a: ["أسرع منها", "أبطأ منها", "بنفس السرعة", "مبتنموش خالص"], c: 0 },
+      { q: "حقيقة غريبة: سرعة العطسة ممكن توصل لكام كيلومتر في الساعة تقريبًا؟", a: ["١٦٠", "١٠", "٥٠", "٥٠٠"], c: 0 },
+      { q: "حقيقة غريبة: الفشار زمان كان بيستخدم في إيه قبل ما يبقى سناك؟", a: ["زينة وحشو", "وقود", "عملة", "دواء"], c: 0 },
+      { q: "حقيقة غريبة: أي جزء في جسم الإنسان بصمته فريدة زي بصمة الصباع؟", a: ["اللسان", "الأذن", "الشعر", "الضفر"], c: 0 }
+    );
+    CAT_BANK.pics.push(
+      { q: "العلم اللي في الصورة ده علم أي دولة؟", img: "🇮🇹", a: ["إيطاليا", "المكسيك", "المجر", "بلغاريا"], c: 0 },
+      { q: "العلم اللي في الصورة ده علم أي دولة؟", img: "🇩🇪", a: ["بلجيكا", "ألمانيا", "رومانيا", "النمسا"], c: 1 },
+      { q: "العلم اللي في الصورة ده علم أي دولة؟", img: "🇸🇦", a: ["السعودية", "باكستان", "أفغانستان", "موريتانيا"], c: 0 },
+      { q: "العلم اللي في الصورة ده علم أي دولة؟", img: "🇰🇷", a: ["اليابان", "الصين", "كوريا الجنوبية", "تايلاند"], c: 2 },
+      { q: "المَعلم اللي في الصورة ده إيه؟", img: "🗿", a: ["تماثيل مواي في جزيرة القيامة", "أبو الهول", "تمثال الحرية", "الكولوسيوم"], c: 0 },
+      { q: "المَعلم اللي في الصورة ده (بوابة توري) موجود في أي دولة؟", img: "⛩️", a: ["الصين", "اليابان", "كوريا", "تايلاند"], c: 1 },
+      { q: "العلم اللي في الصورة ده علم أي دولة؟", img: "🇦🇷", a: ["أوروغواي", "الأرجنتين", "اليونان", "فنلندا"], c: 1 },
+      { q: "المَعلم اللي في الصورة ده (بيج بن) موجود في أي مدينة؟", img: "🕰️", a: ["باريس", "لندن", "برلين", "مدريد"], c: 1 }
+    );
+    CAT_BANK.cartoon.push(
+      { q: "في «توم وجيري»، جيري هو إيه؟", a: ["قط", "فأر", "كلب", "عصفور"], c: 1 },
+      { q: "في فيلم «الأسد الملك»، اسم الأسد الصغير بطل الفيلم إيه؟", a: ["نالا", "سيمبا", "سكار", "موفاسا"], c: 1 },
+      { q: "في «بوكيمون»، رفيق آش الدائم وأشهر بوكيمون هو مين؟", a: ["بيكاتشو", "تشارمندر", "سكويرتل", "بولباسور"], c: 0 },
+      { q: "في كرتون «غراندايزر»، اسم بطل الروبوت وقائده إيه؟", a: ["كوجي كابوتو", "دايسكي", "هيكارو", "دكتور أمون"], c: 1 },
+      { q: "مسلسل «سالي» مأخوذ عن رواية اسمها إيه؟", a: ["الأميرة الصغيرة", "البؤساء", "أوليفر تويست", "هايدي"], c: 0 },
+      { q: "في «سبونج بوب»، صاحب مطعم مقرمشات سلطع اسمه إيه؟", a: ["مستر سلطع", "شفيق", "بلانكتون", "بسيط"], c: 0 },
+      { q: "في «دراغون بول»، اسم البطل الرئيسي إيه؟", a: ["فيجيتا", "غوكو", "غوهان", "بيكولو"], c: 1 },
+      { q: "في كرتون «ريمي»، ريمي بيسافر وبيشتغل في إيه؟", a: ["عروض موسيقية في الشارع مع فيتاليس", "فريق كورة", "مدرسة داخلية", "سفينة صيد"], c: 0 }
+    );
+    CAT_BANK.food.push(
+      { q: "البصارة المصرية بتتعمل أساسًا من إيه؟", a: ["الفول المدشوش والخضرة", "الحمص", "العدس الأصفر", "اللوبيا"], c: 0 },
+      { q: "الكبدة الإسكندراني بتتميز بإيه؟", a: ["الثوم والفلفل والكمون", "السكر والقرفة", "الطحينة بس", "الخل والبصل بس"], c: 0 },
+      { q: "الرز بلبن بيتقدم عادة ازاي؟", a: ["سخن مولع", "بارد", "مقلي", "مشوي"], c: 1 },
+      { q: "الكنافة والقطايف بيتاكلوا أكتر في أي شهر؟", a: ["رمضان", "محرم", "شعبان", "ذو الحجة"], c: 0 },
+      { q: "ورق الكرنب للمحشي بيتحضر ازاي قبل اللف؟", a: ["بيتسلق شوية عشان يطرى", "بيتحمر", "بيتجمد", "بيتلف ناشف"], c: 0 },
+      { q: "شوربة العدس لونها الأصفر جاي من إيه؟", a: ["العدس الأصفر", "العدس البني", "الفاصوليا", "الحمص"], c: 0 },
+      { q: "الفول المدمس بيحتاج إيه عشان يستوي؟", a: ["قلي سريع", "تدميس على نار هادية ساعات", "شوي", "تجميد"], c: 1 },
+      { q: "الملوخية الخضرا بتتقطع بإيه تقليديًا؟", a: ["المخرطة", "الخلاط دايمًا", "المبشرة", "المقص"], c: 0 }
+    );
+    CAT_BANK.proverbs.push(
+      { q: "أكمل المثل: «إيد لوحدها ما…»", a: ["تسقّفش", "تكتبش", "تاكلش", "تمشيش"], c: 0 },
+      { q: "أكمل المثل: «اللي فات…»", a: ["مات", "رجع", "بيتكرر", "بيتعوض"], c: 0 },
+      { q: "أكمل المثل: «على نفسها جنت…»", a: ["براقش", "الفرخة", "القطة", "النملة"], c: 0 },
+      { q: "أكمل المثل: «اسأل مجرب ولا تسأل…»", a: ["طبيب", "حكيم", "خبير", "معلم"], c: 0 },
+      { q: "أكمل المثل: «الطيور على أشكالها…»", a: ["تقع", "تطير", "تغني", "تهاجر"], c: 0 },
+      { q: "أكمل المثل: «خير الأمور…»", a: ["الوسط", "أولها", "آخرها", "أسرعها"], c: 0 },
+      { q: "أكمل المثل: «الصديق وقت…»", a: ["الضيق", "الفرح", "السفر", "الشغل"], c: 0 },
+      { q: "أكمل المثل: «من حفر حفرة لأخيه…»", a: ["وقع فيها", "عدّاها", "ردمها", "نسيها"], c: 0 }
+    );
+    CAT_BANK.stars.push(
+      { q: "مين لقبه «موسيقار الأجيال»؟", a: ["محمد عبد الوهاب", "رياض السنباطي", "بليغ حمدي", "كمال الطويل"], c: 0 },
+      { q: "مين لقبها «دلوعة الشاشة» و«معبودة الجماهير»؟", a: ["شادية", "فاتن حمامة", "سعاد حسني", "ليلى مراد"], c: 0 },
+      { q: "مين الفنان اللي اشتهر بالمونولوجات الكوميدية ولقبه «أبو ضحكة جنان»؟", a: ["إسماعيل ياسين", "عبد المنعم مدبولي", "فؤاد المهندس", "عادل إمام"], c: 0 },
+      { q: "مين لقبه «قيصر الغناء العربي»؟", a: ["كاظم الساهر", "هاني شاكر", "جورج وسوف", "راغب علامة"], c: 0 },
+      { q: "مين لقبه «سلطان الطرب»؟", a: ["جورج وسوف", "كاظم الساهر", "عمرو دياب", "تامر حسني"], c: 0 },
+      { q: "مين لقبه «الكينج» في الغناء المصري؟", a: ["محمد منير", "علي الحجار", "مدحت صالح", "إيهاب توفيق"], c: 0 },
+      { q: "المطربة نجاة الصغيرة هي أخت مين من الفنانات؟", a: ["سعاد حسني", "شادية", "فاتن حمامة", "ليلى مراد"], c: 0 },
+      { q: "حارس مرمى مصر التاريخي عصام الحضري لقبه إيه؟", a: ["السد العالي", "الوحش", "الأخطبوط", "الجبل"], c: 0 }
+    );
+    CAT_BANK.players.push(
+      { q: "سؤال عن الشلة: مين بيصور الأكل من ٣ زوايا قبل ما ياكل؟", a: ["اللي بيقول «استنى متاكلش»", "اللي بياكل على طول", "اللي مبيحبش الأكل أصلًا", "اللي بيطلب سلطة بس"], c: 0 },
+      { q: "سؤال عن الشلة: «أنا ٥ دقايق وأوصل» من واحد لسه في البيت معناها الحقيقي إيه؟", a: ["قدامه نص ساعة على الأقل", "هو تحت البيت فعلًا", "هو في الطريق من بدري", "هو وصل قبلك"], c: 0 },
+      { q: "سؤال عن الشلة: مين بيكسب دايمًا في لعبة «مين هيشيل الليلة»؟", a: ["اللي بيختفي في الحمام وقت الحساب", "اللي بيدفع أول واحد", "اللي بيحاسب بالكارت", "اللي جايب فكة"], c: 0 },
+      { q: "سؤال عن الشلة: أول واحد بيقول «النت عندي وحش» في نص الجيم بيبقى غالبًا إيه؟", a: ["خسران وعايز حجة", "كسبان بفرق كبير", "لسه داخل الجيم", "بيتفرج بس"], c: 0 },
+      { q: "سؤال عن الشلة: مين عنده صور محرجة للشلة كلها من ٢٠١٩؟", a: ["اللي موبايله مليان ومبيحذفش حاجة", "اللي بيبدل موبايله كل سنة", "اللي مبيصورش", "اللي ذاكرته دايمًا كاملة"], c: 0 },
+      { q: "سؤال عن الشلة: «هنلعب جيم واحد بس» بتتحول عادة لكام جيم؟", a: ["٥ أجيام على الأقل", "جيم واحد فعلًا", "نص جيم", "جيمين بالعدد"], c: 0 },
+      { q: "سؤال عن الشلة: مين بيقرأ الرسايل من بره ومبيردش غير بعد يومين؟", a: ["اللي عامل نفسه مشغول أوي", "اللي بيرد في ثواني", "اللي مبيفتحش واتساب", "اللي بيتصل على طول"], c: 0 },
+      { q: "سؤال عن الشلة: الجملة اللي معناها «أنا مفلس» من غير ما يقولها هي إيه؟", a: ["«أنا ماشي على الحديدة اليومين دول»", "«أنا معايا فلوس زيادة»", "«الحساب عليا»", "«اطلبوا اللي انتوا عايزينه»"], c: 0 }
+    );
+    CAT_BANK.chemistry.push(
+      { q: "كيمياء: ما هو الرمز الكيميائي للحديد؟", a: ["Fe", "Ir", "Fd", "In"], c: 0 },
+      { q: "كيمياء: المحلول الحمضي بيكون الـpH بتاعه كام؟", a: ["أقل من ٧", "٧ بالظبط", "أكبر من ٧", "١٤"], c: 0 },
+      { q: "كيمياء: أي عنصر من دول غاز نبيل (خامل)؟", a: ["الهيليوم", "الأكسجين", "الهيدروجين", "الكلور"], c: 0 },
+      { q: "كيمياء: ما هي الصيغة الكيميائية لغاز الميثان؟", a: ["CH₄", "C₂H₆", "CO₂", "CH₃OH"], c: 0 },
+      { q: "كيمياء: وحدة قياس الكتلة المولية هي إيه؟", a: ["جم/مول", "مول/لتر", "لتر", "جم بس"], c: 0 },
+      { q: "كيمياء: تفاعل التعادل بين حمض وقاعدة بينتج إيه؟", a: ["ملح وماء", "غاز بس", "حمض جديد", "قاعدة جديدة"], c: 0 },
+      { q: "كيمياء: شحنة الإلكترون عاملة ازاي؟", a: ["سالبة", "موجبة", "متعادلة", "مزدوجة"], c: 0 },
+      { q: "كيمياء: ورقة عباد الشمس الزرقا في المحلول الحمضي بتتحول لأي لون؟", a: ["للأحمر", "للأخضر", "للأسود", "بتفضل زرقا"], c: 0 },
+      { q: "كيمياء: كم عدد البروتونات في ذرة الكربون؟", a: ["٦", "١٢", "٤", "٨"], c: 0 }
+    );
+    NUMBER_QUESTIONS.push(
+      { q: "ارتفاع برج إيفل كام متر تقريبًا؟", answer: 330, unit: "متر", cat: "geography" },
+      { q: "عدد أيام السنة العادية كام يوم؟", answer: 365, unit: "يوم", cat: "general" },
+      { q: "سرعة الصوت في الهواء كام متر في الثانية تقريبًا؟", answer: 343, unit: "م/ث", cat: "science" },
+      { q: "طول ملعب كرة القدم الرسمي كام متر تقريبًا؟", answer: 105, unit: "متر", cat: "football" },
+      { q: "عدد سور القرآن الكريم كام سورة؟", answer: 114, unit: "سورة", cat: "general" },
+      { q: "ارتفاع جبل إيفرست كام متر تقريبًا؟", answer: 8848, unit: "متر", cat: "geography" },
+      { q: "وزن الفيل الأفريقي البالغ كام كيلوجرام تقريبًا؟ (بالآلاف)", answer: 6, unit: "ألف كجم", cat: "weird" },
+      { q: "عدد لاعبي فريق كرة اليد داخل الملعب كام لاعب؟", answer: 7, unit: "لاعب", cat: "football" }
+    );
+
     /* ===== معرّف ثابت لكل سؤال (id) — بيفرّق أسئلة الأعلام والمعالم اللي نصها واحد وفرقها الصورة، وبيمنع التكرار وبيبني عليه الإحصائيات ومراجعة الغلطات وتحدي بلينك ===== */
     (function assignQuestionIds() {
       function tag(list, prefix) { list.forEach(function (it, i) { if (!it.id) it.id = prefix + "-" + (i + 1); }); }
@@ -1122,15 +1302,33 @@
       list.forEach(function (it) { var k = it.id || it.q; if (seen[k] || (exclude && exclude[k])) return; seen[k] = 1; out.push(it); });
       return out;
     }
+    /* ===== ذاكرة الأسئلة عبر الماتشات (على الجهاز) — اللعبة تفتكر كل سؤال اتلعب قبل كده وتتجنبه،
+       ومفيش إعادة إلا لو أسئلة الفئة خلصت فعلًا على مستوى كل الماتشات، وساعتها تبدأ دورة جديدة ===== */
+    var SEEN_KEY = "tc_seen_q_v2";
+    function loadPersistSeen() { try { var raw = window.localStorage.getItem(SEEN_KEY); var arr = raw ? JSON.parse(raw) : []; var m = {}; (arr || []).forEach(function (id) { if (id) m[id] = 1; }); return m; } catch (e) { return {}; } }
+    function savePersistSeen(m) { try { window.localStorage.setItem(SEEN_KEY, JSON.stringify(Object.keys(m))); } catch (e) {} }
+    function markQuestionsSeen(ids) { if (!ids || !ids.length) return; var m = loadPersistSeen(); var changed = false; ids.forEach(function (id) { if (id && !m[id]) { m[id] = 1; changed = true; } }); if (changed) savePersistSeen(m); }
     function pickQuestions(st) {
       st = st || SET;
       var requested = st.totalQ;
       Q_TIME = st.mode === "speed" ? 5000 : st.qTime * 1000;
       var exclude = {};
       (st.excludeIds || []).forEach(function (id) { if (id) exclude[id] = 1; });
-      var mcqs = shuffle(dedupeById(mcqPool(st.cats), exclude));
-      var nums = shuffle(dedupeById(NUMBER_QUESTIONS.filter(function (n) { return st.cats.indexOf(n.cat) >= 0 || n.cat === "general"; }), exclude));
-      if (!nums.length) nums = shuffle(dedupeById(NUMBER_QUESTIONS, exclude));
+      /* ترتيب الذاكرة: اللي لسه متلعبش على الجهاز ده بيتقدم الأول، واللي اتلعب قبل كده بييجي في الآخر —
+         فالماتش الجديد بيبدأ دايمًا من أسئلة جديدة، ومفيش سؤال بيرجع إلا لو البنك كله اتلعب */
+      var persistSeen = st.persist === false ? {} : loadPersistSeen();
+      var mcqAll = dedupeById(mcqPool(st.cats), exclude);
+      var numAll = dedupeById(NUMBER_QUESTIONS.filter(function (n) { return st.cats.indexOf(n.cat) >= 0 || n.cat === "general"; }), exclude);
+      if (!numAll.length) numAll = dedupeById(NUMBER_QUESTIONS, exclude);
+      var mcqUnseen = mcqAll.filter(function (it) { return !(it.id && persistSeen[it.id]); });
+      var mcqSeenOnly = mcqAll.filter(function (it) { return it.id && persistSeen[it.id]; });
+      var numUnseen = numAll.filter(function (it) { return !(it.id && persistSeen[it.id]); });
+      var numSeenOnly = numAll.filter(function (it) { return it.id && persistSeen[it.id]; });
+      var unseenMcqCount = mcqUnseen.length, unseenNumCount = numUnseen.length;
+      var mcqAllIds = mcqAll.map(function (it) { return it.id; }).filter(Boolean);
+      var numAllIds = numAll.map(function (it) { return it.id; }).filter(Boolean);
+      var mcqs = shuffle(mcqUnseen).concat(shuffle(mcqSeenOnly));
+      var nums = shuffle(numUnseen).concat(shuffle(numSeenOnly));
       var out = [], mi = 0, ni = 0;
       function nextMcq(asKalak) {
         if (mi >= mcqs.length) return null; /* ممنوع التكرار: اللي خلص خلص */
@@ -1154,11 +1352,23 @@
       TOTAL_Q = out.length;
       LAST_PICK = { requested: requested, actual: out.length, reduced: out.length < requested };
       if (out.length >= 5) { out[Math.floor(out.length / 2)].golden = true; }
+      if (st.persist !== false && out.length) {
+        /* سجّل أسئلة الماتش ده في الذاكرة الدائمة. ولو اضطرينا نعيد أسئلة اتلعبت قبل كده
+           (لأن اللي لسه متلعبش خلص على مستوى كل الماتشات) فدي بداية دورة جديدة:
+           نمسح تاريخ الفئة دي ونسجّل أسئلة الماتش ده بس كبداية للدورة */
+        var pickedMcq = 0, pickedNum = 0;
+        out.forEach(function (o) { if (o.type === "number") pickedNum++; else pickedMcq++; });
+        var seenMap = loadPersistSeen();
+        if (pickedMcq > unseenMcqCount) mcqAllIds.forEach(function (id) { delete seenMap[id]; });
+        if (pickedNum > unseenNumCount) numAllIds.forEach(function (id) { delete seenMap[id]; });
+        out.forEach(function (o) { if (o.id) seenMap[o.id] = 1; });
+        savePersistSeen(seenMap);
+      }
       return out;
     }
     function pickOneFromCat(cat, typeMode, excludeIds, keepGolden) {
       var keepT = TOTAL_Q, keepQT = Q_TIME;
-      var fresh = pickQuestions({ mode: typeMode, cats: [cat], totalQ: 1, qTime: Math.round(keepQT / 1000) || 15, teams: false, excludeIds: excludeIds || [] });
+      var fresh = pickQuestions({ mode: typeMode, cats: [cat], totalQ: 1, qTime: Math.round(keepQT / 1000) || 15, teams: false, persist: false, excludeIds: excludeIds || [] });
       TOTAL_Q = keepT; Q_TIME = keepQT;
       if (!fresh.length) return null;
       if (keepGolden) fresh[0].golden = true;
@@ -1169,6 +1379,16 @@
     function noteWrongFast(pl, elapsedMs, qText) { if (elapsedMs >= 0 && (pl.stats.wrongFastMs === null || pl.stats.wrongFastMs === undefined || elapsedMs < pl.stats.wrongFastMs)) { pl.stats.wrongFastMs = elapsedMs; pl.stats.wrongFastQ = qText || ""; } }
     function noteFarGuess(pl, guess, answer, qText) { if (answer > 0 && guess >= 0) { var r = Math.abs(guess - answer) / answer; if (r > (pl.stats.farRatio || 0)) { pl.stats.farRatio = r; pl.stats.farLabel = qText || ""; } } }
     function uid() { return "p" + Math.random().toString(36).slice(2, 9); }
+    /* معرّف ثابت للاعب على جهازه — عشان لو خرج ورجع تاني يرجع لنفس المقعد ونقطه بدل ما يتحسب لاعب جديد */
+    function myPlayerId() { try { var v = localStorage.getItem("tc_player_id_v1"); if (!v) { v = uid(); localStorage.setItem("tc_player_id_v1", v); } return v; } catch (e) { return uid(); } }
+    /* ذاكرة الأسئلة اللي اتلعبت قبل كده (على جهاز المضيف) — عشان السؤال ميتكررش في ماتشات تانية */
+    var SEEN_Q_KEY = "tc_seen_q_v1";
+    function loadSeenQ() { try { var v = JSON.parse(localStorage.getItem(SEEN_Q_KEY) || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
+    function saveSeenQ(list) { try { localStorage.setItem(SEEN_Q_KEY, JSON.stringify((list || []).slice(-400))); } catch (e) {} }
+    function recordSeenQ(items) { try { var seen = loadSeenQ(); var has = {}; seen.forEach(function (k) { has[k] = 1; }); (items || []).forEach(function (it) { var k = (it && (it.id || it.q)) || null; if (k && !has[k]) { has[k] = 1; seen.push(k); } }); saveSeenQ(seen); } catch (e) {} }
+    /* هوية ثابتة للاعب على الجهاز — بتفضل هي هي عبر الماتشات والفصل والرجوع، عشان اللي يفصل ويرجع يرجع لنفس مقعده ونقاطه */
+    var PLAYER_ID_KEY = "tc_player_id_v1";
+    function myPlayerId() { try { var v = window.localStorage.getItem(PLAYER_ID_KEY); if (!v) { v = uid() + uid(); window.localStorage.setItem(PLAYER_ID_KEY, v); } return v; } catch (e) { return uid() + uid(); } }
     function esc(s) { return String(s).replace(/[&<>"']/g, function (ch) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]; }); }
 
     /* ==================== UI helpers ==================== */
@@ -1825,10 +2045,11 @@
       if (bd) SET.botDiff = bd.getAttribute("data-diff");
       var vt = $("vote-chips") ? $("vote-chips").querySelector(".chip.sel") : null;
       if (vt) SET.vote = vt.getAttribute("data-vote") === "on";
+      SET.vote = false; /* مفيش تصويت على الفئة في نص الماتش — الفئات بتتختار مرة واحدة قبل الماتش بس */
       var lg = $("league-chips") ? $("league-chips").querySelector(".chip.sel") : null;
       if (lg) SET.league = lg.getAttribute("data-league") === "on";
       var hints = {
-        classic: "أسئلة اختيارية — مفيش سؤال بيتكرر في نفس الماتش، آخر ٣ أسئلة والسؤال الذهبي 🌟 نقطهم مضاعفة، اللي يجاوب غلط يختار فئة السؤال الجاي (وفي آخر ٣: صاحب المركز الأخير يختار)، وأسئلة الصور ليها ٥ ثواني زيادة.",
+        classic: "أسئلة اختيارية — مفيش سؤال بيتكرر في نفس الماتش ولا عبر الماتشات (اللعبة فاكرة اللي اتلعب على الجهاز لحد ما بنك الفئة يخلص فعلًا)، آخر ٣ أسئلة والسؤال الذهبي 🌟 نقطهم مضاعفة، وأسئلة الصور ليها ٥ ثواني زيادة. الفئات بتتختار قبل الماتش والأسئلة بتمشي ورا بعض من غير وقفات اختيار.",
         kalak: "في كَلَك: كل لاعب يكتب إجابة خدّاعة قريبة من الصح، وبعدين الكل يختار الصح من بين كل الإجابات — الصح بنقطتين، وكل لاعب تخدعه بنقطة.",
         number: "أسئلة أقرب رقم: الكل يخمّن رقم، واللي يقرّب للصح أكتر يكسب.",
         speed: "وضع السرعة ⚡: أسئلة ورا بعض، كل سؤال ٥ ثواني بس — ركّز واستغل الكومبو والمساعدات!",
@@ -1975,19 +2196,11 @@
         else { L.phase = "mcq"; localMcqTurn(); }
       };
       var proceed=function(){
+        /* تدفق مستمر زي كَلَك: لا تصويت على فئة، ولا اختيار من اللي غلط، ولا اختيار من الأخير —
+           الفئات اتختارت قبل الماتش والسؤال اللي بعده بييجي على طول */
         if(!L) return;
-        var voteDue = SET.vote && L.settings.vote && L.qIndex>0 && L.qIndex%3===0 && L.settings.mode!=="custom";
-        if (isLastThree(L.qIndex) && L.players.length > 1 && L.settings.mode !== "custom") {
-          var lpId = lastPlaceId(L.players);
-          if (lpId) { localChooserStep(lpId, "last", function(){ if(!L) return; if (voteDue) maybeVoteBeforeQuestion(L.qIndex, function(){ doStart(); }); else doStart(); }); return; }
-        }
-        if (L.nextChooser && !voteDue && L.settings.mode !== "custom") {
-          var chId = L.nextChooser; L.nextChooser = null;
-          localChooserStep(chId, "wrong", function(){ doStart(); });
-          return;
-        }
-        if (voteDue) { maybeVoteBeforeQuestion(L.qIndex, function(){ doStart(); }); }
-        else doStart();
+        L.nextChooser = null;
+        doStart();
       };
       if (L.qIndex > 0 && L.qIndex % 5 === 0 && L.standingsFor !== L.qIndex) {
         L.standingsFor = L.qIndex;
@@ -2471,7 +2684,13 @@
         client.on("connect", function () {
           opened = true;
           if (!settled) { settled = true; onReady(client); }
-          else if (O) { O.client = client; resubscribe(); }
+          else if (O) {
+            O.client = client; resubscribe();
+            /* الاتصال رجع بعد فصل لحظي: المضيف يبعت الحالة فورًا، والضيف يعرّف نفسه من جديد بنفس هويته فيرجع لمكانه ونقاطه بدل ما يختفي أو يتكرر */
+            if (O.isHost) broadcastState();
+            else if (O.isDisplay) { try { pub("join", { id: O.myId, name: "شاشة العرض", avatar: myAvatar(), display: true }); } catch (e) {} }
+            else { try { pub("join", { id: O.myId, name: myName(), avatar: myAvatar() }); } catch (e) {} }
+          }
         });
         client.on("error", function () { if (!opened && !settled) { try { client.end(true); } catch (e) {} tryNext(); } });
         client.on("message", function (t, payload) { handleMessage(t, payload); });
@@ -2482,7 +2701,7 @@
     function resubscribe() {
       if (!O || !O.client) return;
       if (O.isHost) { O.client.subscribe([topic(O.code, "join"), topic(O.code, "answer"), topic(O.code, "fake"), topic(O.code, "guess"), topic(O.code, "bye"), topic(O.code, "chat"), topic(O.code, "llreq")]); }
-      else { O.client.subscribe([topic(O.code, "state"), topic(O.code, "chat"), topic(O.code, "llres"), topic(O.code, "notice")]); }
+      else { O.client.subscribe([topic(O.code, "state"), topic(O.code, "chat"), topic(O.code, "llres"), topic(O.code, "notice"), topic(O.code, "ping")]); }
     }
     function pub(name, obj) { if (O && O.client && O.client.connected) O.client.publish(topic(O.code, name), JSON.stringify(obj)); }
 
@@ -2491,7 +2710,7 @@
       var st = { mode: SET.mode, cats: SET.cats.slice(), totalQ: SET.totalQ, qTime: SET.qTime, teams: SET.teams, botDiff: SET.botDiff, vote: SET.vote, league: SET.league };
       var name = myName();
       var code = newCode();
-      O = { isHost: true, code: code, myId: uid(), client: null,
+      O = { isHost: true, code: code, myId: myPlayerId(), client: null,
         players: [{ id: null, name: name, avatar: myAvatar(), score: 0, combo: 0, team: null, stats: newStats() }],
         phase: "lobby", settings: st, questions: null, qIndex: 0, deadline: 0, phaseDur: 15000,
         answers: {}, fakes: {}, pickOptions: [], correctIdx: -1, guesses: {}, gains: {},
@@ -2506,11 +2725,12 @@
         $("lobby-status").textContent = "الأوضة جاهزة — ابعت الكود لصحابك";
         broadcastState();
         O.stateTimer = setInterval(broadcastState, 3000);
+        startPingTimer();
       }, function (msg) { $("lobby-status").textContent = msg; $("lobby-status").classList.add("err"); setOnlineStatus(msg, true); });
     }
     function joinRoom(code) {
       var name = myName();
-      O = { isHost: false, code: code, myId: uid(), client: null,
+      O = { isHost: false, code: code, myId: myPlayerId(), client: null,
         players: [], phase: "connecting", settings: null, questions: null, qIndex: -1, deadline: 0, phaseDur: 15000,
         answers: {}, fakes: {}, pickOptions: [], correctIdx: -1, guesses: {}, gains: {},
         stateTimer: null, qTimer: null, started: false, joined: false, myPick: null, mySubmitted: "", lastStateAt: 0, llUsed: { fifty: false, extra: false, swap: false }, statsRecorded: false, qv: 0 };
@@ -2533,7 +2753,7 @@
       O.lastStateAt = Date.now();
       var iv = setInterval(function () {
         if (!O || O.isHost) { clearInterval(iv); return; }
-        if (Date.now() - O.lastStateAt > 12000 && O.phase !== "connecting") {
+        if (Date.now() - O.lastStateAt > 30000 && O.phase !== "connecting") {
           clearInterval(iv);
           toast("انقطع الاتصال بالمضيف — اللعبة انتهت");
           disconnectOnline(); show("screen-home");
@@ -2597,10 +2817,14 @@
       };
     }
     function broadcastState() { if (O && O.isHost) pub("state", buildState()); }
+    /* نبضة خفيفة من المضيف كل ٣ ثواني طول الجلسة (لوبي وماتش ونتائج) — بتطمن الضيوف إن المضيف عايش
+       فمحدش يخرج لوحده في نص سؤال طويل، وكانت غايبة أثناء الماتش فالضيوف كانوا بيخرجوا بعد كل سؤال */
+    function startPingTimer() { if (!O || !O.isHost) return; if (O.pingTimer) clearInterval(O.pingTimer); O.pingTimer = setInterval(function () { if (O && O.isHost) pub("ping", { at: Date.now() }); }, 3000); }
     function handleMessage(t, payload) {
       if (!O) return;
       var msg; try { msg = JSON.parse(payload.toString()); } catch (e) { return; }
       var parts = t.split("/"); var kind = parts[parts.length - 1];
+      if (kind === "ping") { if (!O.isHost) O.lastStateAt = Date.now(); return; }
       if (kind === "chat") { addChat(msg.name || "لاعب", msg.text || "", msg.id === O.myId, msg.mid, msg.avatar || null); return; }
       if (O.isHost) {
         if (kind === "join") hostOnJoin(msg);
@@ -2618,8 +2842,30 @@
     function hostOnJoin(msg) {
       if (!O || !msg.id) return;
       if (msg.display) { toast("اتصلت شاشة عرض كبيرة بالأوضة 📺"); broadcastState(); return; }
-      var exists = O.players.some(function (pl) { return pl.id === msg.id; });
-      if (!exists) {
+      var existsPl = O.players.filter(function (pl) { return pl.id === msg.id; })[0];
+      if (existsPl) {
+        /* نفس اللاعب رجع بنفس الهوية الثابتة — يفضل في مكانه بنفس نقاطه وإحصائياته، ونحدّث اسمه وشخصيته بس لو غيّرهم */
+        existsPl.name = String(msg.name || existsPl.name).slice(0, 16);
+        if (msg.avatar) existsPl.avatar = normalizeAvatar(msg.avatar);
+      }
+      if (!existsPl) {
+        /* فصل ورجع بهوية جديدة (متصفح تاني أو ذاكرة اتمسحت)؟ لو اسمه مطابق للاعب واحد موجود بس،
+           يرجع لمقعد اللاعب ده بنقاطه بدل ما يدخل لاعب جديد مكرر من الصفر */
+        var nameKey = String(msg.name || "").trim().toLowerCase();
+        var sameName = nameKey ? O.players.filter(function (pl) { return pl.id !== O.myId && String(pl.name || "").trim().toLowerCase() === nameKey; }) : [];
+        var reclaimed = false;
+        if (sameName.length === 1) {
+          var oldPl = sameName[0], oldId = oldPl.id;
+          oldPl.id = msg.id; if (msg.avatar) oldPl.avatar = normalizeAvatar(msg.avatar);
+          ["answers", "fakes", "guesses", "gains"].forEach(function (k) { if (O[k] && O[k][oldId] !== undefined) { O[k][msg.id] = O[k][oldId]; delete O[k][oldId]; } });
+          var reMid = "rejoin" + msg.id + Date.now();
+          var reText = oldPl.name + " فصل ورجع — رجع لنفس مكانه ونقاطه (" + arNum(oldPl.score) + " نقطة) 🔄";
+          toast(reText);
+          addChat("النظام", reText, false, reMid, null);
+          pub("chat", { mid: reMid, id: "sys", name: "النظام", avatar: null, text: reText });
+          reclaimed = true;
+        }
+        if (!reclaimed) {
         if (O.players.length >= MAX_PLAYERS) {
           // الأوضة موجودة بس مليانة — نقولها صراحة بدل ما اللاعب يفتكر الكود غلط
           pub("notice", { target: msg.id, type: "full" });
@@ -2636,6 +2882,7 @@
         var sysText = late ? (np.name + " دخل الأوضة والماتش شغال — هيلعب كلاعب من السؤال الحالي ⚡") : (np.name + " انضم للأوضة 👋");
         addChat("النظام", sysText, false, "sys" + msg.id + Date.now(), null);
         pub("chat", { mid: "sys" + msg.id + Date.now(), id: "sys", name: "النظام", avatar: null, text: sysText });
+        }
       }
       renderLobbyPlayers(); broadcastState();
       if (O.phase !== "lobby" && O.phase !== "finished") hostRender();
@@ -2683,7 +2930,8 @@
       O.llUsed = { fifty: false, extra: false, swap: false }; O.statsRecorded = false; O.qv = 0; O.leagueRecorded = false; resetMistakes(); LAST_MATCH = null; CURRENT_BLINK_LINK = "";
       O.nextChooser = null; O.chooserId = null;
       if (O.settings.league) { if (!O.series || O.series.done) O.series = { matchNo: 1, totals: {}, lastAddedFor: 0, done: false }; else if (O.series.lastAddedFor === O.series.matchNo && O.series.matchNo < SERIES_MATCHES) O.series.matchNo++; } else O.series = null;
-      clearInterval(O.stateTimer);
+      clearInterval(O.stateTimer); O.stateTimer = null;
+      startPingTimer(); /* نبضات المضيف بتفضل شغالة طول الماتش — ده اللي كان غايب وبيخلي الضيوف يفتكروا المضيف مات فيخرجوا بعد كل سؤال */
       show("screen-game");
       $("btn-quit-game").onclick = quitToHome;
       if (O.settings.mode === "custom") {
@@ -2938,23 +3186,11 @@
       }
       if (O.qIndex >= TOTAL_Q) { hostFinish(); return; }
       var toQuestion = function () { if (O) hostQuestion(); };
-      var toVote = function () {
-        if (!O) return;
-        if (O.settings.vote && O.qIndex > 0 && O.qIndex % 3 === 0 && O.settings.mode !== "custom") { hostVotePhase(toQuestion); return; }
-        toQuestion();
-      };
-      var toChooser = function () {
-        if (!O) return;
-        if (O.settings.mode === "custom") { toVote(); return; }
-        if (isLastThree(O.qIndex) && O.players.length > 1) {
-          var lpId = lastPlaceId(O.players);
-          if (lpId) { O.nextChooser = null; hostChooserPhase(lpId, "last", toVote); return; }
-        }
-        if (O.nextChooser) { var cid = O.nextChooser; O.nextChooser = null; hostChooserPhase(cid, "wrong", toVote); return; }
-        toVote();
-      };
-      if (O.qIndex % 5 === 0) { hostStandingsPhase(toChooser); return; }
-      toChooser();
+      /* تدفق مستمر زي كَلَك: مفيش تصويت على فئة كل ٣ أسئلة، ولا اختيار فئة من اللي غلط، ولا من صاحب المركز الأخير —
+         الفئات اتختارت من صاحب الأوضة قبل الماتش، والسؤال اللي بعده بييجي على طول (وقفة الترتيب كل ٥ أسئلة بس) */
+      O.nextChooser = null;
+      if (O.qIndex % 5 === 0) { hostStandingsPhase(toQuestion); return; }
+      toQuestion();
     }
     function hostFinish() {
       O.phase = "finished";
@@ -3002,7 +3238,9 @@
       prepareResultsExtras();
       (function () { if (!O.questions || !O.questions.length) { hideRatingBox(); return; } var cand = null; if (MY_MISTAKES.length) { var mq = MY_MISTAKES[0].q; cand = O.questions.filter(function (x) { return x.q === mq; })[0] || null; } if (!cand) cand = O.questions[Math.floor(Math.random() * O.questions.length)]; if (cand) showRatingBox({ id: cand.id || null, q: cand.q }, Date.now()); })();
       show("screen-results");
+      clearInterval(O.stateTimer);
       O.stateTimer = setInterval(broadcastState, 3000);
+      startPingTimer();
     }
     /* ---- Shared in-game rendering for host & guest ---- */
     function phaseKeyOf(msg) { return msg.phase + ":" + msg.qIndex; }
@@ -3162,18 +3400,23 @@
         else { $("lobby-status").textContent = "انضميت والماتش شغال — دخلت كلاعب وهتلعب من السؤال الحالي ⚡"; toast("دخلت متأخر بس هتلعب عادي من السؤال الحالي ⚡"); }
       }
       if (!O.isDisplay && O.joined && !me) {
-        // المضيف شالني من الأوضة (طرد أو تنظيف) — رسالة واضحة بدل ما أفضل تايه
+        /* حالة واحدة فاتتني في الطريق مش معناها طرد — منخرجش اللاعب إلا بعد ٣ حالات متتالية مش موجود فيها فعلًا،
+           وده بيمنع الخروج الغلط اللي كان بيحصل للاعبين في نص الماتش */
+        O.missingStrikes = (O.missingStrikes || 0) + 1;
+        if (O.missingStrikes < 3) return;
         disconnectOnline();
         show("screen-home");
         setOnlineStatus("المضيف طردك من الأوضة — لو ده بالغلط، اطلب منه كود أوضة جديدة", true);
         return;
       }
+      if (me) O.missingStrikes = 0;
       O.players = msg.players;
       var prevKey = O.phase + ":" + O.qIndex;
       O.phase = msg.phase; O.qIndex = msg.qIndex; O.deadline = msg.deadline || 0; O.phaseDur = msg.phaseDur || Q_TIME;
       O.answers = msg.picks || {}; O.gains = msg.gains || {};
       var newKey = msg.phase + ":" + msg.qIndex;
       if (prevKey !== newKey && msg.question && msg.question.golden && ["question", "fake", "pick", "number"].indexOf(msg.phase) >= 0) sfx("golden");
+      if (prevKey !== newKey && msg.question && msg.question.id) markQuestionsSeen([msg.question.id]); /* الضيف كمان يفتكر السؤال ده على جهازه عشان ميقابلوش تاني لما يلعب أو يستضيف */
       if (prevKey !== newKey) { O.myPick = null; if (msg.phase !== "fake" && msg.phase !== "number") O.inputFor = ""; if (msg.phase === "ccollect") { O.mySubmitted = ""; O.inputFor = ""; } if (msg.voteCats) O.voteCats = msg.voteCats; }
       if (msg.qv !== undefined && O.qv !== msg.qv) { O.qv = msg.qv; O.myPick = null; O.inputFor = ""; O.mySubmitted = ""; }
       if (msg.phase === "question" && msg.qIndex === 0 && prevKey.split(":")[0] === "finished") { O.llUsed = { fifty: false, extra: false, swap: false }; O.statsRecorded = false; resetMistakes(); LAST_MATCH = null; CURRENT_BLINK_LINK = ""; }
@@ -3232,7 +3475,7 @@
     function disconnectOnline() {
       if (!O) return;
       try { pub("bye", { id: O.myId }); } catch (e) {}
-      clearInterval(O.stateTimer); clearTimeout(O.qTimer); stopTimerUI(); hideInput(); hideGuesses();
+      clearInterval(O.stateTimer); if (O.pingTimer) { clearInterval(O.pingTimer); O.pingTimer = null; } clearTimeout(O.qTimer); stopTimerUI(); hideInput(); hideGuesses();
       try { if (O.client) O.client.end(true); } catch (e) {}
       O = null;
       updateChatFab();
