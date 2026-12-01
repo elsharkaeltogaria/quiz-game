@@ -48,6 +48,22 @@
           --shadow: 0 10px 30px rgba(0, 0, 0, .35);
         }
       }
+      /* ===== Themes ===== */
+      body[data-theme="neon"]{ --bg:#070714; --card:#12122b; --ink:#eef0ff; --ink-soft:#9aa3ff; --line:#2a2a5e; --teal:#00e5ff; --teal-dark:#00b8d4; --teal-soft:#0e2a4a; --amber:#ff2ea6; --amber-soft:#3a1030; --green:#39ff88; --green-soft:#0f3520; --red:#ff4d6d; --red-soft:#3d1220; --shadow:0 0 24px rgba(0,229,255,.25); color-scheme:dark; }
+      body[data-theme="gold"]{ --bg:#171106; --card:#241a0a; --ink:#fff7e0; --ink-soft:#d9b96a; --line:#4a3510; --teal:#d4a017; --teal-dark:#a67c00; --teal-soft:#3a2a08; --amber:#ffd54a; --amber-soft:#4a3505; --green:#7ed957; --green-soft:#1e3a12; --red:#ff6b6b; --red-soft:#3d1515; --shadow:0 10px 30px rgba(212,160,23,.25); color-scheme:dark; }
+      body[data-theme="classic"]{ }
+      .top-controls{ position:fixed; top:12px; inset-inline-end:12px; z-index:80; display:flex; gap:8px; }
+      .icon-btn{ width:44px; height:44px; border-radius:50%; border:1px solid var(--line); background:var(--card); color:var(--ink); font-size:19px; cursor:pointer; box-shadow:var(--shadow); display:flex; align-items:center; justify-content:center; }
+      .league-table{ width:100%; border-collapse:collapse; margin-top:10px; font-size:14px; font-weight:700; }
+      .league-table th,.league-table td{ padding:8px 6px; border-top:1px solid var(--line); text-align:start; }
+      .league-table th{ color:var(--ink-soft); font-size:12px; }
+      .elim-out{ opacity:.45; filter:grayscale(1); }
+      .elim-badge{ font-size:11px; font-weight:900; background:var(--red); color:#fff; padding:2px 8px; border-radius:999px; }
+      .vote-box{ background:var(--card); border:2px solid var(--amber); border-radius:16px; padding:16px; margin-top:14px; box-shadow:var(--shadow); }
+      .vote-box h3{ margin:0 0 8px; }
+      .vote-grid{ display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+      .vote-btn{ padding:12px; border-radius:12px; border:2px solid var(--line); background:var(--card); color:var(--ink); font-weight:800; cursor:pointer; }
+      .vote-btn.sel{ border-color:var(--teal); background:var(--teal-soft); }
       * { box-sizing: border-box; }
       html, body { margin: 0; padding: 0; }
       body {
@@ -260,7 +276,7 @@
       }
       .char-card:hover { border-color: var(--teal); }
       .char-card.sel { border-color: var(--teal); background: var(--teal-soft); box-shadow: 0 0 0 2px var(--teal-soft); }
-      .char-card .char-face { width: 58px; height: 58px; border-radius: 50%; overflow: hidden; flex: none; display: block; }
+      .char-card .char-face { width: 66px; height: 66px; border-radius: 50%; overflow: hidden; flex: none; display: block; }
       .char-card .char-face svg { width: 100%; height: 100%; display: block; }
       .char-card .char-name { font-size: 13.5px; font-weight: 900; line-height: 1.25; }
       .char-card .char-trait { font-size: 11.5px; font-weight: 700; color: var(--ink-soft); line-height: 1.3; }
@@ -324,6 +340,10 @@
     </style>
   </head>
   <body>
+    <div class="top-controls">
+      <button id="btn-sound" class="icon-btn" type="button" title="الصوت والموسيقى" aria-label="كتم أو تشغيل الصوت">🔊</button>
+      <button id="btn-music" class="icon-btn" type="button" title="الموسيقى الخلفية" aria-label="الموسيقى الخلفية">🎵</button>
+    </div>
     <main class="wrap">
 
       <!-- ===== Home ===== -->
@@ -365,6 +385,25 @@
             <button class="chip" data-mode="number">أقرب رقم 🔢</button>
             <button class="chip" data-mode="speed">وضع السرعة ⚡ (٥ ثواني)</button>
             <button class="chip" data-mode="mixed">ميكس الكل</button>
+            <button class="chip" data-mode="elimination">وضع الإقصاء 💥 (اللي يغلط يخرج)</button>
+            <button class="chip" data-mode="custom">سؤالك على الشلة ✍️</button>
+          </div>
+          <label class="f-label">ثيم الألوان 🎨</label>
+          <div class="chips" id="theme-chips">
+            <button class="chip sel" data-theme-val="classic">كلاسيك</button>
+            <button class="chip" data-theme-val="neon">نيون ليلي 🌃</button>
+            <button class="chip" data-theme-val="gold">ذهبي فخم 👑</button>
+          </div>
+          <label class="f-label">صعوبة الكمبيوتر 🤖 (للفردي وضد الكمبيوتر)</label>
+          <div class="chips" id="botdiff-chips">
+            <button class="chip" data-diff="easy">سهل 😊</button>
+            <button class="chip sel" data-diff="medium">متوسط 😐</button>
+            <button class="chip" data-diff="beast">وحش 👹</button>
+          </div>
+          <label class="f-label">تصويت على الفئة الجاية 🗳️</label>
+          <div class="chips" id="vote-chips">
+            <button class="chip sel" data-vote="on">مفعّل — تصويت كل ٣ أسئلة</button>
+            <button class="chip" data-vote="off">مقفول</button>
           </div>
           <label class="f-label">طريقة اللعب</label>
           <div class="chips" id="team-chips">
@@ -399,6 +438,13 @@
             <button class="chip" data-t="20">٢٠</button>
             <button class="chip" data-t="30">٣٠</button>
           </div>
+        </div>
+
+        <div class="card" id="league-card">
+          <h2>🏆 دوري الشلة — ترتيب الأسبوع</h2>
+          <p class="hint">نقاط تراكمية من كل ماتشات الأسبوع (فوز = ٣ نقط دوري + نقط الماتش ÷ ١٠٠). بيتصفّر كل أسبوع وبيتحفظ على الجهاز.</p>
+          <div id="league-body"><p class="hint">لسه مفيش ماتشات الأسبوع ده — العب أول ماتش وادخل الدوري!</p></div>
+          <button id="btn-clear-league" class="btn plain" type="button">تصفير الدوري</button>
         </div>
 
         <div class="card">
@@ -484,6 +530,27 @@
         <div class="timer-bar"><div class="timer-fill" id="timer-fill"></div></div>
         <div class="turn-banner hidden" id="turn-banner"></div>
         <div class="question" id="question-text"></div>
+        <div id="vote-area" class="vote-box hidden">
+          <h3>🗳️ صوّتوا على فئة الأسئلة الجاية</h3>
+          <p class="hint" id="vote-hint">اختار فئة — الأكثر تصويتًا هي اللي هتيجي (في اللعب المحلي: دوس على الفئة ومرّر الموبايل، أو المضيف بيجمع الأصوات شفويًا ويختار)</p>
+          <div class="vote-grid" id="vote-grid"></div>
+          <p class="status" id="vote-status"></p>
+          <button id="btn-vote-done" class="btn" type="button">تأكيد التصويت وكمّل</button>
+        </div>
+        <div id="custom-area" class="vote-box hidden">
+          <h3>✍️ سؤالك على الشلة</h3>
+          <p class="hint" id="custom-turn-label"></p>
+          <label class="f-label">سؤالك</label>
+          <input id="custom-q" class="txt" type="text" maxlength="120" placeholder="اكتب سؤالك…" />
+          <label class="f-label">الإجابة الصح</label>
+          <input id="custom-correct" class="txt" type="text" maxlength="40" placeholder="الإجابة الصحيحة" />
+          <label class="f-label">٣ إجابات غلط (خدع)</label>
+          <input id="custom-w1" class="txt" type="text" maxlength="40" placeholder="غلط ١" style="margin-bottom:6px" />
+          <input id="custom-w2" class="txt" type="text" maxlength="40" placeholder="غلط ٢" style="margin-bottom:6px" />
+          <input id="custom-w3" class="txt" type="text" maxlength="40" placeholder="غلط ٣" />
+          <div style="height:10px"></div>
+          <button id="btn-custom-submit" class="btn" type="button">حفظ السؤال</button>
+        </div>
         <div class="input-area hidden" id="input-area">
           <p class="hint" id="input-hint"></p>
           <input id="answer-input" class="txt" type="text" maxlength="60" autocomplete="off" />
@@ -524,7 +591,8 @@
         <button id="btn-share-result" class="btn">مشاركة كارت النتيجة</button>
         <button id="btn-copy-result" class="btn plain">نسخ النتيجة كنص</button>
         <div style="height:16px"></div>
-        <button id="btn-again" class="btn amber hidden">جولة جديدة</button>
+        <button id="btn-again" class="btn amber hidden">🔁 ريماتش — نفس الإعدادات على طول</button>
+        <button id="btn-rematch-alt" class="btn plain hidden">ريماتش سريع (نفس اللاعبين والإعدادات)</button>
         <p id="again-wait" class="status hidden">في انتظار المضيف يبدأ جولة جديدة…</p>
         <button id="btn-home" class="btn ghost">الرجوع للرئيسية</button>
       </section>
@@ -713,8 +781,11 @@
       { q: "فيلم «تيتانيك» مدته كام دقيقة تقريبًا؟", answer: 195, unit: "دقيقة", cat: "films" }
     ];
     /* ===== Match settings (chosen by the host) ===== */
-    var SET = { mode: "classic", cats: ["geography", "literature", "history", "science", "general", "football", "films", "egyptian", "weird", "pics"], totalQ: 10, qTime: 15, teams: false };
-    var MODE_LABELS = { classic: "أسئلة اختيارية", kalak: "كَلَك", number: "أقرب رقم", mixed: "ميكس الكل", speed: "وضع السرعة ⚡" };
+    var SET = { mode: "classic", cats: ["geography", "literature", "history", "science", "general", "football", "films", "egyptian", "weird", "pics"], totalQ: 10, qTime: 15, teams: false, botDiff: "medium", vote: true, theme: "classic" };
+    var MODE_LABELS = { classic: "أسئلة اختيارية", kalak: "كَلَك", number: "أقرب رقم", mixed: "ميكس الكل", speed: "وضع السرعة ⚡", elimination: "وضع الإقصاء 💥", custom: "سؤالك على الشلة ✍️" };
+    var BOT_ACC = { easy: 0.30, medium: 0.55, beast: 0.86 };
+    function botAcc(){ return BOT_ACC[SET.botDiff] || 0.55; }
+    function botPickCorrect(q){ return Math.random() < botAcc(); }
     var TEAM_NAMES = ["الفريق الأحمر", "الفريق الأزرق"];
     function comboMult(combo) { return 1 + 0.5 * Math.max(0, Math.min(4, (combo || 1) - 1)); }
     function applyCombo(pl, baseGain) {
@@ -763,9 +834,10 @@
         return { type: "number", q: n.q, answer: n.answer, unit: n.unit };
       }
       for (var i = 0; i < TOTAL_Q; i++) {
-        if (st.mode === "classic" || st.mode === "speed") out.push(nextMcq(false));
+        if (st.mode === "classic" || st.mode === "speed" || st.mode === "elimination") out.push(nextMcq(false));
         else if (st.mode === "kalak") out.push(nextMcq(true));
         else if (st.mode === "number") out.push(nextNum());
+        else if (st.mode === "custom") out.push(nextMcq(false));
         else { var k = i % 3; out.push(k === 0 ? nextMcq(false) : k === 1 ? nextMcq(true) : nextNum()); }
       }
       return out;
@@ -798,29 +870,29 @@
 
     /* ==================== Characters (drawn, named) + saved stats ==================== */
     var CHARACTERS = [
-      { id: "lion", name: "الأسد الشجاع", trait: "ملك اللعبة" },
-      { id: "panda", name: "الباندا الهادي", trait: "رايق ومركّز" },
-      { id: "fox", name: "الثعلب المكار", trait: "خدّاع الشلة" },
-      { id: "owl", name: "البومة الحكيمة", trait: "عارفة كل حاجة" },
-      { id: "cat", name: "القط المشاغب", trait: "سريع وفضولي" },
-      { id: "penguin", name: "البطريق الظريف", trait: "هادي وبارد" },
-      { id: "bear", name: "الدب القوي", trait: "قوي وقلبه طيب" },
-      { id: "rabbit", name: "الأرنب السريع", trait: "أسرع واحد" }
+      { id: "kaito", name: "كايتو الجريء", trait: "شعر أزرق أشعث ونظرة واثقة" },
+      { id: "sakura", name: "ساكورا المرحة", trait: "شعر وردي طويل وفيونكة" },
+      { id: "ren", name: "رين الهادي", trait: "شعر أسود ونضارة" },
+      { id: "hina", name: "هينا الذكية", trait: "شعر بنفسجي قصير ونجمة" },
+      { id: "sora", name: "سورا الحالم", trait: "شعر أشقر ونمش" },
+      { id: "yuna", name: "يونا الشجاعة", trait: "شعر أحمر ذيل حصان" },
+      { id: "haru", name: "هارو المشاغب", trait: "شعر فضي وغمزة وناب" },
+      { id: "mei", name: "مي اللطيفة", trait: "ضفيرتين وشعر أزرق فاتح" }
     ];
     var CHAR_SVGS = {
-      lion: '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="50" cy="50" r="49" fill="#FFF1D6"/><circle cx="50" cy="52" r="36" fill="#D97706"/><circle cx="28" cy="30" r="9" fill="#D97706"/><circle cx="72" cy="30" r="9" fill="#D97706"/><circle cx="28" cy="30" r="4.5" fill="#FCD9A0"/><circle cx="72" cy="30" r="4.5" fill="#FCD9A0"/><ellipse cx="50" cy="55" rx="25" ry="23" fill="#FDE0A3"/><circle cx="41" cy="52" r="3.2" fill="#1F2937"/><circle cx="59" cy="52" r="3.2" fill="#1F2937"/><ellipse cx="50" cy="63" rx="10" ry="7" fill="#FFF7E0"/><path d="M46 60h8l-4 5z" fill="#92400E"/><path d="M50 65v3M50 68c-2 3-6 3-8 0M50 68c2 3 6 3 8 0" stroke="#92400E" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>',
-      panda: '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="50" cy="50" r="49" fill="#E6F2E9"/><circle cx="26" cy="28" r="12" fill="#222222"/><circle cx="74" cy="28" r="12" fill="#222222"/><circle cx="26" cy="28" r="5" fill="#444444"/><circle cx="74" cy="28" r="5" fill="#444444"/><ellipse cx="50" cy="54" rx="30" ry="28" fill="#ffffff" stroke="#D1D5DB" stroke-width="1"/><ellipse cx="38" cy="50" rx="8" ry="10" fill="#222222" transform="rotate(-18 38 50)"/><ellipse cx="62" cy="50" rx="8" ry="10" fill="#222222" transform="rotate(18 62 50)"/><circle cx="39" cy="51" r="3" fill="#ffffff"/><circle cx="61" cy="51" r="3" fill="#ffffff"/><circle cx="39.5" cy="51.5" r="1.6" fill="#111111"/><circle cx="60.5" cy="51.5" r="1.6" fill="#111111"/><ellipse cx="50" cy="62" rx="4.5" ry="3" fill="#222222"/><path d="M50 65c-1 3-5 4-7 2M50 65c1 3 5 4 7 2" stroke="#222222" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>',
-      fox: '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="50" cy="50" r="49" fill="#FFEEDD"/><path d="M22 38 L28 12 L46 26 Z" fill="#EA580C"/><path d="M78 38 L72 12 L54 26 Z" fill="#EA580C"/><path d="M25 34 L29 19 L41 27 Z" fill="#FDBA74"/><path d="M75 34 L71 19 L59 27 Z" fill="#FDBA74"/><ellipse cx="50" cy="55" rx="30" ry="27" fill="#F97316"/><path d="M28 62 C35 84 65 84 72 62 C65 70 58 73 50 73 C42 73 35 70 28 62Z" fill="#FFF7ED"/><circle cx="39" cy="53" r="3.2" fill="#1F2937"/><circle cx="61" cy="53" r="3.2" fill="#1F2937"/><ellipse cx="50" cy="66" rx="5" ry="3.5" fill="#111827"/></svg>',
-      owl: '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="50" cy="50" r="49" fill="#E0EEFF"/><path d="M24 30 L32 14 L44 24 Z" fill="#2563EB"/><path d="M76 30 L68 14 L56 24 Z" fill="#2563EB"/><ellipse cx="50" cy="55" rx="30" ry="32" fill="#3B82C4"/><ellipse cx="50" cy="67" rx="17" ry="15" fill="#DBEAFE"/><circle cx="38" cy="48" r="11" fill="#ffffff"/><circle cx="62" cy="48" r="11" fill="#ffffff"/><circle cx="38" cy="48" r="5" fill="#1E3A5F"/><circle cx="62" cy="48" r="5" fill="#1E3A5F"/><circle cx="39.5" cy="46.5" r="1.6" fill="#ffffff"/><circle cx="63.5" cy="46.5" r="1.6" fill="#ffffff"/><path d="M44 58 L56 58 L50 66 Z" fill="#F59E0B"/></svg>',
-      cat: '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="50" cy="50" r="49" fill="#FFEAF2"/><path d="M24 42 L22 16 L44 28 Z" fill="#6B7280"/><path d="M76 42 L78 16 L56 28 Z" fill="#6B7280"/><path d="M26 36 L25 22 L39 29 Z" fill="#F9A8D4"/><path d="M74 36 L75 22 L61 29 Z" fill="#F9A8D4"/><ellipse cx="50" cy="56" rx="29" ry="26" fill="#9CA3AF"/><path d="M38 36h10M56 36h10" stroke="#6B7280" stroke-width="2" stroke-linecap="round"/><circle cx="39" cy="54" r="3.4" fill="#111827"/><circle cx="61" cy="54" r="3.4" fill="#111827"/><path d="M46 62h8l-4 4z" fill="#EC4899"/><path d="M16 60h15M18 67l14-2M84 60H69M82 67l-14-2" stroke="#6B7280" stroke-width="1.6" stroke-linecap="round"/></svg>',
-      penguin: '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="50" cy="50" r="49" fill="#E0F7F5"/><ellipse cx="50" cy="53" rx="29" ry="33" fill="#1F2937"/><ellipse cx="50" cy="63" rx="19" ry="21" fill="#ffffff"/><circle cx="40" cy="44" r="3.6" fill="#ffffff"/><circle cx="60" cy="44" r="3.6" fill="#ffffff"/><circle cx="40" cy="44.5" r="1.9" fill="#111111"/><circle cx="60" cy="44.5" r="1.9" fill="#111111"/><path d="M42 52 L58 52 L50 60 Z" fill="#F59E0B"/><ellipse cx="21" cy="58" rx="6" ry="12" fill="#1F2937" transform="rotate(18 21 58)"/><ellipse cx="79" cy="58" rx="6" ry="12" fill="#1F2937" transform="rotate(-18 79 58)"/></svg>',
-      bear: '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="50" cy="50" r="49" fill="#F5EDE3"/><circle cx="26" cy="30" r="12" fill="#92400E"/><circle cx="74" cy="30" r="12" fill="#92400E"/><circle cx="26" cy="30" r="6" fill="#D6A679"/><circle cx="74" cy="30" r="6" fill="#D6A679"/><ellipse cx="50" cy="55" rx="30" ry="28" fill="#B45309"/><ellipse cx="50" cy="64" rx="15" ry="11" fill="#FDE8C8"/><circle cx="39" cy="50" r="3.2" fill="#1F2937"/><circle cx="61" cy="50" r="3.2" fill="#1F2937"/><ellipse cx="50" cy="60" rx="5.5" ry="4" fill="#451A03"/><path d="M50 64v3M50 67c-2 3-6 3-8 1M50 67c2 3 6 3 8 1" stroke="#451A03" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>',
-      rabbit: '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="50" cy="50" r="49" fill="#EAF7EE"/><ellipse cx="36" cy="22" rx="8" ry="18" fill="#E5E7EB" stroke="#D1D5DB"/><ellipse cx="64" cy="22" rx="8" ry="18" fill="#E5E7EB" stroke="#D1D5DB"/><ellipse cx="36" cy="24" rx="4" ry="11" fill="#F9A8D4"/><ellipse cx="64" cy="24" rx="4" ry="11" fill="#F9A8D4"/><ellipse cx="50" cy="60" rx="28" ry="24" fill="#F9FAFB" stroke="#E5E7EB"/><circle cx="40" cy="57" r="3.2" fill="#111827"/><circle cx="60" cy="57" r="3.2" fill="#111827"/><circle cx="34" cy="64" r="4" fill="#FBCFE8" opacity="0.85"/><circle cx="66" cy="64" r="4" fill="#FBCFE8" opacity="0.85"/><path d="M46 64h8l-4 4z" fill="#EC4899"/><rect x="46" y="70" width="8" height="7" rx="1.5" fill="#ffffff" stroke="#D1D5DB"/></svg>'
+      kaito: '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="50" cy="50" r="49" fill="#D9E8FF"/><rect x="45" y="68" width="10" height="12" fill="#F0C08F"/><path d="M16 100 C18 83 33 75 50 75 C67 75 82 83 84 100 Z" fill="#0F766E"/><path d="M42 76 L50 87 L58 76 L54 74.5 L50 80 L46 74.5 Z" fill="#ECFDF5"/><circle cx="29" cy="57" r="4" fill="#FFDFC0"/><circle cx="71" cy="57" r="4" fill="#FFDFC0"/><ellipse cx="50" cy="55" rx="21" ry="23" fill="#FFDFC0"/><ellipse cx="42" cy="57" rx="3.4" ry="5.4" fill="#2563EB"/><ellipse cx="58" cy="57" rx="3.4" ry="5.4" fill="#2563EB"/><ellipse cx="42" cy="58" rx="1.8" ry="3" fill="#172554"/><ellipse cx="58" cy="58" rx="1.8" ry="3" fill="#172554"/><circle cx="43.2" cy="54" r="1.3" fill="#ffffff"/><circle cx="59.2" cy="54" r="1.3" fill="#ffffff"/><path d="M36 48.5 L47.5 47 M64 48.5 L52.5 47" stroke="#2E4A8F" stroke-width="2.1" fill="none" stroke-linecap="round"/><path d="M50.5 61 L49.2 64.5 L52 64.5" stroke="#D99E6A" stroke-width="1.3" fill="none" stroke-linecap="round"/><path d="M44.5 68.5 C47.5 71 52.5 71 55.5 67.8" stroke="#9A5B33" stroke-width="1.8" fill="none" stroke-linecap="round"/><ellipse cx="34.5" cy="65" rx="3.8" ry="1.7" fill="#F6A6A6" opacity=".55"/><ellipse cx="65.5" cy="65" rx="3.8" ry="1.7" fill="#F6A6A6" opacity=".55"/><path d="M28 55 C24.5 36 30 19 43 14.5 L41.5 24 L50 13.5 L52.5 23.5 L62 14.5 C72.5 20.5 75.5 37 72 55 L66 40.5 L60.5 51 L54.5 38 L48.5 49.5 L42 37.5 L36 49 L31.5 41.5 Z" fill="#2E4A8F"/><path d="M37 27 L46 19.5 L42.5 30.5 Z" fill="#5B7FD4" opacity=".85"/><path d="M58 22 L64 18 L61.5 29 Z" fill="#5B7FD4" opacity=".7"/></svg>',
+      sakura: '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="50" cy="50" r="49" fill="#FFE3EE"/><ellipse cx="50" cy="54" rx="27" ry="39" fill="#F27CA7"/><rect x="45" y="68" width="10" height="12" fill="#F5C39A"/><path d="M16 100 C18 84 33 76 50 76 C67 76 82 84 84 100 Z" fill="#DB4A7E"/><path d="M41 77 L50 88 L59 77 L54.5 75.5 L50 81 L45.5 75.5 Z" fill="#FFF1F6"/><circle cx="29.5" cy="57" r="3.8" fill="#FFE7D1"/><circle cx="70.5" cy="57" r="3.8" fill="#FFE7D1"/><ellipse cx="50" cy="56" rx="20.5" ry="22.5" fill="#FFE7D1"/><path d="M30 50 C28.5 64 29.5 78 32 90 L37.5 90 C35 75 34.8 60 35.5 49 Z" fill="#F27CA7"/><path d="M70 50 C71.5 64 70.5 78 68 90 L62.5 90 C65 75 65.2 60 64.5 49 Z" fill="#F27CA7"/><ellipse cx="41.5" cy="58" rx="3.6" ry="5.8" fill="#C2436B"/><ellipse cx="58.5" cy="58" rx="3.6" ry="5.8" fill="#C2436B"/><ellipse cx="41.5" cy="59.5" rx="1.9" ry="3.2" fill="#5C1226"/><ellipse cx="58.5" cy="59.5" rx="1.9" ry="3.2" fill="#5C1226"/><circle cx="42.8" cy="54.8" r="1.4" fill="#ffffff"/><circle cx="59.8" cy="54.8" r="1.4" fill="#ffffff"/><circle cx="40.2" cy="61" r=".8" fill="#ffffff"/><circle cx="57.2" cy="61" r=".8" fill="#ffffff"/><path d="M35.5 51.5 C37.5 49.8 40 49.2 42.5 49.6 M64.5 51.5 C62.5 49.8 60 49.2 57.5 49.6" stroke="#8A5A3B" stroke-width="1.7" fill="none" stroke-linecap="round"/><path d="M50.5 62 L49.3 65 L52 65" stroke="#E0A173" stroke-width="1.2" fill="none" stroke-linecap="round"/><path d="M45 68.5 C46.8 72.5 53.2 72.5 55 68.5 C52.8 70 47.2 70 45 68.5Z" fill="#A63D2A"/><ellipse cx="34" cy="65.5" rx="4.2" ry="2" fill="#F78FB0" opacity=".75"/><ellipse cx="66" cy="65.5" rx="4.2" ry="2" fill="#F78FB0" opacity=".75"/><path d="M28.5 51 C26.5 31 37 20.5 50 20.5 C63 20.5 73.5 31 71.5 51 C66.5 40.5 62 42.5 58 34 C54.5 41.5 46 41.5 42.5 34.5 C38.5 42 33.5 40.5 28.5 51Z" fill="#F27CA7"/><path d="M36 30 L44 24.5 L41 33.5 Z" fill="#F9A8C4" opacity=".9"/><path d="M63 15.5 L75.5 7.5 L76.5 22.5 Z" fill="#E11D48"/><path d="M63 15.5 L51.5 7.5 L50.5 22.5 Z" fill="#F43F5E"/><circle cx="63" cy="15.5" r="4.2" fill="#BE123C"/><circle cx="61.8" cy="14.2" r="1.3" fill="#FB7185"/></svg>',
+      ren: '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="50" cy="50" r="49" fill="#E4E7EF"/><rect x="45" y="68" width="10" height="12" fill="#EFC294"/><path d="M16 100 C18 83 33 75 50 75 C67 75 82 83 84 100 Z" fill="#334155"/><path d="M41 76 L50 88 L59 76 L54.5 74.5 L50 81 L45.5 74.5 Z" fill="#F8FAFC"/><path d="M47 82 L53 82 L51.5 92 L48.5 92 Z" fill="#7C2D3E"/><circle cx="29" cy="57" r="4" fill="#FFDFC0"/><circle cx="71" cy="57" r="4" fill="#FFDFC0"/><ellipse cx="50" cy="55" rx="21" ry="23" fill="#FFDFC0"/><ellipse cx="42" cy="57.5" rx="3" ry="4.8" fill="#4A2F23"/><ellipse cx="58" cy="57.5" rx="3" ry="4.8" fill="#4A2F23"/><circle cx="43" cy="54.8" r="1.1" fill="#ffffff"/><circle cx="59" cy="54.8" r="1.1" fill="#ffffff"/><path d="M36.5 48.5 L47 47.5 M63.5 48.5 L53 47.5" stroke="#23232B" stroke-width="1.9" fill="none" stroke-linecap="round"/><path d="M50.5 61.5 L49.3 64.8 L52 64.8" stroke="#D99E6A" stroke-width="1.2" fill="none" stroke-linecap="round"/><path d="M46 69 C48 70.6 52 70.6 54 69" stroke="#9A5B33" stroke-width="1.7" fill="none" stroke-linecap="round"/><ellipse cx="34.5" cy="65.5" rx="3.4" ry="1.5" fill="#F6A6A6" opacity=".45"/><ellipse cx="65.5" cy="65.5" rx="3.4" ry="1.5" fill="#F6A6A6" opacity=".45"/><rect x="32.5" y="50.5" width="16" height="13" rx="4.5" fill="rgba(255,255,255,.14)" stroke="#2F3542" stroke-width="2.2"/><rect x="51.5" y="50.5" width="16" height="13" rx="4.5" fill="rgba(255,255,255,.14)" stroke="#2F3542" stroke-width="2.2"/><path d="M48.5 55.5 L51.5 55.5 M32.5 54 L28.5 51.5 M67.5 54 L71.5 51.5" stroke="#2F3542" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M28 54 C25.5 31 35.5 17.5 50 17.5 C64.5 17.5 74.5 31 72 54 L67.5 41 C63 44 58.5 38.5 55 33.5 C51 38 44 38.5 39.5 34 C35.5 39 31 42 28 54Z" fill="#23232B"/><path d="M35 30 L43 23.5 L40.5 33 Z" fill="#454552"/></svg>',
+      hina: '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="50" cy="50" r="49" fill="#EDE7FB"/><ellipse cx="50" cy="50" rx="26.5" ry="31" fill="#7C5CBF"/><rect x="45" y="68" width="10" height="12" fill="#F2C79B"/><path d="M16 100 C18 84 33 76 50 76 C67 76 82 84 84 100 Z" fill="#5B4B8A"/><path d="M41.5 77 L50 87 L58.5 77 L54.5 75.5 L50 80.5 L45.5 75.5 Z" fill="#F5F0FF"/><circle cx="29.5" cy="57" r="3.6" fill="#FFE3C2"/><circle cx="70.5" cy="57" r="3.6" fill="#FFE3C2"/><ellipse cx="50" cy="56" rx="20.5" ry="22.5" fill="#FFE3C2"/><path d="M28 46 C26.5 58 27 68 29 76 L35 76 C33.5 64 33.2 54 34 45 Z" fill="#7C5CBF"/><path d="M72 46 C73.5 58 73 68 71 76 L65 76 C66.5 64 66.8 54 66 45 Z" fill="#7C5CBF"/><ellipse cx="41.5" cy="58" rx="3.5" ry="5.6" fill="#7C3AED"/><ellipse cx="58.5" cy="58" rx="3.5" ry="5.6" fill="#7C3AED"/><ellipse cx="41.5" cy="59.5" rx="1.8" ry="3" fill="#2E1065"/><ellipse cx="58.5" cy="59.5" rx="1.8" ry="3" fill="#2E1065"/><circle cx="42.7" cy="54.8" r="1.3" fill="#ffffff"/><circle cx="59.7" cy="54.8" r="1.3" fill="#ffffff"/><path d="M35.8 50.8 C38 49.2 40.5 48.8 43 49.2 M64.2 50.8 C62 49.2 59.5 48.8 57 49.2" stroke="#6D4FA1" stroke-width="1.7" fill="none" stroke-linecap="round"/><path d="M50.5 62 L49.3 65 L52 65" stroke="#D99E6A" stroke-width="1.2" fill="none" stroke-linecap="round"/><path d="M46.5 68.5 C48.2 70.8 51.8 70.8 53.5 68.5" stroke="#9A5B33" stroke-width="1.7" fill="none" stroke-linecap="round"/><ellipse cx="34" cy="65.5" rx="4" ry="1.9" fill="#F49AC1" opacity=".65"/><ellipse cx="66" cy="65.5" rx="4" ry="1.9" fill="#F49AC1" opacity=".65"/><path d="M27.5 50 C26 29 37 19.5 50 19.5 C63 19.5 74 29 72.5 50 C64 41 58 43 53 36.5 C50 40 46.5 40 43.5 37 C38 43 32 41.5 27.5 50Z" fill="#7C5CBF"/><path d="M35 28.5 L42 23 L39.8 32 Z" fill="#9D84D8" opacity=".9"/><path d="M64.5 27.2 L66.1 30.9 L70 31.2 L67 33.6 L68 37.4 L64.5 35.3 L61 37.4 L62 33.6 L59 31.2 L62.9 30.9 Z" fill="#F5B93E" stroke="#D9930F" stroke-width=".8"/></svg>',
+      sora: '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="50" cy="50" r="49" fill="#FFF3D6"/><rect x="45" y="68" width="10" height="12" fill="#F0C08F"/><path d="M16 100 C18 83 33 75 50 75 C67 75 82 83 84 100 Z" fill="#EA7B2D"/><path d="M41.5 76.5 L50 87 L58.5 76.5 L54.5 75 L50 80.5 L45.5 75 Z" fill="#FFF7E6"/><circle cx="29" cy="57" r="4" fill="#FFDFC0"/><circle cx="71" cy="57" r="4" fill="#FFDFC0"/><ellipse cx="50" cy="55" rx="21" ry="23" fill="#FFDFC0"/><ellipse cx="42" cy="57" rx="3.4" ry="5.3" fill="#22A355"/><ellipse cx="58" cy="57" rx="3.4" ry="5.3" fill="#22A355"/><ellipse cx="42" cy="58.2" rx="1.8" ry="3" fill="#052E16"/><ellipse cx="58" cy="58.2" rx="1.8" ry="3" fill="#052E16"/><circle cx="43.2" cy="54" r="1.3" fill="#ffffff"/><circle cx="59.2" cy="54" r="1.3" fill="#ffffff"/><path d="M36 48.8 C38.5 47.4 41.5 47 44.5 47.4 M64 48.8 C61.5 47.4 58.5 47 55.5 47.4" stroke="#B97F26" stroke-width="1.9" fill="none" stroke-linecap="round"/><path d="M50.5 61 L49.3 64.5 L52 64.5" stroke="#D99E6A" stroke-width="1.2" fill="none" stroke-linecap="round"/><circle cx="37" cy="63" r="1" fill="#D99E6A"/><circle cx="40.5" cy="64.8" r="1" fill="#D99E6A"/><circle cx="63" cy="63" r="1" fill="#D99E6A"/><circle cx="59.5" cy="64.8" r="1" fill="#D99E6A"/><circle cx="47" cy="63.5" r=".9" fill="#D99E6A"/><circle cx="53" cy="63.5" r=".9" fill="#D99E6A"/><path d="M44 67.5 C46.5 71.5 53.5 71.5 56 67.5 C53.5 69 46.5 69 44 67.5Z" fill="#8C3B2E"/><path d="M46.5 68.2 L53.5 68.2 L52.2 70.2 L47.8 70.2 Z" fill="#ffffff"/><path d="M27.5 53 C24 38 28 24 38 18.5 C37 22 39 24.5 41.5 25 C41 20.5 45 15.5 50 15 C49.8 18.8 52 21.5 55 22 C54.5 17.5 59 14.5 63 16.5 C62 19.5 63.5 22.5 66.5 23.5 C72 27 74.5 40 72.5 53 C68 43 63.5 43.5 59.5 36 C56 42 50 43 45.5 38.5 C42 43.5 37 44 33.5 39.5 C31 43.5 29 47 27.5 53Z" fill="#EFB93F"/><path d="M36 29 L43 23 L41 32.5 Z" fill="#F7D774"/></svg>',
+      yuna: '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="50" cy="50" r="49" fill="#FFE9E2"/><path d="M64 16 C79 18 86 33 83 52 C81.5 61 77 68 71 71 C74 58 73 44 67 33 Z" fill="#C93A2E"/><path d="M70 26 C77 31 80 41 79 51 C76 42 72 35 67 30 Z" fill="#E05A49"/><rect x="45" y="68" width="10" height="12" fill="#EFC294"/><path d="M16 100 C18 83 33 75 50 75 C67 75 82 83 84 100 Z" fill="#9E2B25"/><path d="M41.5 76.5 L50 87 L58.5 76.5 L54.5 75 L50 80.5 L45.5 75 Z" fill="#FFF3EC"/><circle cx="29" cy="57" r="4" fill="#FFDFC0"/><circle cx="71" cy="57" r="4" fill="#FFDFC0"/><ellipse cx="50" cy="55" rx="21" ry="23" fill="#FFDFC0"/><ellipse cx="42" cy="57" rx="3.3" ry="5" fill="#D97A06"/><ellipse cx="58" cy="57" rx="3.3" ry="5" fill="#D97A06"/><ellipse cx="42" cy="58.2" rx="1.7" ry="2.9" fill="#451A03"/><ellipse cx="58" cy="58.2" rx="1.7" ry="2.9" fill="#451A03"/><circle cx="43.1" cy="54.2" r="1.2" fill="#ffffff"/><circle cx="59.1" cy="54.2" r="1.2" fill="#ffffff"/><path d="M35.5 47.5 L47.5 49 M64.5 47.5 L52.5 49" stroke="#8F2A20" stroke-width="2.1" fill="none" stroke-linecap="round"/><path d="M50.5 61.5 L49.3 65 L52 65" stroke="#D99E6A" stroke-width="1.2" fill="none" stroke-linecap="round"/><path d="M45.5 69 C48 70.8 52.5 70.8 55 68.8" stroke="#9A5B33" stroke-width="1.8" fill="none" stroke-linecap="round"/><ellipse cx="34.5" cy="65" rx="3.6" ry="1.6" fill="#F6A6A6" opacity=".5"/><ellipse cx="65.5" cy="65" rx="3.6" ry="1.6" fill="#F6A6A6" opacity=".5"/><path d="M28 54 C25 34 33 19 47 16.5 C60 14.5 71 24 72.5 40 C73 45 72.5 50 71.5 54 C69 44 64 38 57 35 C48 31 38 34 33 41 C30.5 44.5 29 48.5 28 54Z" fill="#C93A2E"/><path d="M33 33 L47 24 C40 33 36 40 35.5 47 C32 42 31.5 37 33 33Z" fill="#E05A49"/><circle cx="65.5" cy="21.5" r="4.6" fill="#F5B93E" stroke="#D9930F" stroke-width="1"/></svg>',
+      haru: '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="50" cy="50" r="49" fill="#E8EAF1"/><rect x="45" y="68" width="10" height="12" fill="#F0C08F"/><path d="M16 100 C18 83 33 75 50 75 C67 75 82 83 84 100 Z" fill="#1F2937"/><path d="M30 84 L70 84 L70 89 L30 89 Z" fill="#F5B93E"/><path d="M42 76 L50 86 L58 76 L54.5 74.8 L50 80 L45.5 74.8 Z" fill="#F9FAFB"/><circle cx="29" cy="57" r="4" fill="#FFE3C2"/><circle cx="71" cy="57" r="4" fill="#FFE3C2"/><circle cx="29" cy="60.5" r="1.7" fill="#F5B93E"/><ellipse cx="50" cy="55" rx="21" ry="23" fill="#FFE3C2"/><ellipse cx="41.5" cy="57" rx="3.4" ry="5.3" fill="#5B5BD6"/><ellipse cx="41.5" cy="58.2" rx="1.8" ry="3" fill="#1E1B4B"/><circle cx="42.7" cy="54" r="1.3" fill="#ffffff"/><path d="M53 56.5 C55.5 59 59.5 59 62 56.5" stroke="#2B2B33" stroke-width="2.1" fill="none" stroke-linecap="round"/><path d="M35.5 48.5 L46.5 47.2 M64.5 49.5 L55 47.8" stroke="#7A8494" stroke-width="1.9" fill="none" stroke-linecap="round"/><path d="M50.5 61.5 L49.3 65 L52 65" stroke="#D99E6A" stroke-width="1.2" fill="none" stroke-linecap="round"/><path d="M44 67.5 C46.5 72 53.5 72 56.5 67.8 C53.8 69.3 46.8 69.3 44 67.5Z" fill="#8C3B2E"/><path d="M46 68.3 L49.5 68.3 L47.8 71.2 Z" fill="#ffffff"/><ellipse cx="34.5" cy="65" rx="3.6" ry="1.6" fill="#F6A6A6" opacity=".5"/><ellipse cx="65.5" cy="65" rx="3.6" ry="1.6" fill="#F6A6A6" opacity=".5"/><path d="M28.5 56 C24 40 26.5 24 37 17 L36.5 25.5 L44 15.5 L46 24 L54 14 L56.5 23.5 L64 16 C72.5 22 75 39 71.5 56 L67 43 L62.5 52 L56 40 L50 50.5 L43.5 39.5 L37.5 50 L33 43.5 Z" fill="#C7CEDA"/><path d="M37 28 L45 20 L42.5 31 Z" fill="#E4E9F2"/><path d="M57 24 L64 19 L61.5 30 Z" fill="#9AA5B5" opacity=".8"/></svg>',
+      mei: '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="50" cy="50" r="49" fill="#E1F0FF"/><ellipse cx="19.5" cy="58" rx="8.5" ry="25" fill="#7FB3E8"/><ellipse cx="80.5" cy="58" rx="8.5" ry="25" fill="#7FB3E8"/><ellipse cx="19.5" cy="62" rx="4" ry="17" fill="#A9CCF2"/><ellipse cx="80.5" cy="62" rx="4" ry="17" fill="#A9CCF2"/><rect x="45" y="68" width="10" height="12" fill="#F5C39A"/><path d="M16 100 C18 84 33 76 50 76 C67 76 82 84 84 100 Z" fill="#E86CA8"/><path d="M41 77 L50 88 L59 77 L54.5 75.5 L50 81 L45.5 75.5 Z" fill="#FFF5FA"/><circle cx="23.5" cy="35" r="4.4" fill="#F472B6" stroke="#DB4A7E" stroke-width="1"/><circle cx="76.5" cy="35" r="4.4" fill="#F472B6" stroke="#DB4A7E" stroke-width="1"/><circle cx="30" cy="57" r="3.6" fill="#FFE9D6"/><circle cx="70" cy="57" r="3.6" fill="#FFE9D6"/><ellipse cx="50" cy="56" rx="20" ry="22.5" fill="#FFE9D6"/><ellipse cx="41.5" cy="58" rx="3.7" ry="6" fill="#2E6BD8"/><ellipse cx="58.5" cy="58" rx="3.7" ry="6" fill="#2E6BD8"/><ellipse cx="41.5" cy="59.6" rx="1.9" ry="3.3" fill="#0B2447"/><ellipse cx="58.5" cy="59.6" rx="1.9" ry="3.3" fill="#0B2447"/><circle cx="42.9" cy="54.6" r="1.5" fill="#ffffff"/><circle cx="59.9" cy="54.6" r="1.5" fill="#ffffff"/><circle cx="40.1" cy="61.2" r=".85" fill="#ffffff"/><circle cx="57.1" cy="61.2" r=".85" fill="#ffffff"/><path d="M35.5 51 C37.8 49.4 40.3 49 43 49.4 M64.5 51 C62.2 49.4 59.7 49 57 49.4" stroke="#7A5B3B" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M50.5 62.5 L49.4 65.5 L52 65.5" stroke="#E0A173" stroke-width="1.1" fill="none" stroke-linecap="round"/><path d="M46.8 69 C48.4 71 51.6 71 53.2 69" stroke="#9A5B33" stroke-width="1.7" fill="none" stroke-linecap="round"/><ellipse cx="33.8" cy="65.5" rx="4.4" ry="2.1" fill="#F78FB0" opacity=".8"/><ellipse cx="66.2" cy="65.5" rx="4.4" ry="2.1" fill="#F78FB0" opacity=".8"/><path d="M29 52 C26.5 30 36.5 19 50 19 C63.5 19 73.5 30 71 52 C67 42 62.5 43.5 58.5 36 C55.5 42 50.5 42.5 47 38 C44 42.5 39.5 43 36 38.5 C33 42.5 30.5 45.5 29 52Z" fill="#7FB3E8"/><path d="M36.5 29 L44 23.5 L41.5 33 Z" fill="#A9CCF2"/></svg>'
     };
     var CHAR_IDS = CHARACTERS.map(function (c) { return c.id; });
     var AVATARS = CHAR_IDS;
     function charById(id) { for (var i = 0; i < CHARACTERS.length; i++) if (CHARACTERS[i].id === id) return CHARACTERS[i]; return CHARACTERS[0]; }
-    function charSVG(id) { return CHAR_SVGS[charById(id).id] || CHAR_SVGS.lion; }
+    function charSVG(id) { return CHAR_SVGS[charById(id).id] || CHAR_SVGS.kaito; }
     function charAvatarHTML(id, cls) { return '<span class="p-avatar ' + (cls || "") + '" title="' + esc(charById(id).name) + '">' + charSVG(id) + "</span>"; }
     function charName(id) { return charById(id).name; }
     var MY_AVATAR = CHARACTERS[0].id;
@@ -877,7 +949,8 @@
         var g = gains && gains[p.id] ? '<span class="gain">+' + arNum(gains[p.id]) + "</span>" : "";
         var tb = (p.team === 0 || p.team === 1) ? '<span class="team-badge ' + (p.team === 0 ? "team-a" : "team-b") + '">' + (p.team === 0 ? "أحمر" : "أزرق") + "</span>" : "";
         var cb = (p.combo || 0) >= 2 ? '<span class="combo-badge">🔥 كومبو ×' + arNum(comboMult(p.combo).toString().replace(".", "٫")) + "</span>" : "";
-        return '<div class="sb-row' + (p.id === myId ? " me" : "") + '"><span class="rank">' + arNum(i + 1) + "</span>" + charAvatarHTML(p.avatar) + "<span>" + esc(p.name) + '<small style="display:block;font-size:11px;font-weight:700;color:var(--ink-soft)">' + esc(charName(p.avatar)) + "</small></span>" + tb + cb + g + '<span class="pts">' + arNum(p.score) + " نقطة</span></div>";
+        var eb = p.eliminated ? '<span class="elim-badge">خرج 💥</span>' : "";
+        return '<div class="sb-row' + (p.id === myId ? " me" : "") + (p.eliminated ? " elim-out" : "") + '"><span class="rank">' + arNum(i + 1) + "</span>" + charAvatarHTML(p.avatar) + "<span>" + esc(p.name) + '<small style="display:block;font-size:11px;font-weight:700;color:var(--ink-soft)">' + esc(charName(p.avatar)) + "</small></span>" + tb + cb + eb + g + '<span class="pts">' + arNum(p.score) + " نقطة</span></div>";
       }).join("");
     }
     var LETTERS = ["أ", "ب", "ج", "د"];
@@ -1088,6 +1161,54 @@
       sendChatText(v);
     });
 
+    /* ==================== Sound & Music (WebAudio, no files) ==================== */
+    var AUDIO = { ctx:null, muted:false, musicOn:false, musicTimer:null, musicStep:0 };
+    try{ AUDIO.muted = localStorage.getItem("tc_muted")==="1"; AUDIO.musicOn = localStorage.getItem("tc_music")==="1"; }catch(e){}
+    function audioCtx(){ if(!AUDIO.ctx){ try{ AUDIO.ctx = new (window.AudioContext||window.webkitAudioContext)(); }catch(e){} } if(AUDIO.ctx && AUDIO.ctx.state==="suspended") AUDIO.ctx.resume(); return AUDIO.ctx; }
+    function beep(freq,dur,type,vol,when){ if(AUDIO.muted) return; var c=audioCtx(); if(!c) return; var o=c.createOscillator(), g=c.createGain(); o.type=type||"sine"; o.frequency.value=freq; g.gain.setValueAtTime(vol||0.12, c.currentTime+(when||0)); g.gain.exponentialRampToValueAtTime(0.001, c.currentTime+(when||0)+dur); o.connect(g); g.connect(c.destination); o.start(c.currentTime+(when||0)); o.stop(c.currentTime+(when||0)+dur+0.05); }
+    function sfx(name){ if(AUDIO.muted) return; if(name==="correct"){ beep(660,0.12,"sine",0.14,0); beep(880,0.18,"sine",0.14,0.09); } else if(name==="wrong"){ beep(220,0.2,"sawtooth",0.08,0); beep(160,0.25,"sawtooth",0.08,0.1); } else if(name==="click"){ beep(520,0.06,"sine",0.07,0); } else if(name==="win"){ [523,659,784,1046].forEach(function(f,i){ beep(f,0.22,"triangle",0.13,i*0.11); }); } else if(name==="tick"){ beep(980,0.05,"square",0.05,0); } else if(name==="out"){ beep(300,0.15,"square",0.1,0); beep(180,0.3,"square",0.1,0.12); } }
+    var MUSIC_NOTES=[262,294,330,392,330,294,262,330,392,440,392,330,294,262,294,330];
+    function musicTick(){ if(!AUDIO.musicOn||AUDIO.muted) return; var f=MUSIC_NOTES[AUDIO.musicStep%MUSIC_NOTES.length]; AUDIO.musicStep++; beep(f,0.35,"triangle",0.045,0); beep(f/2,0.35,"sine",0.03,0); }
+    function startMusic(){ stopMusic(); if(!AUDIO.musicOn) return; AUDIO.musicTimer=setInterval(musicTick,420); musicTick(); }
+    function stopMusic(){ if(AUDIO.musicTimer){ clearInterval(AUDIO.musicTimer); AUDIO.musicTimer=null; } }
+    function refreshSoundBtns(){ var b=document.getElementById("btn-sound"); if(b) b.textContent=AUDIO.muted?"🔇":"🔊"; var m=document.getElementById("btn-music"); if(m){ m.textContent=AUDIO.musicOn?"🎵":"🎶"; m.style.opacity=AUDIO.musicOn?"1":"0.6"; m.style.borderColor=AUDIO.musicOn?"var(--amber)":"var(--line)"; } }
+    document.addEventListener("click",function(e){ if(e.target.closest("button")) sfx("click"); },true);
+    setTimeout(function(){ var bs=document.getElementById("btn-sound"); if(bs) bs.addEventListener("click",function(){ AUDIO.muted=!AUDIO.muted; try{localStorage.setItem("tc_muted",AUDIO.muted?"1":"0");}catch(e){} refreshSoundBtns(); if(AUDIO.muted) stopMusic(); else if(AUDIO.musicOn) startMusic(); toast(AUDIO.muted?"اتكتم الصوت 🔇":"الصوت اشتغل 🔊"); }); var bm=document.getElementById("btn-music"); if(bm) bm.addEventListener("click",function(){ AUDIO.musicOn=!AUDIO.musicOn; try{localStorage.setItem("tc_music",AUDIO.musicOn?"1":"0");}catch(e){} refreshSoundBtns(); if(AUDIO.musicOn && !AUDIO.muted){ audioCtx(); startMusic(); toast("الموسيقى اشتغلت 🎵"); } else { stopMusic(); toast("الموسيقى وقفت"); } }); refreshSoundBtns(); if(AUDIO.musicOn && !AUDIO.muted){ /* start on first interaction */ document.addEventListener("pointerdown",function h(){ startMusic(); document.removeEventListener("pointerdown",h); }); } },0);
+
+    /* ==================== Themes ==================== */
+    function applyTheme(t){ SET.theme=t; document.body.setAttribute("data-theme",t); try{localStorage.setItem("tc_theme",t);}catch(e){} document.querySelectorAll("#theme-chips .chip").forEach(function(x){ x.classList.toggle("sel", x.getAttribute("data-theme-val")===t); }); }
+    try{ var savedTheme=localStorage.getItem("tc_theme"); if(savedTheme) SET.theme=savedTheme; }catch(e){}
+    setTimeout(function(){ applyTheme(SET.theme||"classic"); var tc=document.getElementById("theme-chips"); if(tc) tc.addEventListener("click",function(e){ var b=e.target.closest(".chip"); if(!b) return; applyTheme(b.getAttribute("data-theme-val")); toast("اتغيّر الثيم 🎨"); }); },0);
+
+    /* ==================== League (دوري الشلة) ==================== */
+    function weekKey(){ var d=new Date(); var onejan=new Date(d.getFullYear(),0,1); var week=Math.ceil((((d-onejan)/86400000)+onejan.getDay()+1)/7); return d.getFullYear()+"-W"+week; }
+    var LEAGUE={ week:weekKey(), table:{} };
+    function loadLeague(){ try{ var raw=localStorage.getItem("tc_league_v1"); if(raw){ var p=JSON.parse(raw); if(p && p.week===weekKey()) LEAGUE=p; else LEAGUE={week:weekKey(),table:{}}; } }catch(e){} renderLeague(); }
+    function saveLeague(){ try{localStorage.setItem("tc_league_v1",JSON.stringify(LEAGUE));}catch(e){} }
+    function renderLeague(){ var el=document.getElementById("league-body"); if(!el) return; var rows=Object.keys(LEAGUE.table).map(function(n){ return {name:n, pts:LEAGUE.table[n].pts, wins:LEAGUE.table[n].wins, matches:LEAGUE.table[n].matches}; }).sort(function(a,b){return b.pts-a.pts;}); if(!rows.length){ el.innerHTML='<p class="hint">لسه مفيش ماتشات الأسبوع ده — العب أول ماتش وادخل الدوري!</p>'; return; } el.innerHTML='<table class="league-table"><tr><th>#</th><th>اللاعب</th><th>نقط الدوري</th><th>فوز</th><th>ماتشات</th></tr>'+rows.map(function(r,i){ return "<tr><td>"+arNum(i+1)+"</td><td>"+esc(r.name)+(i===0?" 👑":"")+"</td><td><b>"+arNum(r.pts)+"</b></td><td>"+arNum(r.wins)+"</td><td>"+arNum(r.matches)+"</td></tr>"; }).join("")+"</table><p class='hint'>أسبوع: "+esc(LEAGUE.week)+" — البطل الحالي: <b>"+esc(rows[0].name)+"</b></p>"; }
+    function recordLeague(players, winnerName){ if(LEAGUE.week!==weekKey()){ LEAGUE={week:weekKey(),table:{}}; } players.forEach(function(pl){ var k=pl.name; if(!LEAGUE.table[k]) LEAGUE.table[k]={pts:0,wins:0,matches:0}; LEAGUE.table[k].matches++; LEAGUE.table[k].pts+=Math.round((pl.score||0)/100); if(pl.name===winnerName) { LEAGUE.table[k].pts+=3; LEAGUE.table[k].wins++; } }); saveLeague(); renderLeague(); }
+    setTimeout(function(){ loadLeague(); var bc=document.getElementById("btn-clear-league"); if(bc) bc.addEventListener("click",function(){ LEAGUE={week:weekKey(),table:{}}; saveLeague(); renderLeague(); toast("اتصفّر الدوري"); }); },0);
+
+    /* ==================== Category vote ==================== */
+    var VOTE_STATE={ picks:{}, selected:null };
+    function showVote(onDone){
+      var area=document.getElementById("vote-area"); if(!area){ onDone(null); return; }
+      var allCats=Object.keys(CAT_LABELS).filter(function(c){return c!=="number";});
+      var opts=shuffle(allCats).slice(0,4);
+      VOTE_STATE={picks:{},selected:opts[0],onDone:onDone};
+      var grid=document.getElementById("vote-grid"); grid.innerHTML="";
+      opts.forEach(function(c){ var b=document.createElement("button"); b.type="button"; b.className="vote-btn"+(c===opts[0]?" sel":""); b.textContent=CAT_LABELS[c]; b.addEventListener("click",function(){ VOTE_STATE.selected=c; grid.querySelectorAll(".vote-btn").forEach(function(x){x.classList.remove("sel");}); b.classList.add("sel"); document.getElementById("vote-status").textContent="صوتك: "+CAT_LABELS[c]+" — في اللعب الجماعي اتفقوا واختاروا الأكثرية"; sfx("click"); }); grid.appendChild(b); });
+      document.getElementById("vote-status").textContent="اختاروا فئة — اللي هتكسب هي فئة الأسئلة الجاية";
+      area.classList.remove("hidden");
+      document.getElementById("btn-vote-done").onclick=function(){ area.classList.add("hidden"); var chosen=VOTE_STATE.selected; toast("الفئة الجاية: "+(CAT_LABELS[chosen]||chosen)+" 🗳️"); if(onDone) onDone(chosen); };
+    }
+    function maybeVoteBeforeQuestion(idx, cb){
+      if(!SET.vote || !L || L.settings.mode==="custom" || idx===0 || idx%3!==0){ cb(null); return; }
+      // pause timers
+      clearTimeout(L.timer); stopTimerUI();
+      showVote(function(chosen){ if(chosen && L){ L.settings.cats=[chosen]; var keepTotal=TOTAL_Q; var remain=keepTotal-idx; var fresh=pickQuestions({mode:L.settings.mode==="elimination"?"classic":L.settings.mode, cats:[chosen], totalQ:remain, qTime:L.settings.qTime, teams:L.settings.teams}); TOTAL_Q=keepTotal; Q_TIME=L.settings.mode==="speed"?5000:L.settings.qTime*1000; for(var i=0;i<remain;i++){ L.questions[idx+i]=fresh[i]; } } cb(chosen); });
+    }
+
     /* ==================== Settings wiring ==================== */
     function chipGroup(id, single, cb) {
       $(id).addEventListener("click", function (e) {
@@ -1110,16 +1231,24 @@
       SET.qTime = t ? +t.getAttribute("data-t") : 15;
       var tm = $("team-chips").querySelector(".chip.sel");
       SET.teams = tm ? tm.getAttribute("data-team") === "teams" : false;
+      var bd = $("botdiff-chips") ? $("botdiff-chips").querySelector(".chip.sel") : null;
+      if (bd) SET.botDiff = bd.getAttribute("data-diff");
+      var vt = $("vote-chips") ? $("vote-chips").querySelector(".chip.sel") : null;
+      if (vt) SET.vote = vt.getAttribute("data-vote") === "on";
       var hints = {
         classic: "أسئلة اختيارية عادية — الصح بيكسب أكتر كل ما جاوب أسرع، والكومبو 🔥 بيضاعف النقط مع الإجابات الصح المتتالية.",
         kalak: "في كَلَك: كل لاعب يكتب إجابة خدّاعة قريبة من الصح، وبعدين الكل يختار الصح من بين كل الإجابات — الصح بنقطتين، وكل لاعب تخدعه بنقطة.",
         number: "أسئلة أقرب رقم: الكل يخمّن رقم، واللي يقرّب للصح أكتر يكسب.",
         speed: "وضع السرعة ⚡: أسئلة ورا بعض، كل سؤال ٥ ثواني بس — ركّز واستغل الكومبو والمساعدات!",
+        elimination: "وضع الإقصاء 💥: اللي يجاوب غلط أو يخلص وقته يخرج من الماتش — آخر لاعب صامد يكسب، ولو خلصت الأسئلة يفوز أعلى نقط من الصامدين.",
+        custom: "سؤالك على الشلة ✍️: كل لاعب يكتب سؤال وإجابته الصح و٣ غلط، وبعدين الأسئلة بتتلعب وكل واحد يجاوب على أسئلة الباقي (صاحب السؤال مبيجاوبش على سؤاله).",
         mixed: "ميكس الكل: أسئلة اختيارية وكَلَك وأقرب رقم بالتناوب."
       };
       if ($("mode-hint")) $("mode-hint").textContent = hints[SET.mode] || hints.classic;
     }
     chipGroup("mode-chips", true, readSettings);
+    chipGroup("botdiff-chips", true, readSettings);
+    chipGroup("vote-chips", true, readSettings);
     chipGroup("team-chips", true, readSettings);
     chipGroup("cat-chips", false, readSettings);
     chipGroup("qcount-chips", true, readSettings);
@@ -1130,7 +1259,7 @@
     var L = null; // local game state
     function startLocal(players, mode) {
       readSettings();
-      var st = { mode: SET.mode, cats: SET.cats.slice(), totalQ: SET.totalQ, qTime: SET.qTime, teams: SET.teams };
+      var st = { mode: SET.mode, cats: SET.cats.slice(), totalQ: SET.totalQ, qTime: SET.qTime, teams: SET.teams, botDiff: SET.botDiff, vote: SET.vote };
       var usedChars = {};
       function pickUnusedChar() { for (var k = 0; k < CHAR_IDS.length; k++) if (!usedChars[CHAR_IDS[k]]) { usedChars[CHAR_IDS[k]] = 1; return CHAR_IDS[k]; } return CHAR_IDS[0]; }
       var pls = players.map(function (pl, i) {
@@ -1139,7 +1268,7 @@
         else if (pl.avatar && CHAR_IDS.indexOf(pl.avatar) >= 0 && !usedChars[pl.avatar]) { av = pl.avatar; usedChars[av] = 1; }
         else if (pl.avatar && CHAR_IDS.indexOf(pl.avatar) >= 0) { av = pl.avatar; }
         else av = pickUnusedChar();
-        return { id: pl.id, name: pl.name, avatar: av, score: 0, combo: 0, team: null, isBot: !!pl.isBot, stats: newStats() };
+        return { id: pl.id, name: pl.name, avatar: av, score: 0, combo: 0, team: null, isBot: !!pl.isBot, eliminated: false, stats: newStats() };
       });
       if (st.teams && (pls.length === 4 || pls.length === 6)) pls.forEach(function (pl, i) { pl.team = i % 2; });
       else if (st.teams) setTimeout(function () { toast("وضع الفرق محتاج ٤ أو ٦ لاعبين — هنلعب فردي المرة دي"); }, 300);
@@ -1150,25 +1279,76 @@
         if (mode === "solo") mode = "bot";
       }
       L = { mode: mode, settings: st, players: pls, questions: pickQuestions(st), qIndex: 0, turn: 0,
-            phase: "", fakes: {}, pickOptions: [], correctIdx: -1, picks: {}, guesses: {}, gains: {}, busy: false, timer: null, deadline: 0, phaseDur: Q_TIME, timeoutCb: null, statsRecorded: false, lifelines: {} };
+            phase: "", fakes: {}, pickOptions: [], correctIdx: -1, picks: {}, guesses: {}, gains: {}, busy: false, timer: null, deadline: 0, phaseDur: Q_TIME, timeoutCb: null, statsRecorded: false, lifelines: {}, customQs: [], customIdx: 0, leagueRecorded: false };
       pls.forEach(function (pl) { L.lifelines[pl.id] = { fifty: false, extra: false, swap: false }; });
       resetChat();
       show("screen-game");
       $("btn-quit-game").onclick = quitToHome;
-      localStartQuestion();
+      if (st.mode === "custom") { startCustomCollect(); } else localStartQuestion();
+    }
+    /* ---- Custom mode: collect questions ---- */
+    function startCustomCollect(){
+      if(!L) return;
+      L.phase="customCollect"; L.customIdx=0; L.customQs=[];
+      // bots auto-generate from bank
+      L.players.forEach(function(pl){ if(pl.isBot){ var bank=shuffle(mcqPool(L.settings.cats)); var it=bank[Math.floor(Math.random()*bank.length)]; L.customQs.push({author:pl.id, authorName:pl.name, q:it.q, correctText:it.a[it.c], wrongs:it.a.filter(function(_,i){return i!==it.c;})}); } });
+      customCollectTurn();
+    }
+    function customCollectTurn(){
+      if(!L) return;
+      var humans=L.players.filter(function(p){return !p.isBot;});
+      if(L.customIdx>=humans.length){ // build questions: each custom Q played, author sits out handled in MCQ turn via skip
+        var qs=L.customQs.map(function(cq){ var opts=shuffle([cq.correctText].concat(cq.wrongs.slice(0,3))); return {type:"mcq", q:cq.q+" — سؤال "+cq.authorName, img:null, options:opts, correct:opts.indexOf(cq.correctText), author:cq.author}; });
+        // repeat to fill totalQ if needed by cycling
+        while(qs.length < L.settings.totalQ && qs.length>0){ qs.push(qs[qs.length % L.customQs.length]); }
+        L.questions=qs.slice(0, L.settings.totalQ); TOTAL_Q=L.questions.length; L.qIndex=0;
+        toast("خلصنا جمع الأسئلة — يلا نلعب! ✍️");
+        localStartQuestion(); return;
+      }
+      var p=humans[L.customIdx];
+      $("q-count").textContent="سؤالك على الشلة — "+arNum(L.customIdx+1)+" من "+arNum(humans.length);
+      $("question-text").textContent="دور "+p.name+" يكتب سؤاله (الباقي ميبصوش!)";
+      $("options").innerHTML=""; hideInput(); hideGuesses();
+      var area=$("custom-area"); area.classList.remove("hidden");
+      $("custom-turn-label").textContent=p.name+" — اكتب سؤال صعب يوقع الشلة، وحط إجابة صح و٣ غلط مقنعين";
+      ["custom-q","custom-correct","custom-w1","custom-w2","custom-w3"].forEach(function(id){ $(id).value=""; });
+      localBanner("دور "+p.name);
+      $("btn-custom-submit").onclick=function(){
+        var q=$("custom-q").value.trim(), c=$("custom-correct").value.trim(), w1=$("custom-w1").value.trim(), w2=$("custom-w2").value.trim(), w3=$("custom-w3").value.trim();
+        if(!q||!c||!w1||!w2||!w3){ toast("كمّل السؤال والإجابة الصح والـ٣ غلط"); return; }
+        L.customQs.push({author:p.id, authorName:p.name, q:q, correctText:c, wrongs:[w1,w2,w3]});
+        area.classList.add("hidden"); L.customIdx++; sfx("correct"); customCollectTurn();
+      };
+    }
+    function alivePlayers(){ return L ? L.players.filter(function(p){return !p.eliminated;}) : []; }
+    function checkEliminationEnd(){
+      if(!L || L.settings.mode!=="elimination") return false;
+      var alive=alivePlayers();
+      if(alive.length<=1 && L.players.length>1){ setTimeout(function(){ finishLocal(); },600); return true; }
+      return false;
     }
     function localNames() { var n = {}; L.players.forEach(function (pl) { n[pl.id] = pl.name; }); return n; }
     function localBanner(text) { var b = $("turn-banner"); if (text) { b.textContent = text; b.classList.remove("hidden"); } else b.classList.add("hidden"); }
     function localStartQuestion() {
       if (!L) return;
       hideInput(); hideGuesses(); hideLifelines();
+      var ca=$("custom-area"); if(ca) ca.classList.add("hidden");
       if (L.qIndex >= TOTAL_Q) { finishLocal(); return; }
-      var q = L.questions[L.qIndex];
-      L.turn = 0; L.fakes = {}; L.picks = {}; L.guesses = {}; L.gains = {}; L.busy = false;
-      L.players.forEach(function (pl) { L.gains[pl.id] = 0; });
-      if (q.type === "kalak") { L.phase = "fake"; localFakeTurn(); }
-      else if (q.type === "number") { L.phase = "number"; localNumberTurn(); }
-      else { L.phase = "mcq"; localMcqTurn(); }
+      if (checkEliminationEnd()) return;
+      var doStart=function(){
+        if(!L) return;
+        if (L.qIndex >= TOTAL_Q) { finishLocal(); return; }
+        var q = L.questions[L.qIndex];
+        L.turn = 0; L.fakes = {}; L.picks = {}; L.guesses = {}; L.gains = {}; L.busy = false;
+        L.players.forEach(function (pl) { L.gains[pl.id] = 0; });
+        // skip eliminated / author at turn level inside McqTurn; for other types keep as is
+        if (q.type === "kalak") { L.phase = "fake"; localFakeTurn(); }
+        else if (q.type === "number") { L.phase = "number"; localNumberTurn(); }
+        else { L.phase = "mcq"; localMcqTurn(); }
+      };
+      if (SET.vote && L.settings.vote && L.qIndex>0 && L.qIndex%3===0 && L.settings.mode!=="custom") {
+        maybeVoteBeforeQuestion(L.qIndex, function(){ doStart(); });
+      } else doStart();
     }
     function localPhaseTimer(ms, onTimeout) {
       L.phaseDur = ms; L.deadline = Date.now() + ms; L.timeoutCb = onTimeout;
@@ -1201,9 +1381,19 @@
     /* ---- MCQ turns ---- */
     function localMcqTurn() {
       if (!L) return;
+      // skip eliminated players and (in custom mode) the question author
+      while (L.turn < L.players.length) {
+        var cand = L.players[L.turn];
+        var curQ = L.questions[L.qIndex];
+        if (cand.eliminated) { L.turn++; continue; }
+        if (L.settings.mode === "custom" && curQ.author && curQ.author === cand.id) { L.turn++; continue; }
+        break;
+      }
+      if (L.turn >= L.players.length) { L.qIndex++; localStartQuestion(); return; }
+      if (checkEliminationEnd()) return;
       var p = L.players[L.turn], q = L.questions[L.qIndex];
       L.busy = false;
-      localBanner(L.mode === "local" ? "دور " + p.name + " — سلّم الموبايل له" : p.isBot ? p.name + " بيجاوب…" : "");
+      localBanner((L.settings.mode==="elimination" ? "💥 إقصاء — الغلط = خروج • " : "") + (L.mode === "local" ? "دور " + p.name + " — سلّم الموبايل له" : p.isBot ? p.name + " بيجاوب…" : ""));
       setFeedback("");
       renderScoreboard(L.players, null, L.players[0].id);
       renderQuestion(q, { qIndex: L.qIndex, interactive: !p.isBot, pickedIdx: null, onPick: function (idx) { localMcqAnswer(idx); } });
@@ -1211,9 +1401,9 @@
       localPhaseTimer(Q_TIME, function () { localMcqAnswer(-1); });
       if (p.isBot) setTimeout(function () {
         if (!L || L.busy || L.phase !== "mcq") return;
-        var idx = Math.random() < 0.55 ? q.correct : (q.correct + 1 + Math.floor(Math.random() * 3)) % 4;
+        var idx = botPickCorrect(q) ? q.correct : (q.correct + 1 + Math.floor(Math.random() * 3)) % 4;
         localMcqAnswer(idx);
-      }, 1200 + Math.random() * 3500);
+      }, SET.botDiff==="beast" ? 700 + Math.random()*1200 : 1200 + Math.random() * 3500);
     }
     function localMcqAnswer(idx) {
       if (!L || L.busy) return;
@@ -1221,10 +1411,16 @@
       var p = L.players[L.turn], q = L.questions[L.qIndex];
       var left = Math.max(0, L.deadline - Date.now());
       var gain = 0;
-      if (idx === q.correct) {
+      var isCorrect = idx === q.correct;
+      if (isCorrect) {
+        sfx("correct");
         p.stats.timeSum += Math.max(0, L.phaseDur - left); p.stats.timeCount++;
         gain = applyCombo(p, 100 + Math.round(50 * left / Q_TIME)); p.score += gain; p.stats.correctPicks++;
-      } else { p.combo = 0; p.stats.fooled++; p.stats.wrong++; }
+      } else {
+        sfx(idx===-1 ? "out" : "wrong");
+        p.combo = 0; p.stats.fooled++; p.stats.wrong++;
+        if (L.settings.mode === "elimination" && !p.eliminated) { p.eliminated = true; setTimeout(function(){ toast(p.name + " خرج من الإقصاء 💥"); }, 100); }
+      }
       L.gains[p.id] = gain;
       var picksNow = {}; picksNow[p.id] = idx;
       renderQuestion(q, { qIndex: L.qIndex, interactive: false, pickedIdx: idx, reveal: { correct: q.correct, picks: picksNow, names: localNames() } });
@@ -1300,7 +1496,7 @@
       if (p.isBot) setTimeout(function () {
         if (!L || L.busy || L.phase !== "pick") return;
         var choices = L.pickOptions.map(function (o, i) { return i; }).filter(function (i) { return L.pickOptions[i].owner !== p.id; });
-        var idx = Math.random() < 0.5 ? L.correctIdx : choices[Math.floor(Math.random() * choices.length)];
+        var idx = Math.random() < botAcc() ? L.correctIdx : choices[Math.floor(Math.random() * choices.length)];
         if (L.pickOptions[idx].owner === p.id) idx = choices[0];
         localPickAnswer(idx);
       }, 1100 + Math.random() * 2500);
@@ -1348,8 +1544,9 @@
         localPhaseTimer(6000, function () {});
         setTimeout(function () {
           if (!L || L.phase !== "number") return;
-          var f = 0.55 + Math.random() * 1.1;
-          L.guesses[p.id] = Math.max(0, Math.round(q.answer * f));
+          var spread = SET.botDiff==="beast" ? 0.25 : SET.botDiff==="easy" ? 1.1 : 0.6;
+          var f = 1 + (Math.random()*2-1) * spread;
+          L.guesses[p.id] = Math.max(0, Math.round(q.answer * Math.max(0.1,f)));
           localNextNumber();
         }, 900 + Math.random() * 1200);
       } else {
@@ -1393,8 +1590,15 @@
     }
     function finishLocal() {
       stopTimerUI(); hideInput(); hideGuesses(); hideLifelines();
+      var va=$("vote-area"); if(va) va.classList.add("hidden");
       var sorted = L.players.slice().sort(function (a, b) { return b.score - a.score; });
+      // elimination: last alive wins regardless of score tie-break by score
+      if (L.settings.mode === "elimination") {
+        var alive = L.players.filter(function(p){return !p.eliminated;});
+        if (alive.length) { alive.sort(function(a,b){return b.score-a.score;}); sorted = alive.concat(sorted.filter(function(p){return p.eliminated;})); }
+      }
       var top = sorted[0];
+      sfx("win");
       var hasTeams = L.players.some(function (pl) { return pl.team === 0 || pl.team === 1; });
       var winnerText, subText = "النتيجة النهائية بعد " + arNum(TOTAL_Q) + " أسئلة";
       if (hasTeams) {
@@ -1406,6 +1610,9 @@
         subText = "لعبت " + arNum(TOTAL_Q) + " أسئلة — العب تاني وحسّن رقمك";
       } else if (L.mode === "bot") {
         winnerText = top.isBot ? "الكمبيوتر كسب المرة دي" : "مبروك! كسبت الكمبيوتر";
+      } else if (L.settings.mode === "elimination") {
+        winnerText = "آخر صامد ويفوز بالإقصاء: " + top.name + " 💥🏆";
+        subText = "الإقصاء خلص — " + arNum(L.players.filter(function(p){return p.eliminated;}).length) + " لاعبين خرجوا";
       } else {
         winnerText = "الفائز: " + top.name;
       }
@@ -1422,9 +1629,13 @@
           recordMyMatch(won, me.stats);
         }
       }
+      if (!L.leagueRecorded) { L.leagueRecorded = true; try{ recordLeague(L.players, hasTeams ? null : top.name); }catch(e){} }
       $("btn-again").classList.remove("hidden");
+      var ra=$("btn-rematch-alt"); if(ra) ra.classList.remove("hidden");
       $("again-wait").classList.add("hidden");
-      $("btn-again").onclick = function () { var pl = L.players.map(function (x) { return { id: x.id, name: x.name, avatar: x.avatar, isBot: x.isBot }; }), m = L.mode; startLocal(pl, m); };
+      var rematchFn = function () { var pl = L.players.map(function (x) { return { id: x.id, name: x.name, avatar: x.avatar, isBot: x.isBot }; }), m = L.mode; var keepMode=L.settings.mode, keepCats=L.settings.cats.slice(), keepN=L.settings.totalQ, keepT=L.settings.qTime, keepTeams=L.settings.teams; startLocal(pl, m); /* startLocal re-reads home chips; restore exact same settings */ if(L){ L.settings.mode=keepMode; } toast("ريماتش بنفس الإعدادات 🔁 — "+MODE_LABELS[keepMode]); };
+      $("btn-again").onclick = rematchFn;
+      if(ra) ra.onclick = rematchFn;
       show("screen-results");
     }
     function renderPodium(sorted, myId) {
@@ -1455,7 +1666,7 @@
 
     /* Local setup wiring */
     var localCount = 2;
-    var localCharPicks = ["lion", "panda", "fox", "owl", "cat", "penguin", "bear", "rabbit"];
+    var localCharPicks = ["kaito", "sakura", "ren", "hina", "sora", "yuna", "haru", "mei"];
     function renderNameFields() {
       var box = $("name-fields"); box.innerHTML = "";
       for (var i = 0; i < localCount; i++) {
@@ -1554,7 +1765,7 @@
 
     function createRoom() {
       readSettings();
-      var st = { mode: SET.mode, cats: SET.cats.slice(), totalQ: SET.totalQ, qTime: SET.qTime, teams: SET.teams };
+      var st = { mode: SET.mode, cats: SET.cats.slice(), totalQ: SET.totalQ, qTime: SET.qTime, teams: SET.teams, botDiff: SET.botDiff, vote: SET.vote };
       var name = myName();
       var code = newCode();
       O = { isHost: true, code: code, myId: uid(), client: null,
@@ -1638,9 +1849,12 @@
         else if (O.phase === "reveal") question = { q: q.q, img: q.img || null, options: q.options };
         else if (O.phase === "nreveal") question = { q: q.q, unit: q.unit };
       }
+      if (O.phase === "vote") question = { q: "صوّتوا على فئة الأسئلة الجاية 🗳️", options: (O.voteCats||[]).map(function(c){return CAT_LABELS[c]||c;}) };
+      if (O.phase === "ccollect") question = { q: "✍️ كل لاعب يكتب سؤاله: السؤال | الصح | غلط١ | غلط٢ | غلط٣ (افصل بـ | )" };
+      if (q && O.phase === "question") question.author = q.author || null;
       return {
-        phase: O.phase, hostId: O.myId, settings: O.settings, qv: O.qv || 0,
-        players: O.players.map(function (pl) { return { id: pl.id, name: pl.name, avatar: pl.avatar || "lion", score: pl.score, combo: pl.combo || 0, team: (pl.team === 0 || pl.team === 1) ? pl.team : null, stats: pl.stats }; }),
+        phase: O.phase, hostId: O.myId, settings: O.settings, qv: O.qv || 0, voteCats: O.voteCats || [],
+        players: O.players.map(function (pl) { return { id: pl.id, name: pl.name, avatar: pl.avatar || "kaito", score: pl.score, combo: pl.combo || 0, eliminated: !!pl.eliminated, team: (pl.team === 0 || pl.team === 1) ? pl.team : null, stats: pl.stats }; }),
         qIndex: O.qIndex, totalQ: TOTAL_Q,
         question: question,
         correct: O.phase === "reveal" && q ? (q.type === "kalak" ? O.correctIdx : q.correct) : null,
@@ -1676,7 +1890,7 @@
       var exists = O.players.some(function (pl) { return pl.id === msg.id; });
       if (!exists) {
         if (O.phase !== "lobby" || O.players.length >= MAX_PLAYERS) { return; }
-        O.players.push({ id: msg.id, name: String(msg.name || "لاعب").slice(0, 16), avatar: CHAR_IDS.indexOf(msg.avatar) >= 0 ? msg.avatar : "lion", score: 0, combo: 0, team: null, stats: newStats() });
+        O.players.push({ id: msg.id, name: String(msg.name || "لاعب").slice(0, 16), avatar: CHAR_IDS.indexOf(msg.avatar) >= 0 ? msg.avatar : "kaito", score: 0, combo: 0, team: null, stats: newStats() });
         toast("انضم " + (msg.name || "لاعب") + " للأوضة");
       }
       renderLobbyPlayers(); broadcastState();
@@ -1689,15 +1903,46 @@
     }
     function hostStartGame() {
       if (!O || !O.isHost || O.players.length < 2) return;
-      O.players.forEach(function (pl) { pl.score = 0; pl.combo = 0; pl.team = null; pl.stats = newStats(); });
+      O.players.forEach(function (pl) { pl.score = 0; pl.combo = 0; pl.team = null; pl.eliminated = false; pl.stats = newStats(); });
       if (O.settings.teams && (O.players.length === 4 || O.players.length === 6)) O.players.forEach(function (pl, i) { pl.team = i % 2; });
       else if (O.settings.teams) toast("وضع الفرق محتاج ٤ أو ٦ لاعبين — هنلعب فردي");
-      O.llUsed = { fifty: false, extra: false, swap: false }; O.statsRecorded = false; O.qv = 0;
-      O.questions = pickQuestions(O.settings); O.qIndex = 0;
+      O.llUsed = { fifty: false, extra: false, swap: false }; O.statsRecorded = false; O.qv = 0; O.leagueRecorded = false;
       clearInterval(O.stateTimer);
       show("screen-game");
       $("btn-quit-game").onclick = quitToHome;
+      if (O.settings.mode === "custom") {
+        O.questions = []; O.qIndex = 0; O.fakes = {}; O.mySubmitted = ""; O.inputFor = "";
+        hostSetPhase("ccollect", 60000, hostBuildCustom);
+        toast("وضع سؤالك على الشلة — كل واحد يكتب سؤاله ✍️");
+        return;
+      }
+      O.questions = pickQuestions(O.settings); O.qIndex = 0;
       hostQuestion();
+    }
+    function hostBuildCustom(){
+      if(!O || O.phase!=="ccollect") return;
+      var qs=[];
+      O.players.forEach(function(pl){ var raw=O.fakes[pl.id]; if(raw){ var parts=String(raw).split("|").map(function(s){return s.trim();}); if(parts.length>=5 && parts[0] && parts[1]){ var opts=shuffle([parts[1],parts[2],parts[3],parts[4]]); qs.push({type:"mcq", q:parts[0]+" — سؤال "+pl.name, img:null, options:opts, correct:opts.indexOf(parts[1]), author:pl.id}); } } });
+      if(!qs.length){ toast("محدش كتب سؤال — هنلعب أسئلة جاهزة"); O.questions=pickQuestions({mode:"classic",cats:O.settings.cats,totalQ:O.settings.totalQ,qTime:O.settings.qTime,teams:false}); }
+      else { var qi=0; while(qs.length < O.settings.totalQ){ qs.push(qs[qi % qs.length]); qi++; } O.questions=qs.slice(0,O.settings.totalQ); }
+      TOTAL_Q=O.questions.length; O.qIndex=0; hostQuestion();
+    }
+    function hostVotePhase(nextFn){
+      if(!O) return;
+      var allCats=Object.keys(CAT_LABELS).filter(function(c){return c!=="number";});
+      O.voteCats=shuffle(allCats).slice(0,4); O.answers={};
+      hostSetPhase("vote", 15000, function(){ hostApplyVote(nextFn); });
+    }
+    function hostApplyVote(nextFn){
+      if(!O || O.phase!=="vote") return;
+      var tally={}; Object.keys(O.answers).forEach(function(pid){ var ci=O.answers[pid]; var cat=(O.voteCats||[])[ci]; if(cat) tally[cat]=(tally[cat]||0)+1; });
+      var best=null, bestN=-1; Object.keys(tally).forEach(function(c){ if(tally[c]>bestN){bestN=tally[c]; best=c;} });
+      if(!best) best=(O.voteCats||["general"])[0];
+      toast("كسبت فئة: "+(CAT_LABELS[best]||best)+" 🗳️");
+      var keepTotalO=TOTAL_Q; var remain=keepTotalO-O.qIndex; var fresh=pickQuestions({mode:O.settings.mode==="elimination"?"classic":(O.settings.mode==="kalak"?"kalak":"classic"), cats:[best], totalQ:remain, qTime:O.settings.qTime, teams:O.settings.teams});
+      TOTAL_Q=keepTotalO;
+      for(var i=0;i<remain;i++) O.questions[O.qIndex+i]=fresh[i];
+      if(nextFn) nextFn();
     }
     function hostSetPhase(phase, durMs, onTimeout) {
       O.phase = phase; O.phaseDur = durMs; O.deadline = Date.now() + durMs;
@@ -1715,10 +1960,14 @@
       else hostSetPhase("question", O.settings.qTime * 1000, hostReveal);
     }
     function hostOnAnswer(msg) {
-      if (!O || (O.phase !== "question" && O.phase !== "pick") || msg.qIndex !== O.qIndex) return;
+      if (!O) return;
+      if (O.phase === "vote") { if(O.answers.hasOwnProperty(msg.id)) return; O.answers[msg.id]=msg.choice; var aliveN=O.players.filter(function(p){return !p.eliminated;}).length; if(Object.keys(O.answers).length>=aliveN){ clearTimeout(O.qTimer); hostApplyVote(function(){ hostQuestion(); }); } return; }
+      if ((O.phase !== "question" && O.phase !== "pick") || msg.qIndex !== O.qIndex) return;
       if (O.answers.hasOwnProperty(msg.id)) return;
       var pl = O.players.filter(function (x) { return x.id === msg.id; })[0];
-      if (!pl) return;
+      if (!pl || pl.eliminated) return;
+      var curQ = O.questions[O.qIndex];
+      if (curQ && curQ.author && curQ.author === msg.id) return;
       if (O.phase === "pick" && O.pickOptions[msg.choice] && O.pickOptions[msg.choice].owner === msg.id) return;
       O.answers[msg.id] = msg.choice;
       if (O.phase === "question") {
@@ -1726,16 +1975,19 @@
         var left = Math.max(0, O.deadline - Date.now());
         var gain = 0;
         if (msg.choice === q.correct) {
+          sfx("correct");
           pl.stats.timeSum += Math.max(0, O.phaseDur - left); pl.stats.timeCount++;
           gain = applyCombo(pl, 100 + Math.round(50 * left / O.phaseDur)); pl.stats.correctPicks++;
-        } else { pl.combo = 0; pl.stats.fooled++; pl.stats.wrong++; }
+        } else { sfx("wrong"); pl.combo = 0; pl.stats.fooled++; pl.stats.wrong++; if(O.settings.mode==="elimination") pl.eliminated=true; }
         O.gains[msg.id] = gain; pl.score += gain;
       }
       if (msg.id === O.myId) hostRender(); else maybeAdvance();
       maybeAdvance();
     }
     function hostOnFake(msg) {
-      if (!O || O.phase !== "fake" || msg.qIndex !== O.qIndex) return;
+      if (!O) return;
+      if (O.phase === "ccollect") { if(O.fakes.hasOwnProperty(msg.id)) return; O.fakes[msg.id]=String(msg.text||"").slice(0,400); if(Object.keys(O.fakes).length>=O.players.length){ clearTimeout(O.qTimer); hostBuildCustom(); } return; }
+      if (O.phase !== "fake" || msg.qIndex !== O.qIndex) return;
       if (O.fakes.hasOwnProperty(msg.id)) return;
       var q = O.questions[O.qIndex];
       var v = String(msg.text || "").trim().slice(0, 60);
@@ -1796,7 +2048,12 @@
     function maybeAdvance() {
       if (!O || !O.isHost) return;
       var n = O.players.length; if (!n) return;
-      if (O.phase === "question" || O.phase === "pick") { if (Object.keys(O.answers).length >= n) { clearTimeout(O.qTimer); if (O.phase === "question") hostReveal(); else hostKalakReveal(); } }
+      if (O.phase === "question" || O.phase === "pick") {
+        var curQ2 = O.questions ? O.questions[O.qIndex] : null;
+        var eligible = O.players.filter(function(p){ return !p.eliminated && !(curQ2 && curQ2.author===p.id); }).length;
+        // also timeout-elimination: players who didn't answer in elimination are handled at reveal
+        if (Object.keys(O.answers).length >= Math.max(1,eligible)) { clearTimeout(O.qTimer); if (O.phase === "question") hostReveal(); else hostKalakReveal(); }
+      }
       else if (O.phase === "fake") { if (Object.keys(O.fakes).length >= n) { clearTimeout(O.qTimer); hostPickPhase(); } }
       else if (O.phase === "number") { if (Object.keys(O.guesses).length >= n) { clearTimeout(O.qTimer); hostNumberReveal(); } }
     }
@@ -1813,6 +2070,10 @@
     }
     function hostReveal() {
       if (!O || O.phase !== "question") return;
+      if (O.settings.mode === "elimination") {
+        var cq = O.questions[O.qIndex];
+        O.players.forEach(function(pl){ if(!pl.eliminated && O.answers[pl.id] !== cq.correct && !(cq.author===pl.id)) pl.eliminated = true; });
+      }
       O.phase = "reveal"; broadcastState(); hostRender();
       clearTimeout(O.qTimer);
       O.qTimer = setTimeout(nextOrFinish, REVEAL_MS);
@@ -1851,11 +2112,18 @@
     function nextOrFinish() {
       if (!O) return;
       O.qIndex++;
-      if (O.qIndex >= TOTAL_Q) hostFinish(); else hostQuestion();
+      if (O.settings.mode === "elimination") {
+        var alive2 = O.players.filter(function(p){return !p.eliminated;});
+        if (alive2.length <= 1 && O.players.length > 1) { hostFinish(); return; }
+      }
+      if (O.qIndex >= TOTAL_Q) { hostFinish(); return; }
+      if (O.settings.vote && O.qIndex > 0 && O.qIndex % 3 === 0 && O.settings.mode !== "custom") { hostVotePhase(function(){ hostQuestion(); }); return; }
+      hostQuestion();
     }
     function hostFinish() {
-      O.phase = "finished"; broadcastState();
+      O.phase = "finished"; broadcastState(); sfx("win");
       var sorted = O.players.slice().sort(function (a, b) { return b.score - a.score; });
+      if (O.settings.mode === "elimination") { var al = O.players.filter(function(p){return !p.eliminated;}); if(al.length) sorted = al.sort(function(a,b){return b.score-a.score;}).concat(sorted.filter(function(p){return p.eliminated;})); }
       var hasTeams = O.players.some(function (pl) { return pl.team === 0 || pl.team === 1; });
       var winnerText, subText = "النتيجة النهائية بعد " + arNum(TOTAL_Q) + " أسئلة";
       if (hasTeams) {
@@ -1873,7 +2141,9 @@
         var me = O.players.filter(function (x) { return x.id === O.myId; })[0];
         if (me) recordMyMatch(hasTeams ? (me.team === (teamTotals(O.players)[0] > teamTotals(O.players)[1] ? 0 : 1)) : sorted[0].id === O.myId, me.stats);
       }
+      if (!O.leagueRecorded) { O.leagueRecorded = true; try{ recordLeague(O.players, hasTeams ? null : sorted[0].name); }catch(e){} }
       $("btn-again").classList.remove("hidden");
+      var ra2=$("btn-rematch-alt"); if(ra2){ ra2.classList.remove("hidden"); ra2.onclick = hostStartGame; }
       $("again-wait").classList.add("hidden");
       $("btn-again").onclick = hostStartGame;
       show("screen-results");
@@ -1885,12 +2155,35 @@
       $("turn-banner").classList.add("hidden");
       var q = msg.question; if (!q) return;
       var names = {}; msg.players.forEach(function (pl) { names[pl.id] = pl.name; });
-      if (msg.phase === "question" || msg.phase === "pick") {
+      var mePl = msg.players.filter(function(x){return x.id===O.myId;})[0];
+      var iAmOut = !!(mePl && mePl.eliminated);
+      var iAmAuthor = !!(q.author && q.author===O.myId);
+      if (msg.phase === "vote") {
+        hideInput(); hideGuesses(); hideLifelines();
+        var myVote = isHostSide ? O.answers[O.myId] : O.myPick;
+        var voted = myVote!==null && myVote!==undefined;
+        setFeedback(voted ? "صوتك اتسجل — في انتظار الباقي…" : "صوّت على فئة الأسئلة الجاية 🗳️");
+        renderQuestion({q:q.q, options:q.options}, { qIndex: msg.qIndex, interactive: !voted && !iAmOut, pickedIdx: voted?myVote:null, onPick: function(idx){ if(isHostSide) hostOnAnswer({id:O.myId, choice:idx}); else { O.myPick=idx; pub("answer",{id:O.myId, qIndex:msg.qIndex, choice:idx}); renderPlayState(msg,false); } } });
+        startTimerUI(msg.deadline, msg.phaseDur);
+        renderScoreboard(msg.players, null, O.myId);
+      } else if (msg.phase === "ccollect") {
+        hideGuesses(); hideLifelines(); $("options").innerHTML="";
+        $("q-count").textContent = "سؤالك على الشلة ✍️ — مرحلة كتابة الأسئلة";
+        $("question-text").textContent = q.q;
+        var keyC = "ccollect:0";
+        if (O.mySubmitted !== keyC && O.inputFor !== keyC) {
+          O.inputFor = keyC;
+          showInput("مثال: ما عاصمة فرنسا؟ | باريس | لندن | روما | برلين", "سؤالك | الصح | غلط | غلط | غلط", false, function(v){ O.mySubmitted=keyC; if(isHostSide) hostOnFake({id:O.myId, text:v}); else pub("fake",{id:O.myId, qIndex:0, text:v}); setFeedback("سؤالك اتسجل — في انتظار الباقي…"); });
+        }
+        setFeedback(O.mySubmitted===keyC ? "سؤالك اتسجل — في انتظار الباقي…" : "");
+        startTimerUI(msg.deadline, msg.phaseDur);
+        renderScoreboard(msg.players, null, O.myId);
+      } else if (msg.phase === "question" || msg.phase === "pick") {
         hideInput(); hideGuesses();
         var myPick = isHostSide ? O.answers[O.myId] : O.myPick;
         var answered = myPick !== null && myPick !== undefined;
-        setFeedback(answered ? "إجابتك اتسجلت — في انتظار الباقي…" : msg.phase === "pick" ? "اختار الإجابة الصحيحة من بين كل الإجابات" : "");
-        renderQuestion(q, { qIndex: msg.qIndex, interactive: !answered, pickedIdx: answered ? myPick : null,
+        setFeedback(iAmOut ? "خرجت من الإقصاء 💥 — بتتفرج بس" : iAmAuthor ? "ده سؤالك انت ✍️ — بتتفرج على إجابات الشلة" : answered ? "إجابتك اتسجلت — في انتظار الباقي…" : msg.phase === "pick" ? "اختار الإجابة الصحيحة من بين كل الإجابات" : "");
+        renderQuestion(q, { qIndex: msg.qIndex, interactive: !answered && !iAmOut && !iAmAuthor, pickedIdx: answered ? myPick : null,
           onPick: function (idx) {
             if (msg.phase === "pick") {
               var owner = isHostSide ? (O.pickOptions[idx] && O.pickOptions[idx].owner) : null;
@@ -1963,7 +2256,7 @@
       O.phase = msg.phase; O.qIndex = msg.qIndex; O.deadline = msg.deadline || 0; O.phaseDur = msg.phaseDur || Q_TIME;
       O.answers = msg.picks || {}; O.gains = msg.gains || {};
       var newKey = msg.phase + ":" + msg.qIndex;
-      if (prevKey !== newKey) { O.myPick = null; if (msg.phase !== "fake" && msg.phase !== "number") O.inputFor = ""; }
+      if (prevKey !== newKey) { O.myPick = null; if (msg.phase !== "fake" && msg.phase !== "number") O.inputFor = ""; if (msg.phase === "ccollect") { O.mySubmitted = ""; O.inputFor = ""; } if (msg.voteCats) O.voteCats = msg.voteCats; }
       if (msg.qv !== undefined && O.qv !== msg.qv) { O.qv = msg.qv; O.myPick = null; O.inputFor = ""; O.mySubmitted = ""; }
       if (msg.phase === "question" && msg.qIndex === 0 && prevKey.split(":")[0] === "finished") { O.llUsed = { fifty: false, extra: false, swap: false }; O.statsRecorded = false; }
       if (msg.phase === "lobby") {
@@ -1988,9 +2281,13 @@
           O.statsRecorded = true;
           var me = msg.players.filter(function (x) { return x.id === O.myId; })[0];
           if (me) recordMyMatch(hasTeams ? (me.team === (teamTotals(msg.players)[0] > teamTotals(msg.players)[1] ? 0 : 1)) : sorted[0].id === O.myId, me.stats);
+          try{ recordLeague(msg.players, hasTeams ? null : sorted[0].name); }catch(e){}
+          sfx("win");
         }
         $("btn-again").classList.add("hidden");
+        var rag=$("btn-rematch-alt"); if(rag) rag.classList.add("hidden");
         $("again-wait").classList.remove("hidden");
+        $("again-wait").textContent = "في انتظار المضيف يدوس ريماتش بنفس الإعدادات…";
         show("screen-results");
       } else {
         if (!$("screen-game").classList.contains("active")) { show("screen-game"); $("btn-quit-game").onclick = quitToHome; }
@@ -2019,9 +2316,10 @@
     $("btn-start-online").addEventListener("click", hostStartGame);
     $("btn-leave").addEventListener("click", function () { disconnectOnline(); show("screen-home"); });
     $("room-code").addEventListener("click", function () { if (O) copyText(O.code, "اتنسخ كود الأوضة ✓"); });
+    var GAME_LINK = "https://elsharkaeltogaria.github.io/quiz-game/";
     $("btn-share-wa").addEventListener("click", function () {
       if (!O) return;
-      var text = "تعالى العب معايا «لعبة الشركة التجارية» 🧠\nافتح لينك اللعبة وادخل كود الأوضة ده: " + O.code;
+      var text = "تعالى العب معايا «لعبة الشركة التجارية» 🧠🏆\nافتح اللينك ده: " + GAME_LINK + "\nوادخل كود الأوضة: " + O.code + "\nالإعدادات: " + settingsSummary(O.settings) + "\nمستنيك في الأوضة!";
       window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
     });
     $("btn-share").addEventListener("click", function () {
