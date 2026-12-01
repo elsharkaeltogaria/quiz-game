@@ -252,13 +252,36 @@
       #chat-input { flex: 1; min-width: 0; padding: 8px 10px; border: 2px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); font-weight: 600; }
       #chat-form button { background: var(--teal); color: #fff; border: none; border-radius: 10px; padding: 8px 14px; font-weight: 800; cursor: pointer; }
 
-      .avatar-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
-      .avatar-btn {
-        width: 48px; height: 48px; font-size: 26px; border-radius: 14px; cursor: pointer;
-        border: 2px solid var(--line); background: var(--card); display: flex; align-items: center; justify-content: center; padding: 0;
+      .char-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 8px; }
+      @media (max-width: 420px) { .char-grid { grid-template-columns: repeat(2, 1fr); } }
+      .char-card {
+        border: 2px solid var(--line); background: var(--card); border-radius: 16px; cursor: pointer;
+        padding: 10px 6px 9px; display: flex; flex-direction: column; align-items: center; gap: 3px; text-align: center; color: var(--ink);
       }
-      .avatar-btn.sel { border-color: var(--teal); background: var(--teal-soft); transform: scale(1.06); }
-      .p-avatar { font-size: 20px; line-height: 1; }
+      .char-card:hover { border-color: var(--teal); }
+      .char-card.sel { border-color: var(--teal); background: var(--teal-soft); box-shadow: 0 0 0 2px var(--teal-soft); }
+      .char-card .char-face { width: 58px; height: 58px; border-radius: 50%; overflow: hidden; flex: none; display: block; }
+      .char-card .char-face svg { width: 100%; height: 100%; display: block; }
+      .char-card .char-name { font-size: 13.5px; font-weight: 900; line-height: 1.25; }
+      .char-card .char-trait { font-size: 11.5px; font-weight: 700; color: var(--ink-soft); line-height: 1.3; }
+      .char-card.sel .char-trait { color: var(--teal-dark); }
+      @media (prefers-color-scheme: dark) { .char-card.sel .char-trait { color: var(--amber); } }
+      .selected-char { margin-top: 10px; display: flex; align-items: center; gap: 10px; background: var(--teal-soft); border-radius: 12px; padding: 8px 12px; font-weight: 800; font-size: 14px; min-height: 52px; }
+      .selected-char:empty { display: none; }
+      .p-avatar { width: 34px; height: 34px; border-radius: 50%; overflow: hidden; flex: none; display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; border: 1.5px solid var(--line); background: #fff; }
+      .p-avatar svg { width: 100%; height: 100%; display: block; }
+      .p-avatar.lg { width: 46px; height: 46px; }
+      .p-avatar.sm { width: 26px; height: 26px; }
+      .p-avatar.xs { width: 22px; height: 22px; }
+      .chat-from { display: flex; align-items: center; gap: 7px; margin-bottom: 2px; }
+      .chat-from b { display: inline !important; }
+      .local-player { border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px 12px; }
+      .mini-char-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+      .mini-char-btn { width: 40px; height: 40px; border-radius: 50%; overflow: hidden; border: 2px solid var(--line); background: #fff; padding: 0; cursor: pointer; flex: none; min-height: 40px !important; }
+      .mini-char-btn svg { width: 100%; height: 100%; display: block; }
+      .mini-char-btn.sel { border-color: var(--teal); box-shadow: 0 0 0 2px var(--teal-soft); transform: scale(1.08); }
+      .mini-char-label { font-size: 12px; font-weight: 800; color: var(--ink-soft); margin-top: 8px; }
+      .sc-name { display: inline-flex; align-items: center; gap: 8px; }
       .team-badge { font-size: 11px; font-weight: 900; padding: 2px 8px; border-radius: 999px; }
       .team-a { background: #fbe3e3; color: #8f1d1d; }
       .team-b { background: #dbeafe; color: #1e3a8a; }
@@ -316,8 +339,10 @@
           <p class="hint">الأوضة بتشيل من ٢ لـ٦ لاعبين. اعمل أوضة وابعت الكود مرة واحدة، واللعب كله لايف بعدها.</p>
           <label class="f-label" for="player-name">اسمك في اللعبة</label>
           <input id="player-name" class="txt" type="text" maxlength="16" placeholder="اكتب اسمك" autocomplete="off" />
-          <label class="f-label">اختار الأفاتار بتاعك</label>
-          <div class="avatar-row" id="avatar-picker"></div>
+          <label class="f-label">اختار شخصيتك</label>
+          <p class="hint" style="margin:0">كل شخصية ليها شكل واسم مميز — اختار اللي شبهك، وهتظهر جنب اسمك في الأوضة ولوحة النتائج والدردشة وكارت النتيجة.</p>
+          <div class="char-grid" id="avatar-picker"></div>
+          <div class="selected-char" id="selected-char-info"></div>
           <div style="height:12px"></div>
           <button id="btn-create" class="btn">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
@@ -771,19 +796,44 @@
     }
     function myName() { var v = $("player-name").value.trim(); return v || "لاعب"; }
 
-    /* ==================== Avatar + saved stats (on this device) ==================== */
-    var AVATARS = ["🦊", "🐼", "🦁", "🐸", "🤖", "👑", "🔥", "⚡", "🎯", "😎", "🦄", "🐙"];
-    var MY_AVATAR = AVATARS[0];
+    /* ==================== Characters (drawn, named) + saved stats ==================== */
+    var CHARACTERS = [
+      { id: "lion", name: "الأسد الشجاع", trait: "ملك اللعبة" },
+      { id: "panda", name: "الباندا الهادي", trait: "رايق ومركّز" },
+      { id: "fox", name: "الثعلب المكار", trait: "خدّاع الشلة" },
+      { id: "owl", name: "البومة الحكيمة", trait: "عارفة كل حاجة" },
+      { id: "cat", name: "القط المشاغب", trait: "سريع وفضولي" },
+      { id: "penguin", name: "البطريق الظريف", trait: "هادي وبارد" },
+      { id: "bear", name: "الدب القوي", trait: "قوي وقلبه طيب" },
+      { id: "rabbit", name: "الأرنب السريع", trait: "أسرع واحد" }
+    ];
+    var CHAR_SVGS = {
+      lion: '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="50" cy="50" r="49" fill="#FFF1D6"/><circle cx="50" cy="52" r="36" fill="#D97706"/><circle cx="28" cy="30" r="9" fill="#D97706"/><circle cx="72" cy="30" r="9" fill="#D97706"/><circle cx="28" cy="30" r="4.5" fill="#FCD9A0"/><circle cx="72" cy="30" r="4.5" fill="#FCD9A0"/><ellipse cx="50" cy="55" rx="25" ry="23" fill="#FDE0A3"/><circle cx="41" cy="52" r="3.2" fill="#1F2937"/><circle cx="59" cy="52" r="3.2" fill="#1F2937"/><ellipse cx="50" cy="63" rx="10" ry="7" fill="#FFF7E0"/><path d="M46 60h8l-4 5z" fill="#92400E"/><path d="M50 65v3M50 68c-2 3-6 3-8 0M50 68c2 3 6 3 8 0" stroke="#92400E" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg>',
+      panda: '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="50" cy="50" r="49" fill="#E6F2E9"/><circle cx="26" cy="28" r="12" fill="#222222"/><circle cx="74" cy="28" r="12" fill="#222222"/><circle cx="26" cy="28" r="5" fill="#444444"/><circle cx="74" cy="28" r="5" fill="#444444"/><ellipse cx="50" cy="54" rx="30" ry="28" fill="#ffffff" stroke="#D1D5DB" stroke-width="1"/><ellipse cx="38" cy="50" rx="8" ry="10" fill="#222222" transform="rotate(-18 38 50)"/><ellipse cx="62" cy="50" rx="8" ry="10" fill="#222222" transform="rotate(18 62 50)"/><circle cx="39" cy="51" r="3" fill="#ffffff"/><circle cx="61" cy="51" r="3" fill="#ffffff"/><circle cx="39.5" cy="51.5" r="1.6" fill="#111111"/><circle cx="60.5" cy="51.5" r="1.6" fill="#111111"/><ellipse cx="50" cy="62" rx="4.5" ry="3" fill="#222222"/><path d="M50 65c-1 3-5 4-7 2M50 65c1 3 5 4 7 2" stroke="#222222" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>',
+      fox: '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="50" cy="50" r="49" fill="#FFEEDD"/><path d="M22 38 L28 12 L46 26 Z" fill="#EA580C"/><path d="M78 38 L72 12 L54 26 Z" fill="#EA580C"/><path d="M25 34 L29 19 L41 27 Z" fill="#FDBA74"/><path d="M75 34 L71 19 L59 27 Z" fill="#FDBA74"/><ellipse cx="50" cy="55" rx="30" ry="27" fill="#F97316"/><path d="M28 62 C35 84 65 84 72 62 C65 70 58 73 50 73 C42 73 35 70 28 62Z" fill="#FFF7ED"/><circle cx="39" cy="53" r="3.2" fill="#1F2937"/><circle cx="61" cy="53" r="3.2" fill="#1F2937"/><ellipse cx="50" cy="66" rx="5" ry="3.5" fill="#111827"/></svg>',
+      owl: '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="50" cy="50" r="49" fill="#E0EEFF"/><path d="M24 30 L32 14 L44 24 Z" fill="#2563EB"/><path d="M76 30 L68 14 L56 24 Z" fill="#2563EB"/><ellipse cx="50" cy="55" rx="30" ry="32" fill="#3B82C4"/><ellipse cx="50" cy="67" rx="17" ry="15" fill="#DBEAFE"/><circle cx="38" cy="48" r="11" fill="#ffffff"/><circle cx="62" cy="48" r="11" fill="#ffffff"/><circle cx="38" cy="48" r="5" fill="#1E3A5F"/><circle cx="62" cy="48" r="5" fill="#1E3A5F"/><circle cx="39.5" cy="46.5" r="1.6" fill="#ffffff"/><circle cx="63.5" cy="46.5" r="1.6" fill="#ffffff"/><path d="M44 58 L56 58 L50 66 Z" fill="#F59E0B"/></svg>',
+      cat: '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="50" cy="50" r="49" fill="#FFEAF2"/><path d="M24 42 L22 16 L44 28 Z" fill="#6B7280"/><path d="M76 42 L78 16 L56 28 Z" fill="#6B7280"/><path d="M26 36 L25 22 L39 29 Z" fill="#F9A8D4"/><path d="M74 36 L75 22 L61 29 Z" fill="#F9A8D4"/><ellipse cx="50" cy="56" rx="29" ry="26" fill="#9CA3AF"/><path d="M38 36h10M56 36h10" stroke="#6B7280" stroke-width="2" stroke-linecap="round"/><circle cx="39" cy="54" r="3.4" fill="#111827"/><circle cx="61" cy="54" r="3.4" fill="#111827"/><path d="M46 62h8l-4 4z" fill="#EC4899"/><path d="M16 60h15M18 67l14-2M84 60H69M82 67l-14-2" stroke="#6B7280" stroke-width="1.6" stroke-linecap="round"/></svg>',
+      penguin: '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="50" cy="50" r="49" fill="#E0F7F5"/><ellipse cx="50" cy="53" rx="29" ry="33" fill="#1F2937"/><ellipse cx="50" cy="63" rx="19" ry="21" fill="#ffffff"/><circle cx="40" cy="44" r="3.6" fill="#ffffff"/><circle cx="60" cy="44" r="3.6" fill="#ffffff"/><circle cx="40" cy="44.5" r="1.9" fill="#111111"/><circle cx="60" cy="44.5" r="1.9" fill="#111111"/><path d="M42 52 L58 52 L50 60 Z" fill="#F59E0B"/><ellipse cx="21" cy="58" rx="6" ry="12" fill="#1F2937" transform="rotate(18 21 58)"/><ellipse cx="79" cy="58" rx="6" ry="12" fill="#1F2937" transform="rotate(-18 79 58)"/></svg>',
+      bear: '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="50" cy="50" r="49" fill="#F5EDE3"/><circle cx="26" cy="30" r="12" fill="#92400E"/><circle cx="74" cy="30" r="12" fill="#92400E"/><circle cx="26" cy="30" r="6" fill="#D6A679"/><circle cx="74" cy="30" r="6" fill="#D6A679"/><ellipse cx="50" cy="55" rx="30" ry="28" fill="#B45309"/><ellipse cx="50" cy="64" rx="15" ry="11" fill="#FDE8C8"/><circle cx="39" cy="50" r="3.2" fill="#1F2937"/><circle cx="61" cy="50" r="3.2" fill="#1F2937"/><ellipse cx="50" cy="60" rx="5.5" ry="4" fill="#451A03"/><path d="M50 64v3M50 67c-2 3-6 3-8 1M50 67c2 3 6 3 8 1" stroke="#451A03" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>',
+      rabbit: '<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="50" cy="50" r="49" fill="#EAF7EE"/><ellipse cx="36" cy="22" rx="8" ry="18" fill="#E5E7EB" stroke="#D1D5DB"/><ellipse cx="64" cy="22" rx="8" ry="18" fill="#E5E7EB" stroke="#D1D5DB"/><ellipse cx="36" cy="24" rx="4" ry="11" fill="#F9A8D4"/><ellipse cx="64" cy="24" rx="4" ry="11" fill="#F9A8D4"/><ellipse cx="50" cy="60" rx="28" ry="24" fill="#F9FAFB" stroke="#E5E7EB"/><circle cx="40" cy="57" r="3.2" fill="#111827"/><circle cx="60" cy="57" r="3.2" fill="#111827"/><circle cx="34" cy="64" r="4" fill="#FBCFE8" opacity="0.85"/><circle cx="66" cy="64" r="4" fill="#FBCFE8" opacity="0.85"/><path d="M46 64h8l-4 4z" fill="#EC4899"/><rect x="46" y="70" width="8" height="7" rx="1.5" fill="#ffffff" stroke="#D1D5DB"/></svg>'
+    };
+    var CHAR_IDS = CHARACTERS.map(function (c) { return c.id; });
+    var AVATARS = CHAR_IDS;
+    function charById(id) { for (var i = 0; i < CHARACTERS.length; i++) if (CHARACTERS[i].id === id) return CHARACTERS[i]; return CHARACTERS[0]; }
+    function charSVG(id) { return CHAR_SVGS[charById(id).id] || CHAR_SVGS.lion; }
+    function charAvatarHTML(id, cls) { return '<span class="p-avatar ' + (cls || "") + '" title="' + esc(charById(id).name) + '">' + charSVG(id) + "</span>"; }
+    function charName(id) { return charById(id).name; }
+    var MY_AVATAR = CHARACTERS[0].id;
     var MYSTATS = { matches: 0, wins: 0, correct: 0, bestCombo: 0 };
     function loadMyStats() {
       try {
         var raw = window.localStorage.getItem("tc_stats_v1");
         if (raw) { var p = JSON.parse(raw); if (p && typeof p === "object") MYSTATS = { matches: +p.matches || 0, wins: +p.wins || 0, correct: +p.correct || 0, bestCombo: +p.bestCombo || 0 }; }
-        var av = window.localStorage.getItem("tc_avatar_v1");
-        if (av && AVATARS.indexOf(av) >= 0) MY_AVATAR = av;
+        var av = window.localStorage.getItem("tc_character_v1");
+        if (av && CHAR_IDS.indexOf(av) >= 0) MY_AVATAR = av;
       } catch (e) {}
     }
-    function saveMyStats() { try { window.localStorage.setItem("tc_stats_v1", JSON.stringify(MYSTATS)); window.localStorage.setItem("tc_avatar_v1", MY_AVATAR); } catch (e) {} }
+    function saveMyStats() { try { window.localStorage.setItem("tc_stats_v1", JSON.stringify(MYSTATS)); window.localStorage.setItem("tc_character_v1", MY_AVATAR); } catch (e) {} }
     function renderMyStats() {
       if (!$("st-matches")) return;
       $("st-matches").textContent = arNum(MYSTATS.matches);
@@ -800,13 +850,20 @@
     function renderAvatarPicker() {
       var box = $("avatar-picker"); if (!box) return;
       box.innerHTML = "";
-      AVATARS.forEach(function (av) {
+      CHARACTERS.forEach(function (ch) {
         var b = document.createElement("button");
-        b.type = "button"; b.className = "avatar-btn" + (av === MY_AVATAR ? " sel" : ""); b.textContent = av;
-        b.setAttribute("aria-label", "أفاتار " + av);
-        b.addEventListener("click", function () { MY_AVATAR = av; saveMyStats(); renderAvatarPicker(); });
+        b.type = "button"; b.className = "char-card" + (ch.id === MY_AVATAR ? " sel" : "");
+        b.setAttribute("aria-label", "اختيار شخصية " + ch.name);
+        b.setAttribute("aria-pressed", ch.id === MY_AVATAR ? "true" : "false");
+        b.innerHTML = '<span class="char-face">' + charSVG(ch.id) + '</span><span class="char-name">' + esc(ch.name) + '</span><span class="char-trait">' + esc(ch.trait) + "</span>";
+        b.addEventListener("click", function () { MY_AVATAR = ch.id; saveMyStats(); renderAvatarPicker(); });
         box.appendChild(b);
       });
+      var info = $("selected-char-info");
+      if (info) {
+        var sel = charById(MY_AVATAR);
+        info.innerHTML = charAvatarHTML(sel.id, "lg") + "<span>شخصيتك: <b>" + esc(sel.name) + "</b> — " + esc(sel.trait) + "</span>";
+      }
     }
     function myAvatar() { return MY_AVATAR; }
     loadMyStats();
@@ -820,7 +877,7 @@
         var g = gains && gains[p.id] ? '<span class="gain">+' + arNum(gains[p.id]) + "</span>" : "";
         var tb = (p.team === 0 || p.team === 1) ? '<span class="team-badge ' + (p.team === 0 ? "team-a" : "team-b") + '">' + (p.team === 0 ? "أحمر" : "أزرق") + "</span>" : "";
         var cb = (p.combo || 0) >= 2 ? '<span class="combo-badge">🔥 كومبو ×' + arNum(comboMult(p.combo).toString().replace(".", "٫")) + "</span>" : "";
-        return '<div class="sb-row' + (p.id === myId ? " me" : "") + '"><span class="rank">' + arNum(i + 1) + '</span><span class="p-avatar">' + esc(p.avatar || "🦊") + "</span><span>" + esc(p.name) + "</span>" + tb + cb + g + '<span class="pts">' + arNum(p.score) + " نقطة</span></div>";
+        return '<div class="sb-row' + (p.id === myId ? " me" : "") + '"><span class="rank">' + arNum(i + 1) + "</span>" + charAvatarHTML(p.avatar) + "<span>" + esc(p.name) + '<small style="display:block;font-size:11px;font-weight:700;color:var(--ink-soft)">' + esc(charName(p.avatar)) + "</small></span>" + tb + cb + g + '<span class="pts">' + arNum(p.score) + " نقطة</span></div>";
       }).join("");
     }
     var LETTERS = ["أ", "ب", "ج", "د"];
@@ -925,9 +982,9 @@
     $("answer-input").addEventListener("keydown", function (e) { if (e.key === "Enter") $("btn-submit-input").click(); });
     function hideGuesses() { $("guess-list").classList.add("hidden"); $("guess-list").innerHTML = ""; }
     function renderGuesses(rows) {
-      // rows: [{name, text, win}]
+      // rows: [{name, avatar, text, win}]
       var ul = $("guess-list");
-      ul.innerHTML = rows.map(function (r) { return '<li class="' + (r.win ? "win" : "") + '"><span>' + esc(r.name) + "</span><span>" + esc(r.text) + "</span></li>"; }).join("");
+      ul.innerHTML = rows.map(function (r) { var av = r.avatar ? charAvatarHTML(r.avatar, "sm") + " " : ""; return '<li class="' + (r.win ? "win" : "") + '"><span style="display:inline-flex;align-items:center;gap:7px">' + av + esc(r.name) + "</span><span>" + esc(r.text) + "</span></li>"; }).join("");
       ul.classList.remove("hidden");
     }
     function renderHall(players) {
@@ -963,12 +1020,12 @@
       $("sc-winner").textContent = winnerText;
       $("sc-sub").textContent = subText;
       $("sc-rows").innerHTML = sorted.slice(0, 6).map(function (pl, i) {
-        return "<div><span>" + arNum(i + 1) + ". " + esc(pl.avatar || "🦊") + " " + esc(pl.name) + "</span><span>" + arNum(pl.score) + " نقطة</span></div>";
+        return "<div><span class=\"sc-name\">" + arNum(i + 1) + ". " + charAvatarHTML(pl.avatar, "sm") + esc(pl.name) + " (" + esc(charName(pl.avatar)) + ")</span><span>" + arNum(pl.score) + " نقطة</span></div>";
       }).join("");
       var hall = $("hall");
       var titles = (hall && hall._rows) ? hall._rows.map(function (r) { return r.t + ": " + r.who; }) : [];
       $("sc-titles").innerHTML = titles.map(function (t) { return "<div>" + esc(t) + "</div>"; }).join("");
-      LAST_RESULT_TEXT = "لعبة الشركة التجارية — " + winnerText + "\n" + sorted.map(function (pl, i) { return (i + 1) + ". " + pl.name + ": " + pl.score + " نقطة"; }).join("\n") + (titles.length ? "\n" + titles.join("\n") : "");
+      LAST_RESULT_TEXT = "لعبة الشركة التجارية — " + winnerText + "\n" + sorted.map(function (pl, i) { return (i + 1) + ". " + pl.name + " (" + charName(pl.avatar) + "): " + pl.score + " نقطة"; }).join("\n") + (titles.length ? "\n" + titles.join("\n") : "");
     }
 
     /* ==================== Chat (online via room topics, local on-device) ==================== */
@@ -983,9 +1040,9 @@
       fab.classList.toggle("show", !!chatContext());
       if (!chatContext()) { $("chat-panel").classList.remove("open"); chatOpen = false; }
     }
-    function addChat(name, text, mine, mid) {
+    function addChat(name, text, mine, mid, avatar) {
       if (mid) { if (chatSeen[mid]) return; chatSeen[mid] = 1; }
-      CHAT.push({ name: name, text: text, mine: !!mine });
+      CHAT.push({ name: name, text: text, mine: !!mine, avatar: avatar || null });
       if (CHAT.length > 60) CHAT.shift();
       renderChat();
       if (!chatOpen) { chatUnread++; var b = $("chat-badge"); b.textContent = arNum(chatUnread); b.classList.remove("hidden"); }
@@ -993,7 +1050,8 @@
     function renderChat() {
       var box = $("chat-msgs");
       box.innerHTML = CHAT.length ? CHAT.map(function (m) {
-        return '<div class="chat-msg' + (m.mine ? " me" : "") + '"><b>' + esc(m.name) + "</b>" + esc(m.text) + "</div>";
+        var head = m.avatar ? '<span class="chat-from">' + charAvatarHTML(m.avatar, "sm") + "<b>" + esc(m.name) + " · " + esc(charName(m.avatar)) + "</b></span>" : "<b>" + esc(m.name) + "</b>";
+        return '<div class="chat-msg' + (m.mine ? " me" : "") + '">' + head + "<span>" + esc(m.text) + "</span></div>";
       }).join("") : '<div class="chat-msg sys">لسه مفيش رسائل — ابدأ الدردشة!</div>';
       box.scrollTop = box.scrollHeight;
     }
@@ -1001,7 +1059,7 @@
     function updateChatAs() {
       var sel = $("chat-as");
       if (chatContext() === "local" && L) {
-        sel.innerHTML = L.players.filter(function (pl) { return !pl.isBot; }).map(function (pl) { return '<option value="' + esc(pl.name) + '">' + esc(pl.name) + "</option>"; }).join("");
+        sel.innerHTML = L.players.filter(function (pl) { return !pl.isBot; }).map(function (pl) { return '<option value="' + esc(pl.name) + '">' + esc(pl.name) + " (" + esc(charName(pl.avatar)) + ")</option>"; }).join("");
         sel.classList.remove("hidden");
       } else { sel.classList.add("hidden"); }
     }
@@ -1009,11 +1067,12 @@
       var ctx = chatContext(); if (!ctx || !text) return;
       if (ctx === "online" && O) {
         var mid = uid() + Date.now();
-        addChat(myAvatar() + " " + myName(), text, true, mid);
+        addChat(myName(), text, true, mid, myAvatar());
         pub("chat", { mid: mid, id: O.myId, name: myName(), avatar: myAvatar(), text: text });
       } else if (ctx === "local") {
         var as = $("chat-as").value || (L.players[0] && L.players[0].name) || "لاعب";
-        addChat(as, text, false, null);
+        var plAs = L.players.filter(function (x) { return x.name === as; })[0];
+        addChat(as, text, false, null, plAs ? plAs.avatar : null);
       }
     }
     $("chat-fab").addEventListener("click", function () {
@@ -1072,13 +1131,22 @@
     function startLocal(players, mode) {
       readSettings();
       var st = { mode: SET.mode, cats: SET.cats.slice(), totalQ: SET.totalQ, qTime: SET.qTime, teams: SET.teams };
-      var pls = players.map(function (pl, i) { return { id: pl.id, name: pl.name, avatar: pl.id === "me" ? myAvatar() : (pl.avatar || AVATARS[i % AVATARS.length]), score: 0, combo: 0, team: null, isBot: !!pl.isBot, stats: newStats() }; });
+      var usedChars = {};
+      function pickUnusedChar() { for (var k = 0; k < CHAR_IDS.length; k++) if (!usedChars[CHAR_IDS[k]]) { usedChars[CHAR_IDS[k]] = 1; return CHAR_IDS[k]; } return CHAR_IDS[0]; }
+      var pls = players.map(function (pl, i) {
+        var av;
+        if (pl.id === "me") { av = myAvatar(); usedChars[av] = 1; }
+        else if (pl.avatar && CHAR_IDS.indexOf(pl.avatar) >= 0 && !usedChars[pl.avatar]) { av = pl.avatar; usedChars[av] = 1; }
+        else if (pl.avatar && CHAR_IDS.indexOf(pl.avatar) >= 0) { av = pl.avatar; }
+        else av = pickUnusedChar();
+        return { id: pl.id, name: pl.name, avatar: av, score: 0, combo: 0, team: null, isBot: !!pl.isBot, stats: newStats() };
+      });
       if (st.teams && (pls.length === 4 || pls.length === 6)) pls.forEach(function (pl, i) { pl.team = i % 2; });
       else if (st.teams) setTimeout(function () { toast("وضع الفرق محتاج ٤ أو ٦ لاعبين — هنلعب فردي المرة دي"); }, 300);
       if (mode === "bot") pls.forEach(function (pl) { if (pl.id === "bot") pl.isBot = true; });
       if (pls.length < 2 && st.mode !== "classic") {
-        pls.push({ id: "bot1", name: "الكمبيوتر ١", score: 0, isBot: true, stats: newStats() });
-        pls.push({ id: "bot2", name: "الكمبيوتر ٢", score: 0, isBot: true, stats: newStats() });
+        pls.push({ id: "bot1", name: "الكمبيوتر ١", avatar: pickUnusedChar(), score: 0, combo: 0, team: null, isBot: true, stats: newStats() });
+        pls.push({ id: "bot2", name: "الكمبيوتر ٢", avatar: pickUnusedChar(), score: 0, combo: 0, team: null, isBot: true, stats: newStats() });
         if (mode === "solo") mode = "bot";
       }
       L = { mode: mode, settings: st, players: pls, questions: pickQuestions(st), qIndex: 0, turn: 0,
@@ -1316,7 +1384,7 @@
         else pl.combo = 0;
       });
       var rows = L.players.slice().sort(function (a, b) { return Math.abs((L.guesses[a.id] < 0 ? 1e18 : L.guesses[a.id]) - q.answer) - Math.abs((L.guesses[b.id] < 0 ? 1e18 : L.guesses[b.id]) - q.answer); })
-        .map(function (pl) { return { name: pl.name, text: L.guesses[pl.id] >= 0 ? arNum(L.guesses[pl.id]) + " " + q.unit : "مجاوبش", win: !!winners[pl.id] }; });
+        .map(function (pl) { return { name: pl.name, avatar: pl.avatar, text: L.guesses[pl.id] >= 0 ? arNum(L.guesses[pl.id]) + " " + q.unit : "مجاوبش", win: !!winners[pl.id] }; });
       renderGuesses(rows);
       localBanner("");
       setFeedback("الإجابة الصحيحة: " + arNum(q.answer) + " " + q.unit, "good");
@@ -1356,13 +1424,13 @@
       }
       $("btn-again").classList.remove("hidden");
       $("again-wait").classList.add("hidden");
-      $("btn-again").onclick = function () { var pl = L.players.map(function (x) { return { id: x.id, name: x.name, isBot: x.isBot }; }), m = L.mode; startLocal(pl, m); };
+      $("btn-again").onclick = function () { var pl = L.players.map(function (x) { return { id: x.id, name: x.name, avatar: x.avatar, isBot: x.isBot }; }), m = L.mode; startLocal(pl, m); };
       show("screen-results");
     }
     function renderPodium(sorted, myId) {
       $("podium").innerHTML = sorted.map(function (pl, i) {
         var tb = (pl.team === 0 || pl.team === 1) ? ' <span class="team-badge ' + (pl.team === 0 ? "team-a" : "team-b") + '">' + (pl.team === 0 ? "أحمر" : "أزرق") + "</span>" : "";
-        return '<li class="' + (i === 0 ? "first" : "") + '"><span class="medal">' + arNum(i + 1) + '</span><span class="p-avatar">' + esc(pl.avatar || "🦊") + "</span><span>" + esc(pl.name) + (pl.id === myId ? " (أنت)" : "") + tb + '</span><span class="pts">' + arNum(pl.score) + " نقطة</span></li>";
+        return '<li class="' + (i === 0 ? "first" : "") + '"><span class="medal">' + arNum(i + 1) + "</span>" + charAvatarHTML(pl.avatar, "lg") + "<span>" + esc(pl.name) + (pl.id === myId ? " (أنت)" : "") + '<small style="display:block;font-size:12px;font-weight:700;color:var(--ink-soft)">' + esc(charName(pl.avatar)) + "</small>" + tb + '</span><span class="pts">' + arNum(pl.score) + " نقطة</span></li>";
       }).join("");
     }
     function quitToHome() {
@@ -1387,14 +1455,41 @@
 
     /* Local setup wiring */
     var localCount = 2;
+    var localCharPicks = ["lion", "panda", "fox", "owl", "cat", "penguin", "bear", "rabbit"];
     function renderNameFields() {
       var box = $("name-fields"); box.innerHTML = "";
       for (var i = 0; i < localCount; i++) {
-        var inp = document.createElement("input");
-        inp.className = "txt"; inp.type = "text"; inp.maxLength = 16;
-        inp.placeholder = "اسم اللاعب " + arNum(i + 1);
-        inp.id = "local-name-" + i; inp.autocomplete = "off";
-        box.appendChild(inp);
+        (function (idx) {
+          var wrap = document.createElement("div");
+          wrap.className = "local-player";
+          var inp = document.createElement("input");
+          inp.className = "txt"; inp.type = "text"; inp.maxLength = 16;
+          inp.placeholder = "اسم اللاعب " + arNum(idx + 1);
+          inp.id = "local-name-" + idx; inp.autocomplete = "off";
+          wrap.appendChild(inp);
+          var lbl = document.createElement("div");
+          lbl.className = "mini-char-label";
+          lbl.id = "local-char-label-" + idx;
+          lbl.textContent = "شخصية اللاعب " + arNum(idx + 1) + ": " + charName(localCharPicks[idx]);
+          wrap.appendChild(lbl);
+          var row = document.createElement("div");
+          row.className = "mini-char-row"; row.id = "local-char-row-" + idx;
+          CHARACTERS.forEach(function (ch) {
+            var b = document.createElement("button");
+            b.type = "button"; b.className = "mini-char-btn" + (ch.id === localCharPicks[idx] ? " sel" : "");
+            b.title = ch.name; b.setAttribute("aria-label", ch.name);
+            b.innerHTML = charSVG(ch.id);
+            b.addEventListener("click", function () {
+              localCharPicks[idx] = ch.id;
+              row.querySelectorAll(".mini-char-btn").forEach(function (x) { x.classList.remove("sel"); });
+              b.classList.add("sel");
+              lbl.textContent = "شخصية اللاعب " + arNum(idx + 1) + ": " + ch.name;
+            });
+            row.appendChild(b);
+          });
+          wrap.appendChild(row);
+          box.appendChild(wrap);
+        })(i);
       }
     }
     $("count-row").addEventListener("click", function (e) {
@@ -1410,7 +1505,7 @@
       var players = [];
       for (var i = 0; i < localCount; i++) {
         var v = $("local-name-" + i).value.trim();
-        players.push({ id: "lp" + i, name: v || ("لاعب " + arNum(i + 1)) });
+        players.push({ id: "lp" + i, name: v || ("لاعب " + arNum(i + 1)), avatar: localCharPicks[i] });
       }
       startLocal(players, "local");
     });
@@ -1525,7 +1620,7 @@
       var hostId = O.isHost ? O.myId : O.hostIdValue;
       $("players-list").innerHTML = O.players.map(function (pl) {
         var tb = (pl.team === 0 || pl.team === 1) ? '<span class="team-badge ' + (pl.team === 0 ? "team-a" : "team-b") + '">' + (pl.team === 0 ? "أحمر" : "أزرق") + "</span>" : "";
-        return "<li><span class=\"dot\"></span><span class=\"p-avatar\">" + esc(pl.avatar || "🦊") + "</span><span>" + esc(pl.name) + (pl.id === O.myId ? " (أنت)" : "") + "</span>" + tb + (pl.id === hostId ? '<span class="tag">المضيف</span>' : "") + "</li>";
+        return "<li><span class=\"dot\"></span>" + charAvatarHTML(pl.avatar, "lg") + "<span>" + esc(pl.name) + (pl.id === O.myId ? " (أنت)" : "") + '<small style="display:block;font-size:12px;font-weight:700;color:var(--ink-soft)">' + esc(charName(pl.avatar)) + "</small></span>" + tb + (pl.id === hostId ? '<span class="tag">المضيف</span>' : "") + "</li>";
       }).join("");
       $("slots-text").textContent = "في الأوضة " + arNum(O.players.length) + " من " + arNum(MAX_PLAYERS) + " لاعبين" + (O.players.length < 2 ? " — محتاجين لاعب كمان على الأقل عشان نبدأ" : "");
       var startBtn = $("btn-start-online");
@@ -1545,7 +1640,7 @@
       }
       return {
         phase: O.phase, hostId: O.myId, settings: O.settings, qv: O.qv || 0,
-        players: O.players.map(function (pl) { return { id: pl.id, name: pl.name, avatar: pl.avatar || "🦊", score: pl.score, combo: pl.combo || 0, team: (pl.team === 0 || pl.team === 1) ? pl.team : null, stats: pl.stats }; }),
+        players: O.players.map(function (pl) { return { id: pl.id, name: pl.name, avatar: pl.avatar || "lion", score: pl.score, combo: pl.combo || 0, team: (pl.team === 0 || pl.team === 1) ? pl.team : null, stats: pl.stats }; }),
         qIndex: O.qIndex, totalQ: TOTAL_Q,
         question: question,
         correct: O.phase === "reveal" && q ? (q.type === "kalak" ? O.correctIdx : q.correct) : null,
@@ -1563,7 +1658,7 @@
       if (!O) return;
       var msg; try { msg = JSON.parse(payload.toString()); } catch (e) { return; }
       var parts = t.split("/"); var kind = parts[parts.length - 1];
-      if (kind === "chat") { addChat((msg.avatar ? msg.avatar + " " : "") + (msg.name || "لاعب"), msg.text || "", msg.id === O.myId, msg.mid); return; }
+      if (kind === "chat") { addChat(msg.name || "لاعب", msg.text || "", msg.id === O.myId, msg.mid, msg.avatar || null); return; }
       if (O.isHost) {
         if (kind === "join") hostOnJoin(msg);
         else if (kind === "answer") hostOnAnswer(msg);
@@ -1581,7 +1676,7 @@
       var exists = O.players.some(function (pl) { return pl.id === msg.id; });
       if (!exists) {
         if (O.phase !== "lobby" || O.players.length >= MAX_PLAYERS) { return; }
-        O.players.push({ id: msg.id, name: String(msg.name || "لاعب").slice(0, 16), avatar: AVATARS.indexOf(msg.avatar) >= 0 ? msg.avatar : "🦊", score: 0, combo: 0, team: null, stats: newStats() });
+        O.players.push({ id: msg.id, name: String(msg.name || "لاعب").slice(0, 16), avatar: CHAR_IDS.indexOf(msg.avatar) >= 0 ? msg.avatar : "lion", score: 0, combo: 0, team: null, stats: newStats() });
         toast("انضم " + (msg.name || "لاعب") + " للأوضة");
       }
       renderLobbyPlayers(); broadcastState();
@@ -1846,7 +1941,7 @@
           return Math.abs((ga === undefined || ga < 0 ? 1e18 : ga) - msg.answer) - Math.abs((gb === undefined || gb < 0 ? 1e18 : gb) - msg.answer);
         }).map(function (pl) {
           var g = (msg.guesses || {})[pl.id];
-          return { name: pl.name, text: g !== undefined && g >= 0 ? arNum(g) + " " + q.unit : "مجاوبش", win: !!(msg.winners || {})[pl.id] };
+          return { name: pl.name, avatar: pl.avatar, text: g !== undefined && g >= 0 ? arNum(g) + " " + q.unit : "مجاوبش", win: !!(msg.winners || {})[pl.id] };
         });
         renderGuesses(rows);
         setFeedback("الإجابة الصحيحة: " + arNum(msg.answer) + " " + q.unit, "good");
