@@ -330,6 +330,22 @@
         padding: 10px 20px; border-radius: 999px; opacity: 0; pointer-events: none; transition: opacity .2s ease; z-index: 50;
       }
       .toast.show { opacity: 1; }
+      .pct-badge { margin-inline-start: auto; flex: none; font-size: 13px; font-weight: 900; background: var(--ink); color: var(--bg); padding: 3px 10px; border-radius: 999px; }
+      .fact-box { margin-top: 12px; background: var(--amber-soft); border: 1.5px dashed var(--amber); border-radius: 14px; padding: 12px 14px; font-weight: 800; font-size: 15.5px; line-height: 1.7; }
+      .reveal-stats { margin-top: 10px; text-align: center; font-weight: 900; font-size: 15px; background: var(--teal-soft); border-radius: 12px; padding: 9px 12px; }
+      .kick-btn { margin-inline-start: auto; flex: none; padding: 6px 12px; min-height: 2.2rem; font-size: 13px; font-weight: 900; border-radius: 999px; border: 2px solid var(--red); background: var(--red-soft); color: var(--ink); cursor: pointer; }
+      .players-list .tag + .kick-btn { margin-inline-start: 8px; }
+      .lobby-chat-msgs { max-height: 220px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 4px 0 10px; min-height: 60px; }
+      .lobby-chat-form { display: flex; gap: 8px; }
+      .lobby-chat-form input { flex: 1; min-width: 0; padding: 9px 12px; border: 2px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); font-weight: 600; }
+      .lobby-chat-form button { background: var(--teal); color: #fff; border: none; border-radius: 10px; padding: 8px 16px; font-weight: 800; cursor: pointer; }
+      .mistake-item { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; font-weight: 700; font-size: 14.5px; line-height: 1.8; text-align: start; }
+      .mistake-item .mq { font-weight: 900; }
+      .mistake-item .wrong-ans { color: var(--red); font-weight: 900; }
+      .mistake-item .right-ans { color: var(--green); font-weight: 900; }
+      .host-manage-row { display: flex; align-items: center; gap: 8px; padding: 7px 4px; font-weight: 800; border-top: 1px solid var(--line); }
+      .host-manage-row:first-of-type { border-top: none; }
+      .blink-link-text { word-break: break-all; font-size: 12px; font-weight: 700; background: var(--teal-soft); border-radius: 10px; padding: 10px; direction: ltr; text-align: left; }
       .hidden { display: none !important; }
     </style>
   </head>
@@ -431,6 +447,19 @@
           </div>
         </div>
 
+        <div class="card hidden" id="blink-invite" style="border:2px solid var(--amber)">
+          <h2>⚡ عندك تحدي بلينك!</h2>
+          <p class="hint" id="blink-invite-text"></p>
+          <button id="btn-blink-accept" class="btn amber" type="button">اقبل التحدي — العب نفس الأسئلة</button>
+          <button id="btn-blink-dismiss" class="btn ghost" type="button">تجاهل التحدي</button>
+        </div>
+
+        <div class="card">
+          <h2>⚡ تحدي بلينك — تحدّي صاحبك من غير ما تبقوا أونلاين</h2>
+          <p class="hint">العب ١٠ أسئلة لوحدك، وفي الآخر هيطلعلك لينك فيه نفس الأسئلة ونتيجتك. صاحبك يفتحه في أي وقت، يلعب لوحده، ويشوف نتيجته قصاد نتيجتك على طول.</p>
+          <button id="btn-blink-create" class="btn plain" type="button">ابدأ تحدي بلينك جديد (١٠ أسئلة)</button>
+        </div>
+
         <div class="card" id="league-card">
           <h2>🏆 دوري الشلة — ترتيب الأسبوع</h2>
           <p class="hint">نقاط تراكمية من كل ماتشات الأسبوع (فوز = ٣ نقط دوري + نقط الماتش ÷ ١٠٠). بيتصفّر كل أسبوع وبيتحفظ على الجهاز.</p>
@@ -485,7 +514,7 @@
       <section id="screen-lobby" class="screen">
         <div class="card">
           <h2 id="lobby-title">أوضة اللعب</h2>
-          <p class="hint">ابعت الكود ده لصحابك مرة واحدة — يدخلوه في اللعبة وينضموا على طول.</p>
+          <p class="hint">ابعت الكود ده لصحابك مرة واحدة — يدخلوه في اللعبة وينضموا على طول. وحتى لو الماتش بدأ، اللي يدخل متأخر هيدخل كلاعب عادي ويلعب من السؤال الحالي — مش هيتقاله «الأوضة مش موجودة».</p>
           <div class="room-code" id="room-code" title="اضغط للنسخ">----<small>اضغط على الكود لنسخه</small></div>
           <div class="share-row">
             <button id="btn-share-wa" class="btn">
@@ -508,7 +537,18 @@
           <div style="height:12px"></div>
           <button id="btn-start-online" class="btn amber hidden">ابدأ اللعبة</button>
           <p id="guest-wait" class="status hidden">في انتظار المضيف يبدأ اللعبة…</p>
+          <p class="hint" id="lobby-kick-hint">المضيف يقدر يطرد أي لاعب من زرار «طرد» اللي جنب اسمه — مفيد لو نت لاعب فصل ومش بيرد.</p>
           <button id="btn-leave" class="btn ghost">مغادرة الأوضة</button>
+        </div>
+
+        <div class="card" id="lobby-chat-card">
+          <h2>💬 دردشة اللوبي — وانتوا مستنيين الماتش</h2>
+          <p class="hint">اتكلموا هنا قبل ما اللعب يبدأ — الدردشة دي شغالة في اللوبي وبتكمّل معاكم جوه الماتش.</p>
+          <div class="lobby-chat-msgs" id="lobby-chat-msgs"></div>
+          <form class="lobby-chat-form" id="lobby-chat-form">
+            <input id="lobby-chat-input" type="text" maxlength="200" placeholder="اكتب رسالة للشلة…" autocomplete="off" />
+            <button type="submit">إرسال</button>
+          </form>
         </div>
       </section>
 
@@ -555,9 +595,16 @@
           <button type="button" class="ll-btn" id="ll-swap">🔄 غيّر السؤال</button>
         </div>
         <p class="feedback" id="feedback"></p>
+        <div class="reveal-stats hidden" id="reveal-stats"></div>
+        <div class="fact-box hidden" id="fact-box"></div>
         <div class="scoreboard" id="scoreboard">
           <h3>النتيجة لايف</h3>
           <div id="sb-rows"></div>
+        </div>
+        <div class="scoreboard hidden" id="host-manage">
+          <h3>إدارة اللاعبين — للمضيف بس</h3>
+          <div id="host-manage-rows"></div>
+          <p class="hint" style="margin:8px 0 0">لو نت لاعب فصل أو مش بيرد، اطرده من هنا والماتش هيكمّل من غيره على طول.</p>
         </div>
         <button id="btn-quit-game" class="btn ghost" style="margin-top:16px">إنهاء اللعبة والرجوع</button>
       </section>
@@ -571,6 +618,14 @@
           <h3>ألقاب الماتش</h3>
           <div id="hall-rows"></div>
         </div>
+        <div class="hall hidden" id="blink-compare">
+          <h3>⚡ نتيجة تحدي بلينك — انت قصاد المتحدي</h3>
+          <div id="blink-compare-rows"></div>
+        </div>
+        <div class="hall hidden" id="mistakes-box">
+          <h3>اللي غلطت فيه — راجعه واتعلّم منه</h3>
+          <div id="mistakes-list"></div>
+        </div>
         <div class="share-card hidden" id="share-card">
           <p class="sc-title">لعبة الشركة التجارية — نتيجة الماتش</p>
           <p class="sc-winner" id="sc-winner"></p>
@@ -581,6 +636,15 @@
         <div style="height:12px"></div>
         <button id="btn-share-result" class="btn">مشاركة كارت النتيجة</button>
         <button id="btn-copy-result" class="btn plain">نسخ النتيجة كنص</button>
+        <button id="btn-review-mistakes" class="btn plain">🔍 شوف اللي غلطت فيه</button>
+        <button id="btn-blink-challenge" class="btn hidden">⚡ تحدي صاحبك بنفس الأسئلة (بلينك)</button>
+        <button id="btn-blink-wa" class="btn hidden">ابعت تحدي بلينك على واتساب</button>
+        <div class="hall hidden" id="blink-link-box">
+          <h3>لينك تحدي بلينك جاهز ⚡</h3>
+          <p class="hint">انسخ اللينك وابعه لصاحبك — هيلعب نفس الأسئلة لوحده في أي وقت، ويشوف نتيجته قصاد نتيجتك.</p>
+          <p class="blink-link-text" id="blink-link-text"></p>
+          <button id="btn-blink-copy" class="btn plain" type="button">نسخ لينك التحدي</button>
+        </div>
         <div style="height:16px"></div>
         <button id="btn-again" class="btn amber hidden">🔁 ريماتش — نفس الإعدادات على طول</button>
         <button id="btn-rematch-alt" class="btn plain hidden">ريماتش سريع (نفس اللاعبين والإعدادات)</button>
@@ -746,7 +810,7 @@
         { q: "حقيقة غريبة: أي مشروب كان بيتباع زمان في الصيدليات كدواء؟", a: ["الشاي", "الكوكاكولا", "القهوة", "العصير"], c: 1 },
         { q: "حقيقة غريبة: البقرة ليها «أعز صديقة» وبتتوتر لو بعدت عنها — وأي حيوان كمان بينام واقف؟", a: ["الحصان", "الجمل", "الماعز", "الجاموسة"], c: 0 },
         { q: "حقيقة غريبة: بصمة الإنسان فريدة… وأي حيوان بصمة أنفه فريدة زي بصمتنا؟", a: ["القطة", "الكلب", "الحمار", "القرد"], c: 1 },
-        { q: "حقيقة غريبة: أي مدينة فيها قنوات مائية أكتر من البندقية؟ سكانها بيتنقلوا بالقوارب — برمنجهام في إنجلترا فعلًا عندها قنوات أطول!", a: ["برمنجهام", "أمستردام", "القاهرة", "بانكوك"], c: 0 }
+        { id: "weird-birmingham", q: "حقيقة غريبة: أي مدينة فيها قنوات مائية أكتر من البندقية؟", fact: "برمنجهام في إنجلترا فعلًا عندها قنوات أطول من البندقية — شبكة قنوات ضخمة وسكانها بيتنقلوا بالقوارب فيها!", a: ["برمنجهام", "أمستردام", "القاهرة", "بانكوك"], c: 0 }
       ],
       pics: [
         { q: "العلم اللي في الصورة ده علم أي دولة؟", img: "🇫🇷", a: ["فرنسا", "إيطاليا", "هولندا", "روسيا"], c: 0 },
@@ -782,6 +846,14 @@
       { q: "أسرع هدف في تاريخ كأس العالم اتسجل بعد كام ثانية؟", answer: 11, unit: "ثانية", cat: "football" },
       { q: "فيلم «تيتانيك» مدته كام دقيقة تقريبًا؟", answer: 195, unit: "دقيقة", cat: "films" }
     ];
+    /* ===== معرّف ثابت لكل سؤال (id) — بيفرّق أسئلة الأعلام والمعالم اللي نصها واحد وفرقها الصورة، وبيمنع التكرار وبيبني عليه الإحصائيات ومراجعة الغلطات وتحدي بلينك ===== */
+    (function assignQuestionIds() {
+      function tag(list, prefix) { list.forEach(function (it, i) { if (!it.id) it.id = prefix + "-" + (i + 1); }); }
+      tag(QUESTIONS, "gen");
+      Object.keys(CAT_BANK).forEach(function (cat) { tag(CAT_BANK[cat], cat); });
+      tag(NUMBER_QUESTIONS, "num");
+    })();
+
     /* ===== Match settings (chosen by the host) ===== */
     var SET = { mode: "classic", cats: ["geography", "literature", "history", "science", "general", "football", "films", "egyptian", "weird", "pics"], totalQ: 10, qTime: 15, teams: false, botDiff: "medium", vote: true };
     var MODE_LABELS = { classic: "أسئلة اختيارية", kalak: "كَلَك", number: "أقرب رقم", mixed: "ميكس الكل", speed: "وضع السرعة ⚡", elimination: "وضع الإقصاء 💥", custom: "سؤالك على الشلة ✍️" };
@@ -813,10 +885,10 @@
     }
     function toMcq(item) {
       var order = shuffle([0, 1, 2, 3]);
-      return { type: "mcq", q: item.q, img: item.img || null, options: order.map(function (i) { return item.a[i]; }), correct: order.indexOf(item.c) };
+      return { type: "mcq", id: item.id || null, q: item.q, img: item.img || null, fact: item.fact || null, options: order.map(function (i) { return item.a[i]; }), correct: order.indexOf(item.c) };
     }
     function toKalak(item) {
-      return { type: "kalak", q: item.q, img: item.img || null, correctText: item.a[item.c], pool: item.a.filter(function (_, i) { return i !== item.c; }) };
+      return { type: "kalak", id: item.id || null, q: item.q, img: item.img || null, fact: item.fact || null, correctText: item.a[item.c], pool: item.a.filter(function (_, i) { return i !== item.c; }) };
     }
     function pickQuestions(st) {
       st = st || SET;
@@ -826,14 +898,14 @@
       if (!nums.length) nums = shuffle(NUMBER_QUESTIONS);
       var out = [], mi = 0, ni = 0;
       function nextMcq(asKalak) {
-        if (mi >= mcqs.length) mi = 0;
-        var item = mcqs[mi++ % mcqs.length];
+        if (mi >= mcqs.length) { mi = 0; mcqs = shuffle(mcqs); }
+        var item = mcqs[mi++];
         return asKalak ? toKalak(item) : toMcq(item);
       }
       function nextNum() {
-        if (ni >= nums.length) ni = 0;
-        var n = nums[ni++ % nums.length];
-        return { type: "number", q: n.q, answer: n.answer, unit: n.unit };
+        if (ni >= nums.length) { ni = 0; nums = shuffle(nums); }
+        var n = nums[ni++];
+        return { type: "number", id: n.id || null, q: n.q, answer: n.answer, unit: n.unit };
       }
       for (var i = 0; i < TOTAL_Q; i++) {
         if (st.mode === "classic" || st.mode === "speed" || st.mode === "elimination") out.push(nextMcq(false));
@@ -844,7 +916,10 @@
       }
       return out;
     }
-    function newStats() { return { deceived: 0, fooled: 0, correctPicks: 0, closestWins: 0, wrong: 0, bestCombo: 0, timeSum: 0, timeCount: 0 }; }
+    function newStats() { return { deceived: 0, fooled: 0, correctPicks: 0, closestWins: 0, wrong: 0, bestCombo: 0, timeSum: 0, timeCount: 0, answered: 0, fastestMs: null, wrongFastMs: null, wrongFastQ: "", farRatio: 0, farLabel: "" }; }
+    function noteFastest(pl, elapsedMs) { if (elapsedMs >= 0 && (pl.stats.fastestMs === null || pl.stats.fastestMs === undefined || elapsedMs < pl.stats.fastestMs)) pl.stats.fastestMs = elapsedMs; }
+    function noteWrongFast(pl, elapsedMs, qText) { if (elapsedMs >= 0 && (pl.stats.wrongFastMs === null || pl.stats.wrongFastMs === undefined || elapsedMs < pl.stats.wrongFastMs)) { pl.stats.wrongFastMs = elapsedMs; pl.stats.wrongFastQ = qText || ""; } }
+    function noteFarGuess(pl, guess, answer, qText) { if (answer > 0 && guess >= 0) { var r = Math.abs(guess - answer) / answer; if (r > (pl.stats.farRatio || 0)) { pl.stats.farRatio = r; pl.stats.farLabel = qText || ""; } } }
     function uid() { return "p" + Math.random().toString(36).slice(2, 9); }
     function esc(s) { return String(s).replace(/[&<>"']/g, function (ch) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]; }); }
 
@@ -1179,19 +1254,25 @@
     var LETTERS = ["أ", "ب", "ج", "د"];
     function renderQuestion(qObj, opts) {
       // opts: {qIndex, interactive, onPick, pickedIdx, reveal:{correct, picks:{pid:idx}, names:{pid:name}}}
+      clearRevealExtras();
       $("q-count").textContent = "سؤال " + arNum(opts.qIndex + 1) + " من " + arNum(TOTAL_Q);
       $("question-text").innerHTML = qObj.img ? '<div class="q-img">' + esc(qObj.img) + "<small>سؤال بالصورة</small></div>" + esc(qObj.q) : esc(qObj.q);
       var box = $("options"); box.innerHTML = "";
       qObj.options.forEach(function (text, idx) {
         var b = document.createElement("button");
         b.className = "opt"; b.type = "button";
-        var whoHtml = "";
+        var whoHtml = "", pctHtml = "";
         if (opts.reveal) {
           var names = [];
           Object.keys(opts.reveal.picks).forEach(function (pid) { if (opts.reveal.picks[pid] === idx) names.push(opts.reveal.names[pid] || ""); });
           if (names.length) whoHtml = '<span class="who">' + names.map(function (n) { return "<span>" + esc(n) + "</span>"; }).join("") + "</span>";
+          var answeredOpts = Object.keys(opts.reveal.picks).filter(function (pid) { return opts.reveal.picks[pid] >= 0; });
+          if (answeredOpts.length >= 2) {
+            var cntOpt = answeredOpts.filter(function (pid) { return opts.reveal.picks[pid] === idx; }).length;
+            pctHtml = '<span class="pct-badge">' + arNum(Math.round(cntOpt / answeredOpts.length * 100)) + "٪</span>";
+          }
         }
-        b.innerHTML = '<span class="letter">' + LETTERS[idx] + "</span><span>" + esc(text) + "</span>" + whoHtml;
+        b.innerHTML = '<span class="letter">' + LETTERS[idx] + "</span><span>" + esc(text) + "</span>" + whoHtml + pctHtml;
         if (opts.reveal) {
           b.disabled = true;
           if (idx === opts.reveal.correct) b.classList.add("correct");
@@ -1204,6 +1285,16 @@
         }
         box.appendChild(b);
       });
+      if (opts.reveal) {
+        var picksAll = opts.reveal.picks || {};
+        var answeredAll = Object.keys(picksAll).filter(function (pid) { return picksAll[pid] >= 0; });
+        if (answeredAll.length >= 2) {
+          var wrongAll = answeredAll.filter(function (pid) { return picksAll[pid] !== opts.reveal.correct; }).length;
+          var rightAll = answeredAll.length - wrongAll;
+          showRevealStats("📊 " + arNum(Math.round(rightAll / answeredAll.length * 100)) + "٪ جاوبوا صح — " + arNum(Math.round(wrongAll / answeredAll.length * 100)) + "٪ اختاروا الغلط (من " + arNum(answeredAll.length) + " جاوبوا)");
+        }
+        if (qObj.fact) showRevealFact(qObj.fact);
+      }
     }
     var timerRAF = null, timerInt = null, TIMER_DUR = 15000;
     function startTimerUI(deadline, durMs) {
@@ -1295,10 +1386,22 @@
       var foo = best("fooled"); if (foo) rows.push({ t: "أكتر واحد بيقع 🙈", who: foo.name + " — وقع " + arNum(foo.v) + (foo.v === 1 ? " مرة" : " مرات") });
       var cor = best("correctPicks"); if (cor) rows.push({ t: "أكتر إجابات صحيحة ✅", who: cor.name + " — " + arNum(cor.v) + " إجابة" });
       var clo = best("closestWins"); if (clo) rows.push({ t: "ملك أقرب رقم 🔢", who: clo.name + " — كسب " + arNum(clo.v) + (clo.v === 1 ? " مرة" : " مرات") });
-      var cmb = best("bestCombo"); if (cmb && cmb.v >= 2) rows.push({ t: "ملك الكومبو 🔥", who: cmb.name + " — " + arNum(cmb.v) + " إجابات صح ورا بعض" });
+      var cmb = best("bestCombo"); if (cmb && cmb.v >= 2) rows.push({ t: "أكبر كومبو 🔥", who: cmb.name + " — " + arNum(cmb.v) + " إجابات صح ورا بعض" });
       var fast = null;
       players.forEach(function (pl) { var s = pl.stats || {}; if (s.timeCount > 0) { var avg = s.timeSum / s.timeCount; if (!fast || avg < fast.v) fast = { name: pl.name, v: avg }; } });
       if (fast) rows.push({ t: "أسرع واحد ⚡", who: fast.name + " — بيجاوب صح في " + arNum(Math.round(fast.v / 100) / 10) + " ثانية في المتوسط" });
+      var singleFast = null;
+      players.forEach(function (pl) { var v = pl.stats && pl.stats.fastestMs; if (v !== null && v !== undefined && (!singleFast || v < singleFast.v)) singleFast = { name: pl.name, v: v }; });
+      if (singleFast) rows.push({ t: "أسرع إجابة ⚡", who: singleFast.name + " — جاوب سؤال صح في " + arNum(Math.round(singleFast.v / 100) / 10) + " ثانية بس!" });
+      var dumb = null;
+      players.forEach(function (pl) {
+        var st2 = pl.stats || {};
+        if ((st2.farRatio || 0) >= 0.8) { var sc1 = 1000 + st2.farRatio * 100; if (!dumb || sc1 > dumb.sc) dumb = { sc: sc1, who: pl.name + " — خمّن رقم بعيد عن الصح بـ" + arNum(Math.round(st2.farRatio * 100)) + "٪ (" + (st2.farLabel || "سؤال أقرب رقم") + ")" }; }
+        else if (st2.wrongFastMs !== null && st2.wrongFastMs !== undefined) { var sc2 = Math.max(0, 5000 - st2.wrongFastMs); if (!dumb || sc2 > dumb.sc) dumb = { sc: sc2, who: pl.name + " — جاوب غلط في " + arNum(Math.round(st2.wrongFastMs / 100) / 10) + " ثانية وبكل ثقة! (" + (st2.wrongFastQ || "سؤال") + ")" }; }
+      });
+      if (dumb) rows.push({ t: "أغبى إجابة 🤦", who: dumb.who });
+      var allWrong = players.filter(function (pl) { var st3 = pl.stats || {}; return (st3.correctPicks || 0) === 0 && (st3.closestWins || 0) === 0 && ((st3.wrong || 0) > 0 || (st3.fooled || 0) > 0); });
+      if (allWrong.length) rows.push({ t: "جاوب كله غلط 💀", who: allWrong.map(function (pl) { return pl.name; }).join("، ") + " — ولا إجابة واحدة صح طول الماتش!" });
       if (!rows.length) { hall.classList.add("hidden"); return; }
       hall._rows = rows;
       $("hall-rows").innerHTML = rows.map(function (r) { return '<div class="hall-row"><span>' + r.t + '</span><span class="who2">' + esc(r.who) + "</span></div>"; }).join("");
@@ -1344,12 +1447,14 @@
       if (!chatOpen) { chatUnread++; var b = $("chat-badge"); b.textContent = arNum(chatUnread); b.classList.remove("hidden"); }
     }
     function renderChat() {
-      var box = $("chat-msgs");
-      box.innerHTML = CHAT.length ? CHAT.map(function (m) {
+      var html = CHAT.length ? CHAT.map(function (m) {
         var head = m.avatar ? '<span class="chat-from">' + charAvatarHTML(m.avatar, "sm") + "<b>" + esc(m.name) + " · " + esc(charName(m.avatar)) + "</b></span>" : "<b>" + esc(m.name) + "</b>";
         return '<div class="chat-msg' + (m.mine ? " me" : "") + '">' + head + "<span>" + esc(m.text) + "</span></div>";
       }).join("") : '<div class="chat-msg sys">لسه مفيش رسائل — ابدأ الدردشة!</div>';
-      box.scrollTop = box.scrollHeight;
+      var box = $("chat-msgs");
+      if (box) { box.innerHTML = html; box.scrollTop = box.scrollHeight; }
+      var lb = $("lobby-chat-msgs");
+      if (lb) { lb.innerHTML = html; lb.scrollTop = lb.scrollHeight; }
     }
     function resetChat() { CHAT = []; chatSeen = {}; chatUnread = 0; $("chat-badge").classList.add("hidden"); renderChat(); updateChatAs(); }
     function updateChatAs() {
@@ -1475,9 +1580,10 @@
 
     /* ==================== Local engine (same device / bot / solo) ==================== */
     var L = null; // local game state
-    function startLocal(players, mode) {
+    function startLocal(players, mode, presetQuestions, blinkInfo) {
       readSettings();
       var st = { mode: SET.mode, cats: SET.cats.slice(), totalQ: SET.totalQ, qTime: SET.qTime, teams: SET.teams, botDiff: SET.botDiff, vote: SET.vote };
+      if (presetQuestions && presetQuestions.length) { st.mode = "classic"; st.totalQ = presetQuestions.length; st.vote = false; st.teams = false; }
       var pls = players.map(function (pl, i) {
         return { id: pl.id, name: pl.name, avatar: pl.id === "me" ? myAvatar() : normalizeAvatar(pl.avatar), score: 0, combo: 0, team: null, isBot: !!pl.isBot, eliminated: false, stats: newStats() };
       });
@@ -1489,10 +1595,10 @@
         pls.push({ id: "bot2", name: "الكمبيوتر ٢", avatar: randomCharConfig(), score: 0, combo: 0, team: null, isBot: true, stats: newStats() });
         if (mode === "solo") mode = "bot";
       }
-      L = { mode: mode, settings: st, players: pls, questions: pickQuestions(st), qIndex: 0, turn: 0,
+      L = { mode: mode, settings: st, players: pls, questions: presetQuestions || pickQuestions(st), blinkInfo: blinkInfo || null, qIndex: 0, turn: 0,
             phase: "", fakes: {}, pickOptions: [], correctIdx: -1, picks: {}, guesses: {}, gains: {}, busy: false, timer: null, deadline: 0, phaseDur: Q_TIME, timeoutCb: null, statsRecorded: false, lifelines: {}, customQs: [], customIdx: 0, leagueRecorded: false };
       pls.forEach(function (pl) { L.lifelines[pl.id] = { fifty: false, extra: false, swap: false }; });
-      resetChat();
+      resetChat(); resetMistakes();
       show("screen-game");
       $("btn-quit-game").onclick = quitToHome;
       if (st.mode === "custom") { startCustomCollect(); } else localStartQuestion();
@@ -1542,7 +1648,7 @@
     function localBanner(text) { var b = $("turn-banner"); if (text) { b.textContent = text; b.classList.remove("hidden"); } else b.classList.add("hidden"); }
     function localStartQuestion() {
       if (!L) return;
-      hideInput(); hideGuesses(); hideLifelines();
+      hideInput(); hideGuesses(); hideLifelines(); clearRevealExtras();
       var ca=$("custom-area"); if(ca) ca.classList.add("hidden");
       if (L.qIndex >= TOTAL_Q) { finishLocal(); return; }
       if (checkEliminationEnd()) return;
@@ -1623,12 +1729,17 @@
       var left = Math.max(0, L.deadline - Date.now());
       var gain = 0;
       var isCorrect = idx === q.correct;
+      var elapsedL = Math.max(0, L.phaseDur - left);
+      p.stats.answered = (p.stats.answered || 0) + 1;
       if (isCorrect) {
         sfx("correct");
-        p.stats.timeSum += Math.max(0, L.phaseDur - left); p.stats.timeCount++;
+        p.stats.timeSum += elapsedL; p.stats.timeCount++;
+        noteFastest(p, elapsedL);
         gain = applyCombo(p, 100 + Math.round(50 * left / Q_TIME)); p.score += gain; p.stats.correctPicks++;
       } else {
         sfx(idx===-1 ? "out" : "wrong");
+        if (idx >= 0) noteWrongFast(p, elapsedL, q.q);
+        if (!p.isBot) recordMistake("L:" + (q.id || L.qIndex) + ":" + p.id, q.q, idx === -1 ? "مجاوبش (خلص الوقت)" : q.options[idx], q.options[q.correct], q.fact || null, q.img || null, p.name);
         p.combo = 0; p.stats.fooled++; p.stats.wrong++;
         if (L.settings.mode === "elimination" && !p.eliminated) { p.eliminated = true; setTimeout(function(){ toast(p.name + " خرج من الإقصاء 💥"); }, 100); }
       }
@@ -1725,15 +1836,17 @@
       var q = L.questions[L.qIndex];
       L.players.forEach(function (pl) {
         var pick = L.picks[pl.id];
+        pl.stats.answered = (pl.stats.answered || 0) + 1;
         if (pick === L.correctIdx) { var cg = applyCombo(pl, 200); L.gains[pl.id] += cg; pl.score += cg; pl.stats.correctPicks++; }
         else if (pick !== undefined && pick !== -1) {
           pl.combo = 0; pl.stats.fooled++;
+          if (!pl.isBot) recordMistake("L:kalak:" + (q.id || L.qIndex) + ":" + pl.id, q.q, L.pickOptions[pick].text, q.correctText, q.fact || null, q.img || null, pl.name);
           var owner = L.pickOptions[pick].owner;
           var op = L.players.filter(function (x) { return x.id === owner; })[0];
           if (op) { op.stats.deceived++; L.gains[op.id] += 100; op.score += 100; }
-        } else { pl.combo = 0; pl.stats.fooled++; }
+        } else { pl.combo = 0; pl.stats.fooled++; if (!pl.isBot) recordMistake("L:kalak:" + (q.id || L.qIndex) + ":" + pl.id, q.q, "مجاوبش", q.correctText, q.fact || null, q.img || null, pl.name); }
       });
-      var qObj = { q: q.q, options: L.pickOptions.map(function (o) { return o.text; }) };
+      var qObj = { q: q.q, img: q.img || null, fact: q.fact || null, options: L.pickOptions.map(function (o) { return o.text; }) };
       localBanner("");
       renderQuestion(qObj, { qIndex: L.qIndex, interactive: false, pickedIdx: -2, reveal: { correct: L.correctIdx, picks: L.picks, names: localNames() } });
       setFeedback("الصح: «" + q.correctText + "» — الصح بنقطتين (٢٠٠) وكل خدعة ناجحة بنقطة (١٠٠)", "good");
@@ -1788,8 +1901,9 @@
       var winners = {};
       L.players.forEach(function (pl) {
         var g = L.guesses[pl.id];
+        pl.stats.answered = (pl.stats.answered || 0) + 1;
         if (g !== undefined && g >= 0 && Math.abs(g - q.answer) === best) { winners[pl.id] = 1; var cg2 = applyCombo(pl, 200); L.gains[pl.id] += cg2; pl.score += cg2; pl.stats.closestWins++; }
-        else pl.combo = 0;
+        else { pl.combo = 0; if (g !== undefined && g >= 0) noteFarGuess(pl, g, q.answer, q.q); if (!pl.isBot) recordMistake("L:num:" + (q.id || L.qIndex) + ":" + pl.id, q.q, g !== undefined && g >= 0 ? arNum(g) + " " + q.unit : "مجاوبش", arNum(q.answer) + " " + q.unit, null, null, pl.name); }
       });
       var rows = L.players.slice().sort(function (a, b) { return Math.abs((L.guesses[a.id] < 0 ? 1e18 : L.guesses[a.id]) - q.answer) - Math.abs((L.guesses[b.id] < 0 ? 1e18 : L.guesses[b.id]) - q.answer); })
         .map(function (pl) { return { name: pl.name, avatar: pl.avatar, text: L.guesses[pl.id] >= 0 ? arNum(L.guesses[pl.id]) + " " + q.unit : "مجاوبش", win: !!winners[pl.id] }; });
@@ -1821,6 +1935,13 @@
         subText = "لعبت " + arNum(TOTAL_Q) + " أسئلة — العب تاني وحسّن رقمك";
       } else if (L.mode === "bot") {
         winnerText = top.isBot ? "الكمبيوتر كسب المرة دي" : "مبروك! كسبت الكمبيوتر";
+      } else if (L.mode === "blink-create") {
+        winnerText = "خلصت التحدي! نتيجتك " + arNum(top.score) + " نقطة ⚡";
+        subText = "لينك التحدي جاهز تحت — ابعه لصاحبك يلعب نفس الأسئلة ويشوف نتيجته قصادك";
+      } else if (L.mode === "blink-accept" && L.blinkInfo) {
+        var ch0 = L.blinkInfo;
+        winnerText = top.score > ch0.score ? "كسبت تحدي " + ch0.name + "! 🏆⚡" : top.score === ch0.score ? "تعادل مع " + ch0.name + "! 🤝" : ch0.name + " كسب التحدي المرة دي";
+        subText = "انت " + arNum(top.score) + " نقطة (" + arNum(top.stats.correctPicks) + " صح) — " + ch0.name + " " + arNum(ch0.score) + " نقطة (" + arNum(ch0.correct || 0) + " صح) من " + arNum(TOTAL_Q) + " أسئلة";
       } else if (L.settings.mode === "elimination") {
         winnerText = "آخر صامد ويفوز بالإقصاء: " + top.name + " 💥🏆";
         subText = "الإقصاء خلص — " + arNum(L.players.filter(function(p){return p.eliminated;}).length) + " لاعبين خرجوا";
@@ -1832,11 +1953,11 @@
       renderPodium(sorted, "me");
       renderHall(L.players);
       renderShareCard(sorted, L.players, winnerText, subText);
-      if (!L.statsRecorded && (L.mode === "solo" || L.mode === "bot")) {
+      if (!L.statsRecorded && (L.mode === "solo" || L.mode === "bot" || L.mode === "blink-create" || L.mode === "blink-accept")) {
         L.statsRecorded = true;
         var me = L.players.filter(function (x) { return x.id === "me"; })[0];
         if (me) {
-          var won = L.mode === "solo" ? (me.stats.correctPicks >= Math.ceil(TOTAL_Q / 2)) : !top.isBot;
+          var won = L.mode === "solo" || L.mode === "blink-create" ? (me.stats.correctPicks >= Math.ceil(TOTAL_Q / 2)) : L.mode === "blink-accept" ? (L.blinkInfo ? me.score > L.blinkInfo.score : false) : !top.isBot;
           recordMyMatch(won, me.stats);
         }
       }
@@ -1847,6 +1968,27 @@
       var rematchFn = function () { var pl = L.players.map(function (x) { return { id: x.id, name: x.name, avatar: x.avatar, isBot: x.isBot }; }), m = L.mode; var keepMode=L.settings.mode, keepCats=L.settings.cats.slice(), keepN=L.settings.totalQ, keepT=L.settings.qTime, keepTeams=L.settings.teams; startLocal(pl, m); /* startLocal re-reads home chips; restore exact same settings */ if(L){ L.settings.mode=keepMode; } toast("ريماتش بنفس الإعدادات 🔁 — "+MODE_LABELS[keepMode]); };
       $("btn-again").onclick = rematchFn;
       if(ra) ra.onclick = rematchFn;
+      // بلينك: جهّز بيانات التحدي والمقارنة ومراجعة الغلطات
+      LAST_MATCH = null; CURRENT_BLINK_LINK = "";
+      var allMcq = L.questions.every(function (x) { return x.type === "mcq"; });
+      var meFin = L.players.filter(function (x) { return x.id === "me"; })[0] || top;
+      if (allMcq && L.questions.length >= 5 && !meFin.isBot) LAST_MATCH = { qs: L.questions.map(function (x) { return serializeMcq(x); }), name: meFin.name, score: meFin.score, correct: meFin.stats.correctPicks || 0 };
+      var bcEl = $("blink-compare"); if (bcEl) bcEl.classList.add("hidden");
+      if (L.mode === "blink-accept" && L.blinkInfo && bcEl) {
+        var chF = L.blinkInfo;
+        bcEl.classList.remove("hidden");
+        $("blink-compare-rows").innerHTML =
+          '<div class="hall-row"><span>أنت (' + esc(meFin.name) + ')</span><span class="who2">' + arNum(meFin.score) + " نقطة — " + arNum(meFin.stats.correctPicks || 0) + " صح</span></div>" +
+          '<div class="hall-row"><span>المتحدي (' + esc(chF.name) + ')</span><span class="who2">' + arNum(chF.score) + " نقطة — " + arNum(chF.correct || 0) + " صح</span></div>" +
+          '<div class="hall-row"><span>النتيجة</span><span class="who2">' + (meFin.score > chF.score ? "انت كسبت التحدي 🏆" : meFin.score === chF.score ? "تعادل 🤝" : "المتحدي كسب — العب تحدي جديد وردّها له!") + "</span></div>";
+      }
+      prepareResultsExtras();
+      if (L.mode === "blink-create" && LAST_MATCH) {
+        CURRENT_BLINK_LINK = makeBlinkLink();
+        $("blink-link-text").textContent = CURRENT_BLINK_LINK;
+        $("blink-link-box").classList.remove("hidden");
+        toast("لينك تحدي بلينك جاهز تحت ⚡");
+      }
       show("screen-results");
     }
     function renderPodium(sorted, myId) {
@@ -1856,6 +1998,7 @@
       }).join("");
     }
     function quitToHome() {
+      var hm = $("host-manage"); if (hm) hm.classList.add("hidden");
       if (L) { clearTimeout(L.timer); L = null; }
       stopTimerUI(); hideInput(); hideGuesses(); hideLifelines();
       disconnectOnline();
@@ -1973,7 +2116,7 @@
     function resubscribe() {
       if (!O || !O.client) return;
       if (O.isHost) { O.client.subscribe([topic(O.code, "join"), topic(O.code, "answer"), topic(O.code, "fake"), topic(O.code, "guess"), topic(O.code, "bye"), topic(O.code, "chat"), topic(O.code, "llreq")]); }
-      else { O.client.subscribe([topic(O.code, "state"), topic(O.code, "chat"), topic(O.code, "llres")]); }
+      else { O.client.subscribe([topic(O.code, "state"), topic(O.code, "chat"), topic(O.code, "llres"), topic(O.code, "notice")]); }
     }
     function pub(name, obj) { if (O && O.client && O.client.connected) O.client.publish(topic(O.code, name), JSON.stringify(obj)); }
 
@@ -1988,7 +2131,7 @@
         answers: {}, fakes: {}, pickOptions: [], correctIdx: -1, guesses: {}, gains: {},
         stateTimer: null, qTimer: null, started: false, mySubmitted: "", llUsed: { fifty: false, extra: false, swap: false }, statsRecorded: false, qv: 0 };
       O.players[0].id = O.myId;
-      resetChat();
+      resetChat(); resetMistakes();
       enterLobby("جارٍ إنشاء الأوضة…");
       $("lobby-settings").textContent = "إعدادات الماتش: " + settingsSummary(st);
       connectBroker(code, true, function (client) {
@@ -2005,7 +2148,7 @@
         players: [], phase: "connecting", settings: null, questions: null, qIndex: -1, deadline: 0, phaseDur: 15000,
         answers: {}, fakes: {}, pickOptions: [], correctIdx: -1, guesses: {}, gains: {},
         stateTimer: null, qTimer: null, started: false, joined: false, myPick: null, mySubmitted: "", lastStateAt: 0, llUsed: { fifty: false, extra: false, swap: false }, statsRecorded: false, qv: 0 };
-      resetChat();
+      resetChat(); resetMistakes();
       enterLobby("جارٍ الانضمام للأوضة " + code + "…");
       connectBroker(code, false, function (client) {
         if (!O) return;
@@ -2013,7 +2156,7 @@
         pub("join", { id: O.myId, name: name, avatar: myAvatar() });
         var tries = 0;
         O.stateTimer = setInterval(function () {
-          if (!O || O.joined) { clearInterval(O.stateTimer); return; }
+          if (!O || O.joined || O.joinDenied) { clearInterval(O.stateTimer); return; }
           if (++tries > 6) { clearInterval(O.stateTimer); $("lobby-status").textContent = "الأوضة دي مش موجودة — تأكد من الكود أو اسأل صاحبك يعمل أوضة جديدة"; $("lobby-status").classList.add("err"); return; }
           pub("join", { id: O.myId, name: name, avatar: myAvatar() });
         }, 2500);
@@ -2045,7 +2188,8 @@
       var hostId = O.isHost ? O.myId : O.hostIdValue;
       $("players-list").innerHTML = O.players.map(function (pl) {
         var tb = (pl.team === 0 || pl.team === 1) ? '<span class="team-badge ' + (pl.team === 0 ? "team-a" : "team-b") + '">' + (pl.team === 0 ? "أحمر" : "أزرق") + "</span>" : "";
-        return "<li><span class=\"dot\"></span>" + charAvatarHTML(pl.avatar, "lg") + "<span>" + esc(pl.name) + (pl.id === O.myId ? " (أنت)" : "") + '<small style="display:block;font-size:12px;font-weight:700;color:var(--ink-soft)">' + esc(charName(pl.avatar)) + "</small></span>" + tb + (pl.id === hostId ? '<span class="tag">المضيف</span>' : "") + "</li>";
+        var kb = (O.isHost && pl.id !== O.myId) ? '<button type="button" class="kick-btn" data-kick="' + esc(pl.id) + '" title="طرد اللاعب من الأوضة">طرد ✕</button>' : "";
+        return "<li><span class=\"dot\"></span>" + charAvatarHTML(pl.avatar, "lg") + "<span>" + esc(pl.name) + (pl.id === O.myId ? " (أنت)" : "") + '<small style="display:block;font-size:12px;font-weight:700;color:var(--ink-soft)">' + esc(charName(pl.avatar)) + "</small></span>" + tb + (pl.id === hostId ? '<span class="tag">المضيف</span>' : "") + kb + "</li>";
       }).join("");
       $("slots-text").textContent = "في الأوضة " + arNum(O.players.length) + " من " + arNum(MAX_PLAYERS) + " لاعبين" + (O.players.length < 2 ? " — محتاجين لاعب كمان على الأقل عشان نبدأ" : "");
       var startBtn = $("btn-start-online");
@@ -2055,13 +2199,13 @@
       var q = O.questions ? O.questions[O.qIndex] : null;
       var question = null;
       if (q) {
-        if (O.phase === "question") question = { q: q.q, img: q.img || null, options: q.options };
-        else if (O.phase === "fake") question = { q: q.q, img: q.img || null };
-        else if (O.phase === "pick") question = { q: q.q, img: q.img || null, options: O.pickOptions.map(function (o) { return o.text; }) };
-        else if (O.phase === "number") question = { q: q.q, unit: q.unit };
-        else if (O.phase === "reveal" && q.type === "kalak") question = { q: q.q, img: q.img || null, options: O.pickOptions.map(function (o) { return o.text; }) };
-        else if (O.phase === "reveal") question = { q: q.q, img: q.img || null, options: q.options };
-        else if (O.phase === "nreveal") question = { q: q.q, unit: q.unit };
+        if (O.phase === "question") question = { id: q.id || null, q: q.q, img: q.img || null, options: q.options };
+        else if (O.phase === "fake") question = { id: q.id || null, q: q.q, img: q.img || null };
+        else if (O.phase === "pick") question = { id: q.id || null, q: q.q, img: q.img || null, options: O.pickOptions.map(function (o) { return o.text; }) };
+        else if (O.phase === "number") question = { id: q.id || null, q: q.q, unit: q.unit };
+        else if (O.phase === "reveal" && q.type === "kalak") question = { id: q.id || null, q: q.q, img: q.img || null, fact: q.fact || null, options: O.pickOptions.map(function (o) { return o.text; }) };
+        else if (O.phase === "reveal") question = { id: q.id || null, q: q.q, img: q.img || null, fact: q.fact || null, options: q.options };
+        else if (O.phase === "nreveal") question = { id: q.id || null, q: q.q, unit: q.unit };
       }
       if (O.phase === "vote") question = { q: "صوّتوا على فئة الأسئلة الجاية 🗳️", options: (O.voteCats||[]).map(function(c){return CAT_LABELS[c]||c;}) };
       if (O.phase === "ccollect") question = { q: "✍️ كل لاعب يكتب سؤاله: السؤال | الصح | غلط١ | غلط٢ | غلط٣ (افصل بـ | )" };
@@ -2095,6 +2239,7 @@
         else if (kind === "bye") hostOnBye(msg);
         else if (kind === "llreq") hostOnLifeline(msg);
       } else if (kind === "state") { guestOnState(msg); }
+      else if (kind === "notice") { guestOnNotice(msg); }
       else if (kind === "llres") {
         if (msg.id === O.myId && msg.kind === "fifty" && msg.keep) hideOptionsExcept(msg.keep);
       }
@@ -2103,11 +2248,54 @@
       if (!O || !msg.id) return;
       var exists = O.players.some(function (pl) { return pl.id === msg.id; });
       if (!exists) {
-        if (O.phase !== "lobby" || O.players.length >= MAX_PLAYERS) { return; }
-        O.players.push({ id: msg.id, name: String(msg.name || "لاعب").slice(0, 16), avatar: normalizeAvatar(msg.avatar), score: 0, combo: 0, team: null, stats: newStats() });
-        toast("انضم " + (msg.name || "لاعب") + " للأوضة");
+        if (O.players.length >= MAX_PLAYERS) {
+          // الأوضة موجودة بس مليانة — نقولها صراحة بدل ما اللاعب يفتكر الكود غلط
+          pub("notice", { target: msg.id, type: "full" });
+          return;
+        }
+        var late = O.phase !== "lobby";
+        var np = { id: msg.id, name: String(msg.name || "لاعب").slice(0, 16), avatar: normalizeAvatar(msg.avatar), score: 0, combo: 0, team: null, eliminated: false, stats: newStats() };
+        if (late && O.settings && O.settings.teams) {
+          var c0 = O.players.filter(function (x) { return x.team === 0; }).length, c1 = O.players.filter(function (x) { return x.team === 1; }).length;
+          np.team = c0 <= c1 ? 0 : 1;
+        }
+        O.players.push(np);
+        toast(late ? ("انضم " + np.name + " متأخرًا — هيلعب من السؤال الحالي ⚡") : ("انضم " + np.name + " للأوضة"));
+        var sysText = late ? (np.name + " دخل الأوضة والماتش شغال — هيلعب كلاعب من السؤال الحالي ⚡") : (np.name + " انضم للأوضة 👋");
+        addChat("النظام", sysText, false, "sys" + msg.id + Date.now(), null);
+        pub("chat", { mid: "sys" + msg.id + Date.now(), id: "sys", name: "النظام", avatar: null, text: sysText });
       }
       renderLobbyPlayers(); broadcastState();
+      if (O.phase !== "lobby" && O.phase !== "finished") hostRender();
+    }
+    function hostKickPlayer(pid) {
+      if (!O || !O.isHost || pid === O.myId) return;
+      var pl = O.players.filter(function (x) { return x.id === pid; })[0];
+      if (!pl) return;
+      pub("notice", { target: pid, type: "kicked", name: pl.name });
+      O.players = O.players.filter(function (x) { return x.id !== pid; });
+      delete O.answers[pid]; delete O.fakes[pid]; delete O.guesses[pid]; delete O.gains[pid];
+      var sysText2 = "المضيف طرد " + pl.name + " من الأوضة";
+      toast(sysText2);
+      addChat("النظام", sysText2, false, "kick" + pid + Date.now(), null);
+      pub("chat", { mid: "kick" + pid + Date.now(), id: "sys", name: "النظام", avatar: null, text: sysText2 });
+      renderLobbyPlayers(); broadcastState();
+      if (O.phase !== "lobby" && O.phase !== "finished" && O.questions) hostRender();
+      maybeAdvance();
+    }
+    function guestOnNotice(msg) {
+      if (!O || O.isHost || !msg || msg.target !== O.myId) return;
+      if (msg.type === "kicked") {
+        disconnectOnline();
+        show("screen-home");
+        setOnlineStatus("المضيف طردك من الأوضة — لو ده بالغلط، اطلب منه كود أوضة جديدة", true);
+        toast("المضيف طردك من الأوضة");
+      } else if (msg.type === "full") {
+        O.joinDenied = true;
+        clearInterval(O.stateTimer);
+        $("lobby-status").textContent = "الأوضة موجودة بس مليانة (٦ لاعبين) — استنى حد يخرج أو اعملوا أوضة تانية";
+        $("lobby-status").classList.add("err");
+      }
     }
     function hostOnBye(msg) {
       if (!O) return;
@@ -2120,7 +2308,7 @@
       O.players.forEach(function (pl) { pl.score = 0; pl.combo = 0; pl.team = null; pl.eliminated = false; pl.stats = newStats(); });
       if (O.settings.teams && (O.players.length === 4 || O.players.length === 6)) O.players.forEach(function (pl, i) { pl.team = i % 2; });
       else if (O.settings.teams) toast("وضع الفرق محتاج ٤ أو ٦ لاعبين — هنلعب فردي");
-      O.llUsed = { fifty: false, extra: false, swap: false }; O.statsRecorded = false; O.qv = 0; O.leagueRecorded = false;
+      O.llUsed = { fifty: false, extra: false, swap: false }; O.statsRecorded = false; O.qv = 0; O.leagueRecorded = false; resetMistakes(); LAST_MATCH = null; CURRENT_BLINK_LINK = "";
       clearInterval(O.stateTimer);
       show("screen-game");
       $("btn-quit-game").onclick = quitToHome;
@@ -2188,11 +2376,14 @@
         var q = O.questions[O.qIndex];
         var left = Math.max(0, O.deadline - Date.now());
         var gain = 0;
+        var elapsedO = Math.max(0, O.phaseDur - left);
+        pl.stats.answered = (pl.stats.answered || 0) + 1;
         if (msg.choice === q.correct) {
           sfx("correct");
-          pl.stats.timeSum += Math.max(0, O.phaseDur - left); pl.stats.timeCount++;
+          pl.stats.timeSum += elapsedO; pl.stats.timeCount++;
+          noteFastest(pl, elapsedO);
           gain = applyCombo(pl, 100 + Math.round(50 * left / O.phaseDur)); pl.stats.correctPicks++;
-        } else { sfx("wrong"); pl.combo = 0; pl.stats.fooled++; pl.stats.wrong++; if(O.settings.mode==="elimination") pl.eliminated=true; }
+        } else { sfx("wrong"); if (msg.choice >= 0) noteWrongFast(pl, elapsedO, q.q); pl.combo = 0; pl.stats.fooled++; pl.stats.wrong++; if(O.settings.mode==="elimination") pl.eliminated=true; }
         O.gains[msg.id] = gain; pl.score += gain;
       }
       if (msg.id === O.myId) hostRender(); else maybeAdvance();
@@ -2296,6 +2487,7 @@
       if (!O || O.phase !== "pick") return;
       O.players.forEach(function (pl) {
         var pick = O.answers[pl.id];
+        pl.stats.answered = (pl.stats.answered || 0) + 1;
         if (pick === O.correctIdx) { var cg = applyCombo(pl, 200); O.gains[pl.id] += cg; pl.score += cg; pl.stats.correctPicks++; }
         else if (pick !== undefined && pick !== -1) {
           pl.combo = 0; pl.stats.fooled++;
@@ -2316,8 +2508,9 @@
       O.winners = {};
       O.players.forEach(function (pl) {
         var g = O.guesses[pl.id];
+        pl.stats.answered = (pl.stats.answered || 0) + 1;
         if (g !== undefined && g >= 0 && Math.abs(g - q.answer) === best) { O.winners[pl.id] = 1; var cg = applyCombo(pl, 200); O.gains[pl.id] += cg; pl.score += cg; pl.stats.closestWins++; }
-        else pl.combo = 0;
+        else { pl.combo = 0; if (g !== undefined && g >= 0) noteFarGuess(pl, g, q.answer, q.q); }
       });
       O.phase = "nreveal"; broadcastState(); hostRender();
       clearTimeout(O.qTimer);
@@ -2360,6 +2553,13 @@
       var ra2=$("btn-rematch-alt"); if(ra2){ ra2.classList.remove("hidden"); ra2.onclick = hostStartGame; }
       $("again-wait").classList.add("hidden");
       $("btn-again").onclick = hostStartGame;
+      LAST_MATCH = null; CURRENT_BLINK_LINK = "";
+      if (O.questions && O.questions.length >= 5 && O.questions.every(function (x) { return x.type === "mcq"; })) {
+        var meH = O.players.filter(function (x) { return x.id === O.myId; })[0];
+        if (meH) LAST_MATCH = { qs: O.questions.map(function (x) { return serializeMcq(x); }), name: meH.name, score: meH.score, correct: meH.stats.correctPicks || 0 };
+      }
+      var bcH = $("blink-compare"); if (bcH) bcH.classList.add("hidden");
+      prepareResultsExtras();
       show("screen-results");
       O.stateTimer = setInterval(broadcastState, 3000);
     }
@@ -2367,6 +2567,7 @@
     function phaseKeyOf(msg) { return msg.phase + ":" + msg.qIndex; }
     function renderPlayState(msg, isHostSide) {
       $("turn-banner").classList.add("hidden");
+      renderHostManage(msg.players, isHostSide);
       var q = msg.question; if (!q) return;
       var names = {}; msg.players.forEach(function (pl) { names[pl.id] = pl.name; });
       var mePl = msg.players.filter(function(x){return x.id===O.myId;})[0];
@@ -2433,6 +2634,10 @@
       } else if (msg.phase === "reveal") {
         hideInput(); hideGuesses(); hideLifelines(); stopTimerUI(); $("timer-fill").style.width = "0%"; $("timer-num").textContent = "٠";
         var myPick2 = isHostSide ? O.answers[O.myId] : O.myPick;
+        if (myPick2 !== msg.correct && q.options) {
+          var meNameR = (msg.players.filter(function (x) { return x.id === O.myId; })[0] || {}).name || myName();
+          recordMistake("O:" + (q.id || msg.qIndex) + ":reveal", q.q, (myPick2 === null || myPick2 === undefined || myPick2 === -1) ? "مجاوبش" : q.options[myPick2], msg.correctText || q.options[msg.correct], q.fact || null, q.img || null, meNameR);
+        }
         renderQuestion(q, { qIndex: msg.qIndex, interactive: false, pickedIdx: myPick2, reveal: { correct: msg.correct, picks: msg.picks || {}, names: names } });
         if (myPick2 === msg.correct) setFeedback("إجابة صحيحة! +" + arNum((msg.gains || {})[O.myId] || 0) + " نقطة", "good");
         else if (myPick2 === null || myPick2 === undefined) setFeedback("ما جاوبتش — الصح: " + (msg.correctText || q.options[msg.correct]), "bad");
@@ -2451,6 +2656,11 @@
           return { name: pl.name, avatar: pl.avatar, text: g !== undefined && g >= 0 ? arNum(g) + " " + q.unit : "مجاوبش", win: !!(msg.winners || {})[pl.id] };
         });
         renderGuesses(rows);
+        if (!(msg.winners || {})[O.myId]) {
+          var myG = (msg.guesses || {})[O.myId];
+          var meNameN = (msg.players.filter(function (x) { return x.id === O.myId; })[0] || {}).name || myName();
+          recordMistake("O:" + (q.id || msg.qIndex) + ":num", q.q, myG !== undefined && myG >= 0 ? arNum(myG) + " " + q.unit : "مجاوبش", arNum(msg.answer) + " " + q.unit, null, null, meNameN);
+        }
         setFeedback("الإجابة الصحيحة: " + arNum(msg.answer) + " " + q.unit, "good");
         renderScoreboard(msg.players, msg.gains || {}, O.myId);
       }
@@ -2464,7 +2674,18 @@
       O.hostIdValue = msg.hostId;
       if (msg.settings) { O.settings = msg.settings; TOTAL_Q = msg.settings.totalQ; Q_TIME = msg.settings.qTime * 1000; $("lobby-settings").textContent = "إعدادات الماتش: " + settingsSummary(msg.settings); }
       var me = msg.players.filter(function (pl) { return pl.id === O.myId; })[0];
-      if (!O.joined && me) { O.joined = true; clearInterval(O.stateTimer); $("lobby-status").textContent = "انضميت للأوضة ✓"; }
+      if (!O.joined && me) {
+        O.joined = true; clearInterval(O.stateTimer);
+        if (msg.phase === "lobby") $("lobby-status").textContent = "انضميت للأوضة ✓";
+        else { $("lobby-status").textContent = "انضميت والماتش شغال — دخلت كلاعب وهتلعب من السؤال الحالي ⚡"; toast("دخلت متأخر بس هتلعب عادي من السؤال الحالي ⚡"); }
+      }
+      if (O.joined && !me) {
+        // المضيف شالني من الأوضة (طرد أو تنظيف) — رسالة واضحة بدل ما أفضل تايه
+        disconnectOnline();
+        show("screen-home");
+        setOnlineStatus("المضيف طردك من الأوضة — لو ده بالغلط، اطلب منه كود أوضة جديدة", true);
+        return;
+      }
       O.players = msg.players;
       var prevKey = O.phase + ":" + O.qIndex;
       O.phase = msg.phase; O.qIndex = msg.qIndex; O.deadline = msg.deadline || 0; O.phaseDur = msg.phaseDur || Q_TIME;
@@ -2472,7 +2693,7 @@
       var newKey = msg.phase + ":" + msg.qIndex;
       if (prevKey !== newKey) { O.myPick = null; if (msg.phase !== "fake" && msg.phase !== "number") O.inputFor = ""; if (msg.phase === "ccollect") { O.mySubmitted = ""; O.inputFor = ""; } if (msg.voteCats) O.voteCats = msg.voteCats; }
       if (msg.qv !== undefined && O.qv !== msg.qv) { O.qv = msg.qv; O.myPick = null; O.inputFor = ""; O.mySubmitted = ""; }
-      if (msg.phase === "question" && msg.qIndex === 0 && prevKey.split(":")[0] === "finished") { O.llUsed = { fifty: false, extra: false, swap: false }; O.statsRecorded = false; }
+      if (msg.phase === "question" && msg.qIndex === 0 && prevKey.split(":")[0] === "finished") { O.llUsed = { fifty: false, extra: false, swap: false }; O.statsRecorded = false; resetMistakes(); LAST_MATCH = null; CURRENT_BLINK_LINK = ""; }
       if (msg.phase === "lobby") {
         if ($("screen-results").classList.contains("active") || $("screen-game").classList.contains("active")) show("screen-lobby");
         renderLobbyPlayers();
@@ -2502,6 +2723,9 @@
         var rag=$("btn-rematch-alt"); if(rag) rag.classList.add("hidden");
         $("again-wait").classList.remove("hidden");
         $("again-wait").textContent = "في انتظار المضيف يدوس ريماتش بنفس الإعدادات…";
+        LAST_MATCH = null;
+        var bcG = $("blink-compare"); if (bcG) bcG.classList.add("hidden");
+        prepareResultsExtras();
         show("screen-results");
       } else {
         if (!$("screen-game").classList.contains("active")) { show("screen-game"); $("btn-quit-game").onclick = quitToHome; }
@@ -2542,6 +2766,148 @@
       if (navigator.share) { navigator.share({ title: "لعبة الشركة التجارية", text: text }).catch(function () {}); }
       else { copyText(text, "اتنسخت رسالة الدعوة ✓"); }
     });
+
+    /* ==================== Reveal extras: الحدوتة بعد الريفييل + نسب الاختيارات ==================== */
+    function clearRevealExtras() {
+      var f = $("fact-box"), st = $("reveal-stats");
+      if (f) { f.classList.add("hidden"); f.textContent = ""; }
+      if (st) { st.classList.add("hidden"); st.textContent = ""; }
+    }
+    function showRevealFact(fact) {
+      if (!fact) return;
+      var f = $("fact-box"); if (!f) return;
+      f.textContent = "💡 " + fact;
+      f.classList.remove("hidden");
+    }
+    function showRevealStats(text) {
+      var st = $("reveal-stats"); if (!st) return;
+      st.textContent = text;
+      st.classList.remove("hidden");
+    }
+
+    /* ==================== مراجعة الغلطات (شوف اللي غلطت فيه) ==================== */
+    var MY_MISTAKES = [], MISTAKE_KEYS = {};
+    function resetMistakes() { MY_MISTAKES = []; MISTAKE_KEYS = {}; }
+    function recordMistake(key, q, myAns, correctAns, fact, img, playerName) {
+      if (!key || MISTAKE_KEYS[key]) return;
+      MISTAKE_KEYS[key] = 1;
+      MY_MISTAKES.push({ q: q || "", my: myAns === undefined || myAns === null ? "مجاوبش" : String(myAns), correct: correctAns === undefined || correctAns === null ? "" : String(correctAns), fact: fact || null, img: img || null, player: playerName || "" });
+    }
+    function renderMistakesList() {
+      var box = $("mistakes-list"); if (!box) return;
+      if (!MY_MISTAKES.length) { box.innerHTML = '<p class="hint">مفيش غلطات — كله صح! 🎉 المرة الجاية العب أصعب شوية.</p>'; return; }
+      var multi = {};
+      MY_MISTAKES.forEach(function (m) { multi[m.player] = 1; });
+      var showNames = Object.keys(multi).length > 1;
+      box.innerHTML = MY_MISTAKES.map(function (m, i) {
+        return '<div class="mistake-item"><div class="mq">' + arNum(i + 1) + ". " + (m.img ? esc(m.img) + " " : "") + esc(m.q) + (showNames && m.player ? ' <span style="color:var(--ink-soft)">(' + esc(m.player) + ")</span>" : "") + '</div>' +
+          '<div>إجابتك: <span class="wrong-ans">' + esc(m.my) + '</span></div>' +
+          '<div>الصح: <span class="right-ans">' + esc(m.correct) + "</span></div>" +
+          (m.fact ? '<div>💡 ' + esc(m.fact) + "</div>" : "") + "</div>";
+      }).join("");
+    }
+    function prepareResultsExtras() {
+      var hm = $("host-manage"); if (hm) hm.classList.add("hidden");
+      var rb = $("btn-review-mistakes");
+      if (rb) rb.textContent = MY_MISTAKES.length ? ("🔍 شوف اللي غلطت فيه (" + arNum(MY_MISTAKES.length) + ")") : "🔍 شوف اللي غلطت فيه — مفيش غلطات!";
+      var mb = $("mistakes-box"); if (mb) mb.classList.add("hidden");
+      renderMistakesList();
+      var has = !!(LAST_MATCH && LAST_MATCH.qs && LAST_MATCH.qs.length >= 5);
+      var bb = $("btn-blink-challenge"); if (bb) bb.classList.toggle("hidden", !has);
+      var bw = $("btn-blink-wa"); if (bw) bw.classList.toggle("hidden", !has);
+      var lb = $("blink-link-box"); if (lb) lb.classList.add("hidden");
+    }
+    if ($("btn-review-mistakes")) $("btn-review-mistakes").addEventListener("click", function () {
+      var mb = $("mistakes-box"); if (!mb) return;
+      renderMistakesList();
+      mb.classList.toggle("hidden");
+      if (!mb.classList.contains("hidden")) mb.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+
+    /* ==================== إدارة اللاعبين للمضيف (طرد من اللوبي أو من جوه الماتش) ==================== */
+    function renderHostManage(players, isHostSide) {
+      var box = $("host-manage"); if (!box) return;
+      if (!(typeof O !== "undefined" && O && O.isHost && isHostSide && players)) { box.classList.add("hidden"); return; }
+      var others = players.filter(function (pl) { return pl.id !== O.myId; });
+      if (!others.length) { box.classList.add("hidden"); return; }
+      box.classList.remove("hidden");
+      $("host-manage-rows").innerHTML = others.map(function (pl) {
+        return '<div class="host-manage-row">' + charAvatarHTML(pl.avatar) + "<span>" + esc(pl.name) + '</span><button type="button" class="kick-btn" data-kick="' + esc(pl.id) + '">طرد ✕</button></div>';
+      }).join("");
+    }
+    document.addEventListener("click", function (e) {
+      var b = e.target && e.target.closest ? e.target.closest("[data-kick]") : null;
+      if (b && typeof hostKickPlayer === "function") hostKickPlayer(b.getAttribute("data-kick"));
+    });
+
+    /* ==================== دردشة اللوبي (قبل بداية الماتش) ==================== */
+    if ($("lobby-chat-form")) $("lobby-chat-form").addEventListener("submit", function (e) {
+      e.preventDefault();
+      var inp = $("lobby-chat-input");
+      var v = inp.value.trim(); if (!v) return;
+      inp.value = "";
+      if (typeof O !== "undefined" && O) sendChatText(v);
+      else toast("اعمل أوضة أو انضم لواحدة الأول عشان تدردش");
+    });
+
+    /* ==================== تحدي بلينك (Async): نفس الأسئلة في لينك ==================== */
+    var LAST_MATCH = null, CURRENT_BLINK_LINK = "", BLINK_PENDING = null;
+    function serializeMcq(q) { return { id: q.id || null, q: q.q, img: q.img || null, fact: q.fact || null, o: q.options.slice(), a: q.correct }; }
+    function blinkEncode(obj) { try { return btoa(unescape(encodeURIComponent(JSON.stringify(obj)))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); } catch (e) { return ""; } }
+    function blinkDecode(str) { try { var b = String(str).replace(/-/g, "+").replace(/_/g, "/"); while (b.length % 4) b += "="; return JSON.parse(decodeURIComponent(escape(atob(b)))); } catch (e) { return null; } }
+    function makeBlinkLink() {
+      if (!LAST_MATCH) return "";
+      var payload = { v: 1, n: LAST_MATCH.name, s: LAST_MATCH.score, c: LAST_MATCH.correct || 0, qs: LAST_MATCH.qs };
+      return GAME_LINK + "#blink=" + blinkEncode(payload);
+    }
+    function showBlinkLink() {
+      var link = makeBlinkLink();
+      if (!link) { toast("التحدي محتاج ماتش أسئلة اختيارية الأول"); return ""; }
+      CURRENT_BLINK_LINK = link;
+      $("blink-link-text").textContent = link;
+      $("blink-link-box").classList.remove("hidden");
+      $("blink-link-box").scrollIntoView({ behavior: "smooth", block: "start" });
+      return link;
+    }
+    if ($("btn-blink-challenge")) $("btn-blink-challenge").addEventListener("click", function () { var l = showBlinkLink(); if (l) copyText(l, "اتنسخ لينك تحدي بلينك ⚡"); });
+    if ($("btn-blink-copy")) $("btn-blink-copy").addEventListener("click", function () { if (CURRENT_BLINK_LINK) copyText(CURRENT_BLINK_LINK, "اتنسخ لينك تحدي بلينك ⚡"); });
+    if ($("btn-blink-wa")) $("btn-blink-wa").addEventListener("click", function () {
+      var l = CURRENT_BLINK_LINK || showBlinkLink();
+      if (!l || !LAST_MATCH) return;
+      var text = "⚡ تحدي بلينك من " + LAST_MATCH.name + " في «لعبة الشركة التجارية»!\nأنا جبت " + LAST_MATCH.score + " نقطة في ١٠ أسئلة — تقدر تكسبني؟ 😏\nافتح اللينك والعب نفس الأسئلة في أي وقت:\n" + l;
+      window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
+    });
+    if ($("btn-blink-create")) $("btn-blink-create").addEventListener("click", function () {
+      readSettings();
+      var qs = pickQuestions({ mode: "classic", cats: SET.cats.slice(), totalQ: 10, qTime: SET.qTime, teams: false, botDiff: SET.botDiff, vote: false });
+      startLocal([{ id: "me", name: myName() }], "blink-create", qs, null);
+      toast("تحدي بلينك بدأ ⚡ — خلّص الـ١٠ أسئلة وهيطلعلك اللينك");
+    });
+    if ($("btn-blink-accept")) $("btn-blink-accept").addEventListener("click", function () {
+      if (!BLINK_PENDING) return;
+      var playable = BLINK_PENDING.qs.map(function (x) { return { type: "mcq", id: x.id || null, q: x.q, img: x.img || null, fact: x.fact || null, options: x.o.slice(), correct: x.a }; });
+      var ch = { name: BLINK_PENDING.n || "صاحبك", score: BLINK_PENDING.s || 0, correct: BLINK_PENDING.c || 0 };
+      $("blink-invite").classList.add("hidden");
+      startLocal([{ id: "me", name: myName() }], "blink-accept", playable, ch);
+      toast("بدأ تحدي " + ch.name + " ⚡ — هو جاب " + arNum(ch.score) + " نقطة، ورّينا هتجيب كام!");
+    });
+    if ($("btn-blink-dismiss")) $("btn-blink-dismiss").addEventListener("click", function () { $("blink-invite").classList.add("hidden"); BLINK_PENDING = null; });
+    (function initBlinkFromLink() {
+      try {
+        var raw = "";
+        var h = window.location.hash || "";
+        var m = h.match(/blink=([A-Za-z0-9\-_]+)/);
+        if (m) raw = m[1];
+        if (!raw && window.location.search) { var m2 = window.location.search.match(/blink=([A-Za-z0-9\-_]+)/); if (m2) raw = m2[1]; }
+        if (!raw) return;
+        var data = blinkDecode(raw);
+        if (!data || !data.qs || !data.qs.length) return;
+        BLINK_PENDING = data;
+        $("blink-invite-text").textContent = (data.n || "صاحبك") + " تحداك في بلينك ⚡ جاب " + arNum(data.s || 0) + " نقطة (" + arNum(data.c || 0) + " إجابة صح) في نفس الـ" + arNum(data.qs.length) + " أسئلة دي. العبها لوحدك في أي وقت وشوف نتيجتك قصاده!";
+        $("blink-invite").classList.remove("hidden");
+        toast("وصلك تحدي بلينك من " + (data.n || "صاحبك") + " ⚡");
+      } catch (e) {}
+    })();
     </script>
   </body>
 </html>
