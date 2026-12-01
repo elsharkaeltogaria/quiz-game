@@ -10,6 +10,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
     <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
     <style>
       :root {
         color-scheme: light dark;
@@ -394,6 +395,28 @@
       .big-status-row { display: flex; align-items: center; gap: 10px; padding: 9px 4px; font-weight: 900; font-size: 19px; border-top: 1px solid var(--line); }
       .big-status-row:first-of-type { border-top: none; }
       .big-status-row .st { margin-inline-start: auto; font-size: 16px; }
+      .xp-box { margin-top: 14px; background: var(--teal-soft); border-radius: 14px; padding: 12px 14px; }
+      .xp-head { display: flex; align-items: center; gap: 8px; font-weight: 900; font-size: 16px; flex-wrap: wrap; }
+      .xp-level { background: var(--amber); color: #231a02; padding: 3px 12px; border-radius: 999px; font-size: 14px; }
+      .xp-bar { height: 12px; background: var(--line); border-radius: 999px; overflow: hidden; margin-top: 9px; }
+      .xp-fill { height: 100%; background: var(--teal); border-radius: 999px; transition: width .4s ease; }
+      .xp-next { font-size: 12.5px; font-weight: 700; color: var(--ink-soft); margin-top: 6px; }
+      .xp-gain { text-align: center; font-weight: 900; color: var(--teal-dark); margin-top: 8px; font-size: 15px; }
+      @media (prefers-color-scheme: dark) { .xp-gain { color: var(--amber); } }
+      .cat-stats { margin-top: 14px; display: grid; gap: 8px; }
+      .cat-stat-row { display: flex; align-items: center; gap: 8px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 12px; font-weight: 800; font-size: 14.5px; flex-wrap: wrap; }
+      .cat-stat-row .pct { margin-inline-start: auto; font-weight: 900; }
+      .cat-stat-row.strong { border-color: var(--green); background: var(--green-soft); }
+      .cat-stat-row.weak { border-color: var(--red); background: var(--red-soft); }
+      .qr-box { margin-top: 14px; text-align: center; background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px; }
+      .qr-box canvas, .qr-box img { width: 180px; height: 180px; max-width: 70vw; border-radius: 10px; background: #fff; padding: 6px; }
+      .qr-box p { margin: 8px 0 0; font-size: 13.5px; font-weight: 700; color: var(--ink-soft); }
+      .voice-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+      .voice-btn { flex: 1 1 30%; padding: 10px 6px; font-size: 14px; font-weight: 900; border-radius: 12px; cursor: pointer; border: 2px solid var(--amber); background: var(--amber-soft); color: var(--ink); min-height: 2.75rem; }
+      .voice-btn:active { transform: scale(.97); }
+      .chat-voice-row { display: flex; gap: 6px; padding: 8px 10px 0; }
+      .chat-voice-row .voice-btn { padding: 7px 4px; font-size: 13px; min-height: 2.4rem; }
+      .tiebreak-banner { margin-top: 14px; text-align: center; font-size: 22px; font-weight: 900; padding: 16px 14px; border-radius: 18px; border: 3px dashed var(--red); background: var(--red-soft); animation: comboPop .45s ease both; }
       .hidden { display: none !important; }
     </style>
   </head>
@@ -548,14 +571,22 @@
         </div>
 
         <div class="card">
-          <h2>إحصائياتك على جهازك</h2>
-          <p class="hint">بتتحفظ على الموبايل ده بس وبتفضل موجودة لما ترجع تلعب.</p>
+          <h2>مستواك وإحصائياتك على جهازك</h2>
+          <p class="hint">بتتحفظ على الموبايل ده بس وبتفضل موجودة لما ترجع تلعب. كل ماتش وإجابة صح وفوز بيزوّدوا خبرتك وبيطلّعوك مستوى.</p>
+          <div class="xp-box">
+            <div class="xp-head"><span>مستواك:</span><span class="xp-level" id="xp-level">مبتدئ 🌱</span><span id="xp-total" style="font-size:14px">٠ نقطة خبرة</span></div>
+            <div class="xp-bar"><div class="xp-fill" id="xp-fill" style="width:0%"></div></div>
+            <p class="xp-next" id="xp-next">العب أول ماتش وابدأ تجمع خبرة!</p>
+          </div>
           <div class="stats-grid">
             <div class="stat"><b id="st-matches">٠</b><span>ماتشات</span></div>
             <div class="stat"><b id="st-wins">٠</b><span>فوز</span></div>
             <div class="stat"><b id="st-correct">٠</b><span>إجابات صح</span></div>
             <div class="stat"><b id="st-combo">٠</b><span>أعلى كومبو 🔥</span></div>
           </div>
+          <h3 style="margin:16px 0 4px;font-size:16px;font-weight:900">📊 أقوى وأضعف فئاتك</h3>
+          <p class="hint" style="margin:0 0 6px">بتتحسب من إجاباتك الفعلية في كل فئة عبر كل ماتشاتك على الجهاز ده (الفئة بتدخل الإحصائية بعد ٣ محاولات على الأقل فيها).</p>
+          <div class="cat-stats" id="cat-stats-body"><p class="hint" style="margin:0">لسه مفيش بيانات كفاية — العب ماتشات في فئات مختلفة وهتظهر هنا أقوى وأضعف فئاتك.</p></div>
         </div>
 
         <div class="divider">أو العب من غير نت</div>
@@ -596,6 +627,10 @@
           <h2 id="lobby-title">أوضة اللعب</h2>
           <p class="hint">ابعت الكود ده لصحابك مرة واحدة — يدخلوه في اللعبة وينضموا على طول. وحتى لو الماتش بدأ، اللي يدخل متأخر هيدخل كلاعب عادي ويلعب من السؤال الحالي — مش هيتقاله «الأوضة مش موجودة».</p>
           <div class="room-code" id="room-code" title="اضغط للنسخ">----<small>اضغط على الكود لنسخه</small></div>
+          <div class="qr-box" id="qr-box">
+            <canvas id="room-qr" width="180" height="180" aria-label="كود QR للأوضة"></canvas>
+            <p>📷 أو صوّر كود QR ده بكاميرا الموبايل — هتفتح اللعبة ويدخلك الأوضة على طول من غير ما تكتب الكود</p>
+          </div>
           <div class="share-row">
             <button id="btn-share-wa" class="btn">
               <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5.1-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.6-6.1c-.3-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4 0-.5.2-.8l.5-.6c.1-.2.1-.4 0-.5l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1.1 2.7c.1.2 1.9 2.9 4.6 4 .6.3 1.1.4 1.5.6.6.2 1.2.2 1.6.1.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.2-.2-.5-.3Z"/></svg>
@@ -631,6 +666,12 @@
           <h2>💬 دردشة اللوبي — وانتوا مستنيين الماتش</h2>
           <p class="hint">اتكلموا هنا قبل ما اللعب يبدأ — الدردشة دي شغالة في اللوبي وبتكمّل معاكم جوه الماتش.</p>
           <div class="lobby-chat-msgs" id="lobby-chat-msgs"></div>
+          <div class="voice-row">
+            <button type="button" class="voice-btn" data-reaction="laugh">😂 ضحكة بصوت</button>
+            <button type="button" class="voice-btn" data-reaction="clap">👏 تصفيق</button>
+            <button type="button" class="voice-btn" data-reaction="taunt">😜 استفزاز بصوت</button>
+          </div>
+          <div style="height:10px"></div>
           <form class="lobby-chat-form" id="lobby-chat-form">
             <input id="lobby-chat-input" type="text" maxlength="200" placeholder="اكتب رسالة للشلة…" autocomplete="off" />
             <button type="submit">إرسال</button>
@@ -697,6 +738,7 @@
       <section id="screen-results" class="screen">
         <p class="winner-title" id="winner-title"></p>
         <p class="winner-sub" id="winner-sub"></p>
+        <p class="xp-gain hidden" id="xp-gain"></p>
         <div class="tie-banner hidden" id="tie-banner"></div>
         <div class="hall hidden" id="series-box">
           <h3>🏆 ترتيب الدوري — النقط التراكمية</h3>
@@ -764,6 +806,11 @@
         <button type="button" data-q="جامد أوي 👏">جامد أوي 👏</button>
         <button type="button" data-q="العب غيرها 😜">العب غيرها 😜</button>
         <button type="button" data-q="أنا الكسبان إن شاء الله 👑">أنا الكسبان 👑</button>
+      </div>
+      <div class="chat-voice-row" id="voice-row">
+        <button type="button" class="voice-btn" data-reaction="laugh">😂 ضحكة بصوت</button>
+        <button type="button" class="voice-btn" data-reaction="clap">👏 تصفيق</button>
+        <button type="button" class="voice-btn" data-reaction="taunt">😜 استفزاز</button>
       </div>
       <form id="chat-form">
         <select id="chat-as" class="hidden" aria-label="الكتابة باسم"></select>
@@ -1674,6 +1721,23 @@
       box.classList.remove("hidden");
     }
     function hideStandingsBox() { var b = $("standings-box"); if (b) b.classList.add("hidden"); }
+    /* ===== السؤال الفاصل عند التعادل: سؤال سرعة أخير بين المتعادلين على الصدارة يحسم الفائز ===== */
+    function pickTiebreakQuestion(cats, usedQuestions) {
+      var excl = (usedQuestions || []).map(function (x) { return x.id; }).filter(Boolean);
+      var order = shuffle((cats && cats.length ? cats : ["general"]).slice());
+      for (var i = 0; i < order.length; i++) {
+        var fresh = pickOneFromCat(order[i], "classic", excl, false);
+        if (fresh) return fresh;
+      }
+      return null;
+    }
+    function topTiePlayers(players) {
+      if (!players || players.length < 2) return [];
+      var sorted = players.slice().sort(function (a, b) { return b.score - a.score; });
+      if (!sorted[0] || sorted[0].score <= 0) return [];
+      if (sorted[1].score !== sorted[0].score) return [];
+      return sorted.filter(function (p) { return p.score === sorted[0].score; });
+    }
     function lastPlaceId(players) {
       var alive = players.filter(function (p) { return !p.eliminated; });
       if (!alive.length) return null;
@@ -2047,11 +2111,56 @@
 
     /* ----- حالتي: شخصيتي المخصصة + إحصائياتي ----- */
     var MY_CHAR = cloneChar(DEFAULT_CHAR);
-    var MYSTATS = { matches: 0, wins: 0, correct: 0, bestCombo: 0 };
+    var MYSTATS = { matches: 0, wins: 0, correct: 0, bestCombo: 0, xp: 0 };
+    /* ===== المستويات والخبرة: الخبرة بتزيد مع كل ماتش وإجابة صح وفوز، والمستوى بيطلع معاها ===== */
+    var LEVELS = [
+      { xp: 0, name: "مبتدئ 🌱" },
+      { xp: 150, name: "هاوي 🎯" },
+      { xp: 400, name: "محترف 💪" },
+      { xp: 900, name: "خبير الشركة 🎓" },
+      { xp: 1800, name: "أسطورة الشركة 👑" }
+    ];
+    function levelForXP(xp) {
+      var cur = LEVELS[0], next = null;
+      for (var i = 0; i < LEVELS.length; i++) { if ((xp || 0) >= LEVELS[i].xp) { cur = LEVELS[i]; next = LEVELS[i + 1] || null; } }
+      return { cur: cur, next: next };
+    }
+    var LAST_XP_GAIN = 0;
+    /* ===== إحصائيات الفئات: صح وغلط لكل فئة عبر كل الماتشات (على الجهاز) ===== */
+    var CATSTATS = {};
+    var CATSTAT_KEY = "tc_catstats_v1";
+    function loadCatStats() { try { var p = JSON.parse(window.localStorage.getItem(CATSTAT_KEY) || "{}"); if (p && typeof p === "object") CATSTATS = p; } catch (e) { CATSTATS = {}; } }
+    function saveCatStats() { try { window.localStorage.setItem(CATSTAT_KEY, JSON.stringify(CATSTATS)); } catch (e) {} }
+    function catFromQuestion(q) {
+      if (!q || !q.id) return null;
+      var prefix = String(q.id).split("-")[0];
+      if (prefix === "gen") return "general";
+      if (CAT_LABELS[prefix]) return prefix;
+      return null;
+    }
+    function recordCatResult(q, correct) {
+      var cat = catFromQuestion(q); if (!cat) return;
+      if (!CATSTATS[cat]) CATSTATS[cat] = { c: 0, t: 0 };
+      CATSTATS[cat].t++;
+      if (correct) CATSTATS[cat].c++;
+      saveCatStats(); renderCatStats();
+    }
+    function renderCatStats() {
+      var box = $("cat-stats-body"); if (!box) return;
+      var rows = Object.keys(CATSTATS).filter(function (c) { return CATSTATS[c] && CATSTATS[c].t >= 3; }).map(function (c) {
+        return { cat: c, c: CATSTATS[c].c, t: CATSTATS[c].t, pct: Math.round(CATSTATS[c].c / CATSTATS[c].t * 100) };
+      }).sort(function (a, b) { return b.pct - a.pct || b.t - a.t; });
+      if (!rows.length) { box.innerHTML = '<p class="hint" style="margin:0">لسه مفيش بيانات كفاية — العب ماتشات في فئات مختلفة وهتظهر هنا أقوى وأضعف فئاتك.</p>'; return; }
+      var strong = rows.slice(0, 3), weak = rows.slice(-3).reverse().filter(function (r) { return strong.indexOf(r) < 0; });
+      var html = strong.map(function (r) { return '<div class="cat-stat-row strong"><span>💪 أقوى فئاتك: ' + esc(CAT_LABELS[r.cat] || r.cat) + '</span><span class="pct">' + arNum(r.pct) + "٪ صح (" + arNum(r.c) + " من " + arNum(r.t) + ")</span></div>"; }).join("");
+      html += weak.map(function (r) { return '<div class="cat-stat-row weak"><span>🎯 محتاج تقوّي: ' + esc(CAT_LABELS[r.cat] || r.cat) + '</span><span class="pct">' + arNum(r.pct) + "٪ صح (" + arNum(r.c) + " من " + arNum(r.t) + ")</span></div>"; }).join("");
+      box.innerHTML = html;
+    }
     function loadMyStats() {
+      loadCatStats();
       try {
         var raw = window.localStorage.getItem("tc_stats_v1");
-        if (raw) { var p = JSON.parse(raw); if (p && typeof p === "object") MYSTATS = { matches: +p.matches || 0, wins: +p.wins || 0, correct: +p.correct || 0, bestCombo: +p.bestCombo || 0 }; }
+        if (raw) { var p = JSON.parse(raw); if (p && typeof p === "object") MYSTATS = { matches: +p.matches || 0, wins: +p.wins || 0, correct: +p.correct || 0, bestCombo: +p.bestCombo || 0, xp: +p.xp || 0 }; }
         var savedChar = window.localStorage.getItem("tc_custom_char_v1");
         if (savedChar) { var pc = JSON.parse(savedChar); if (pc && typeof pc === "object") MY_CHAR = normalizeAvatar(pc); }
         else {
@@ -2068,12 +2177,43 @@
       $("st-wins").textContent = arNum(MYSTATS.wins);
       $("st-correct").textContent = arNum(MYSTATS.correct);
       $("st-combo").textContent = arNum(MYSTATS.bestCombo);
+      var lv = levelForXP(MYSTATS.xp);
+      var lvlEl = $("xp-level"); if (lvlEl) lvlEl.textContent = lv.cur.name;
+      var totEl = $("xp-total"); if (totEl) totEl.textContent = arNum(MYSTATS.xp) + " نقطة خبرة";
+      var fillEl = $("xp-fill"), nextEl = $("xp-next");
+      if (fillEl && nextEl) {
+        if (lv.next) {
+          var span = lv.next.xp - lv.cur.xp, done = (MYSTATS.xp || 0) - lv.cur.xp;
+          fillEl.style.width = Math.max(0, Math.min(100, Math.round(done / span * 100))) + "%";
+          nextEl.textContent = "فاضلك " + arNum(lv.next.xp - (MYSTATS.xp || 0)) + " نقطة خبرة وتوصل لمستوى «" + lv.next.name + "»";
+        } else {
+          fillEl.style.width = "100%";
+          nextEl.textContent = "وصلت لأعلى مستوى — أسطورة الشركة 👑 كمّل لعب وحافظ على اللقب!";
+        }
+      }
+      renderCatStats();
     }
     function recordMyMatch(won, myStats) {
+      var beforeLv = levelForXP(MYSTATS.xp).cur.name;
       MYSTATS.matches++;
       if (won) MYSTATS.wins++;
-      if (myStats) { MYSTATS.correct += myStats.correctPicks || 0; MYSTATS.bestCombo = Math.max(MYSTATS.bestCombo, myStats.bestCombo || 0); }
+      var gain = 20; /* خبرة المشاركة في ماتش */
+      if (myStats) {
+        MYSTATS.correct += myStats.correctPicks || 0;
+        MYSTATS.bestCombo = Math.max(MYSTATS.bestCombo, myStats.bestCombo || 0);
+        gain += (myStats.correctPicks || 0) * 10 + (myStats.closestWins || 0) * 10 + Math.min(30, (myStats.bestCombo || 0) * 5);
+      }
+      if (won) gain += 50;
+      MYSTATS.xp = (MYSTATS.xp || 0) + gain;
+      LAST_XP_GAIN = gain;
       saveMyStats(); renderMyStats();
+      var afterLv = levelForXP(MYSTATS.xp).cur.name;
+      var xg = $("xp-gain");
+      if (xg) {
+        xg.textContent = "⭐ كسبت " + arNum(gain) + " نقطة خبرة من الماتش ده — مستواك دلوقتي: " + afterLv + (afterLv !== beforeLv ? " 🎉 طلعت مستوى جديد!" : "");
+        xg.classList.remove("hidden");
+      }
+      if (afterLv !== beforeLv) setTimeout(function () { toast("🎉 مستوى جديد: " + afterLv + "!"); sfx("win"); }, 600);
     }
     function myAvatar() { return cloneChar(MY_CHAR); }
 
@@ -2412,6 +2552,58 @@
     document.addEventListener("click",function(e){ if(e.target.closest("button")) sfx("click"); },true);
     setTimeout(function(){ var bs=document.getElementById("btn-sound"); if(bs) bs.addEventListener("click",function(){ AUDIO.muted=!AUDIO.muted; try{localStorage.setItem("tc_muted",AUDIO.muted?"1":"0");}catch(e){} refreshSoundBtns(); if(AUDIO.muted) stopMusic(); else if(AUDIO.musicOn) startMusic(); toast(AUDIO.muted?"اتكتم الصوت 🔇":"الصوت اشتغل 🔊"); }); var bm=document.getElementById("btn-music"); if(bm) bm.addEventListener("click",function(){ AUDIO.musicOn=!AUDIO.musicOn; try{localStorage.setItem("tc_music",AUDIO.musicOn?"1":"0");}catch(e){} refreshSoundBtns(); if(AUDIO.musicOn && !AUDIO.muted){ audioCtx(); startMusic(); toast("الموسيقى اشتغلت 🎵"); } else { stopMusic(); toast("الموسيقى وقفت"); } }); refreshSoundBtns(); if(AUDIO.musicOn && !AUDIO.muted){ /* start on first interaction */ document.addEventListener("pointerdown",function h(){ startMusic(); document.removeEventListener("pointerdown",h); }); } },0);
 
+    /* ==================== التفاعلات الصوتية في الشات (ضحكة / تصفيق / استفزاز) ==================== */
+    var REACTION_LABELS = { laugh: "😂 ضحك بصوت عالي", clap: "👏 صفّق بحماس", taunt: "😜 استفزّك بصوت" };
+    function noiseBurst(when, dur, freq) {
+      var c = audioCtx(); if (!c) return;
+      var len = Math.max(1, Math.floor(c.sampleRate * dur));
+      var buf = c.createBuffer(1, len, c.sampleRate);
+      var d = buf.getChannelData(0);
+      for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+      var src = c.createBufferSource(); src.buffer = buf;
+      var f = c.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = freq || 1800; f.Q.value = 0.8;
+      var g = c.createGain(); g.gain.value = 0.28;
+      src.connect(f); f.connect(g); g.connect(c.destination);
+      src.start(c.currentTime + when);
+    }
+    function playVoiceReaction(kind) {
+      if (AUDIO.muted) return;
+      var c = audioCtx(); if (!c) return;
+      if (kind === "laugh") { for (var i = 0; i < 5; i++) { beep(640 - i * 65, 0.09, "sawtooth", 0.10, i * 0.11); beep(320 - i * 30, 0.09, "square", 0.05, i * 0.11); } }
+      else if (kind === "clap") { for (var j = 0; j < 7; j++) noiseBurst(j * 0.09 + (j % 2) * 0.015, 0.05, 1600 + Math.random() * 500); }
+      else if (kind === "taunt") {
+        var t0 = c.currentTime;
+        var o = c.createOscillator(), g = c.createGain();
+        o.type = "sawtooth";
+        o.frequency.setValueAtTime(520, t0);
+        for (var k = 0; k < 6; k++) o.frequency.linearRampToValueAtTime(k % 2 ? 300 : 530, t0 + 0.09 * (k + 1));
+        o.frequency.linearRampToValueAtTime(130, t0 + 0.64);
+        g.gain.setValueAtTime(0.10, t0);
+        g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.68);
+        o.connect(g); g.connect(c.destination);
+        o.start(t0); o.stop(t0 + 0.72);
+      }
+    }
+    function sendVoiceReaction(kind) {
+      var ctx = chatContext();
+      if (!ctx) { toast("ادخل أوضة أو ابدأ لعب الأول عشان تبعت تفاعل صوتي"); return; }
+      playVoiceReaction(kind);
+      var label = REACTION_LABELS[kind] || "🔊 تفاعل صوتي";
+      if (ctx === "online" && O) {
+        var mid = uid() + Date.now();
+        addChat(myName(), label, true, mid, myAvatar());
+        pub("chat", { mid: mid, id: O.myId, name: myName(), avatar: myAvatar(), text: label, reaction: kind });
+      } else if (ctx === "local" && L) {
+        var as = ($("chat-as") && $("chat-as").value) || (L.players[0] && L.players[0].name) || "لاعب";
+        var plAs = L.players.filter(function (x) { return x.name === as; })[0];
+        addChat(as, label, false, null, plAs ? plAs.avatar : null);
+      }
+    }
+    document.addEventListener("click", function (e) {
+      var b = e.target && e.target.closest ? e.target.closest("[data-reaction]") : null;
+      if (b) sendVoiceReaction(b.getAttribute("data-reaction"));
+    });
+
     /* ==================== League (دوري الشلة) ==================== */
     function weekKey(){ var d=new Date(); var onejan=new Date(d.getFullYear(),0,1); var week=Math.ceil((((d-onejan)/86400000)+onejan.getDay()+1)/7); return d.getFullYear()+"-W"+week; }
     var LEAGUE={ week:weekKey(), table:{} };
@@ -2526,11 +2718,12 @@
         if (mode === "solo") mode = "bot";
       }
       L = { mode: mode, settings: st, players: pls, questions: presetQuestions || pickQuestions(st), blinkInfo: blinkInfo || null, qIndex: 0, turn: 0,
-            phase: "", fakes: {}, pickOptions: [], correctIdx: -1, picks: {}, guesses: {}, gains: {}, busy: false, timer: null, deadline: 0, phaseDur: Q_TIME, timeoutCb: null, statsRecorded: false, lifelines: {}, leagueRecorded: false, nextChooser: null, lastWrongId: null, standingsFor: -1, curDur: Q_TIME, elimMsg: "" };
+            phase: "", fakes: {}, pickOptions: [], correctIdx: -1, picks: {}, guesses: {}, gains: {}, busy: false, timer: null, deadline: 0, phaseDur: Q_TIME, timeoutCb: null, statsRecorded: false, lifelines: {}, leagueRecorded: false, nextChooser: null, lastWrongId: null, standingsFor: -1, curDur: Q_TIME, elimMsg: "", tiebreakCount: 0 };
       pls.forEach(function (pl) { L.lifelines[pl.id] = { fifty: false, extra: false, swap: false }; });
       if (!presetQuestions && LAST_PICK.reduced) setTimeout(function () { toast("الأسئلة الفريدة في الفئات المختارة خلصت — الماتش بقى " + arNum(TOTAL_Q) + " أسئلة بس، من غير أي تكرار 📉"); }, 400);
       if (SERIES && st.league) setTimeout(function () { toast("🏆 دوري الشلة — ماتش " + arNum(SERIES.matchNo) + " من " + arNum(SERIES_MATCHES)); }, 700);
       resetChat(); resetMistakes();
+      var xgL = $("xp-gain"); if (xgL) xgL.classList.add("hidden");
       show("screen-game");
       $("btn-quit-game").onclick = quitToHome;
       localStartQuestion();
@@ -2675,6 +2868,7 @@
       var isCorrect = idx === q.correct;
       var elapsedL = Math.max(0, L.phaseDur - left);
       p.stats.answered = (p.stats.answered || 0) + 1;
+      if (!p.isBot) recordCatResult(q, isCorrect);
       if (isCorrect) {
         sfx("correct");
         p.stats.timeSum += elapsedL; p.stats.timeCount++;
@@ -2788,6 +2982,7 @@
       L.players.forEach(function (pl) {
         var pick = L.picks[pl.id];
         pl.stats.answered = (pl.stats.answered || 0) + 1;
+        if (!pl.isBot) recordCatResult(q, pick === L.correctIdx);
         if (pick === L.correctIdx) { var cg = applyCombo(pl, 200) * qMult(L.qIndex, q); L.gains[pl.id] += cg; pl.score += cg; pl.stats.correctPicks++; if (pl.combo >= 2) showComboBanner(pl.combo, pl.name, "LK:" + L.qIndex + ":" + pl.id + ":" + pl.combo); }
         else if (pick !== undefined && pick !== -1) {
           pl.combo = 0; pl.stats.fooled++;
@@ -2870,6 +3065,26 @@
     }
     function finishLocal() {
       stopTimerUI(); hideInput(); hideGuesses(); hideLifelines();
+      /* تعادل على الصدارة؟ مننهيش الماتش تعادل — سؤال فاصل واحد يحسم الفائز (لحد ٣ محاولات فاصلة) */
+      if (L && L.mode !== "solo" && L.mode !== "blink-create" && (L.tiebreakCount || 0) < 3) {
+        var hasTeamsL = L.players.some(function (pl) { return pl.team === 0 || pl.team === 1; });
+        var tiedL = hasTeamsL ? [] : topTiePlayers(L.players);
+        if (tiedL.length >= 2) {
+          var tq = pickTiebreakQuestion(L.settings.cats, L.questions);
+          if (tq) {
+            L.tiebreakCount = (L.tiebreakCount || 0) + 1;
+            tq.q = "⚡ السؤال الفاصل — " + tq.q;
+            L.questions.push(tq);
+            TOTAL_Q = L.questions.length;
+            L.qIndex = L.questions.length - 1;
+            L.standingsFor = L.qIndex;
+            toast("⚡ تعادل! سؤال فاصل أخير بين " + tiedL.map(function (p) { return p.name; }).join(" و") + " هيحسم الفائز");
+            sfx("golden");
+            localStartQuestion();
+            return;
+          }
+        }
+      }
       var va=$("vote-area"); if(va) va.classList.add("hidden");
       var sorted = L.players.slice().sort(function (a, b) { return b.score - a.score; });
       // elimination: last alive wins regardless of score tie-break by score
@@ -3273,6 +3488,8 @@
       $("btn-start-online").classList.toggle("hidden", !O.isHost);
       $("guest-wait").classList.toggle("hidden", O.isHost);
       renderLobbyPlayers();
+      renderRoomQR();
+      setTimeout(renderRoomQR, 900);
       if (O.connUiTimer) clearInterval(O.connUiTimer);
       O.connUiTimer = setInterval(updateConnUI, 1500);
       updateConnUI();
@@ -3410,7 +3627,7 @@
       var parts = t.split("/"); var kind = parts[parts.length - 1];
       if (kind === "ping") { if (!O.isHost) { O.lastStateAt = Date.now(); /* رد على نبضة المضيف عشان يعرف إن اللاعب ده لسه متصل — كده نقطة الاتصال جنب اسمه تفضل خضرا، ولو الرد وقف تتحول حمرا */ try { pub("pong", { id: O.myId }); } catch (e) {} } return; }
       if (kind === "pong") { if (O.isHost) touchPlayer(msg.id); return; }
-      if (kind === "chat") { if (O.isHost) touchPlayer(msg.id); addChat(msg.name || "لاعب", msg.text || "", msg.id === O.myId, msg.mid, msg.avatar || null); return; }
+      if (kind === "chat") { if (O.isHost) touchPlayer(msg.id); if (msg.reaction && msg.id !== O.myId) playVoiceReaction(msg.reaction); addChat(msg.name || "لاعب", msg.text || "", msg.id === O.myId, msg.mid, msg.avatar || null); return; }
       if (O.isHost) {
         touchPlayer(msg.id);
         if (kind === "join") hostOnJoin(msg);
@@ -3513,7 +3730,8 @@
       O.players.forEach(function (pl) { pl.score = 0; pl.combo = 0; pl.team = null; pl.eliminated = false; pl.elimWarned = false; pl.stats = newStats(); });
       if (O.settings.teams && (O.players.length === 4 || O.players.length === 6)) O.players.forEach(function (pl, i) { pl.team = i % 2; });
       else if (O.settings.teams) toast("وضع الفرق محتاج ٤ أو ٦ لاعبين — هنلعب فردي");
-      O.llUsed = { fifty: false, extra: false, swap: false }; O.statsRecorded = false; O.qv = 0; O.leagueRecorded = false; resetMistakes(); LAST_MATCH = null; CURRENT_BLINK_LINK = "";
+      O.llUsed = { fifty: false, extra: false, swap: false }; O.statsRecorded = false; O.qv = 0; O.leagueRecorded = false; O.tiebreakCount = 0; resetMistakes(); LAST_MATCH = null; CURRENT_BLINK_LINK = "";
+      var xgH = $("xp-gain"); if (xgH) xgH.classList.add("hidden");
       O.nextChooser = null; O.chooserId = null;
       if (O.settings.league) { if (!O.series || O.series.done) O.series = { matchNo: 1, totals: {}, lastAddedFor: 0, done: false }; else if (O.series.lastAddedFor === O.series.matchNo && O.series.matchNo < SERIES_MATCHES) O.series.matchNo++; } else O.series = null;
       clearInterval(O.stateTimer); O.stateTimer = null;
@@ -3604,6 +3822,7 @@
         var gain = 0;
         var elapsedO = Math.max(0, O.phaseDur - left);
         pl.stats.answered = (pl.stats.answered || 0) + 1;
+        if (msg.id === O.myId) recordCatResult(q, msg.choice === q.correct);
         if (msg.choice === q.correct) {
           sfx("correct");
           pl.stats.timeSum += elapsedO; pl.stats.timeCount++;
@@ -3761,6 +3980,25 @@
       toQuestion();
     }
     function hostFinish() {
+      /* تعادل على الصدارة؟ سؤال فاصل أخير يحسم الفائز بدل ما الماتش يخلص تعادل (لحد ٣ محاولات) */
+      if (O && (O.tiebreakCount || 0) < 3 && O.questions) {
+        var hasTeamsO = O.players.some(function (pl) { return pl.team === 0 || pl.team === 1; });
+        var tiedO = hasTeamsO ? [] : topTiePlayers(O.players);
+        if (tiedO.length >= 2) {
+          var tqO = pickTiebreakQuestion(O.settings.cats, O.questions);
+          if (tqO) {
+            O.tiebreakCount = (O.tiebreakCount || 0) + 1;
+            tqO.q = "⚡ السؤال الفاصل — " + tqO.q;
+            O.questions.push(tqO);
+            TOTAL_Q = O.questions.length;
+            O.qIndex = O.questions.length - 1;
+            toast("⚡ تعادل! سؤال فاصل أخير بين " + tiedO.map(function (p) { return p.name; }).join(" و") + " هيحسم الفائز");
+            sfx("golden");
+            hostQuestion();
+            return;
+          }
+        }
+      }
       O.phase = "finished";
       var seriesFinalO = false;
       if (O.series && O.series.lastAddedFor !== O.series.matchNo) {
@@ -3912,6 +4150,7 @@
       } else if (msg.phase === "reveal") {
         hideInput(); hideGuesses(); hideLifelines(); stopTimerUI(); $("timer-fill").style.width = "0%"; $("timer-num").textContent = "٠";
         var myPick2 = isHostSide ? O.answers[O.myId] : O.myPick;
+        if (!isHostSide && !O.isDisplay) { var ckR = "reveal:" + msg.qIndex + ":" + (q.id || ""); if (O.catRecordedKey !== ckR) { O.catRecordedKey = ckR; recordCatResult(q, myPick2 === msg.correct); } }
         if (myPick2 !== msg.correct && q.options) {
           var meNameR = (msg.players.filter(function (x) { return x.id === O.myId; })[0] || {}).name || myName();
           recordMistake("O:" + (q.id || msg.qIndex) + ":reveal", q.q, (myPick2 === null || myPick2 === undefined || myPick2 === -1) ? "مجاوبش" : q.options[myPick2], msg.correctText || q.options[msg.correct], q.fact || null, q.img || null, meNameR);
@@ -4104,6 +4343,22 @@
     $("btn-leave").addEventListener("click", function () { disconnectOnline(); show("screen-home"); });
     $("btn-reconnect").addEventListener("click", manualReconnect);
     $("room-code").addEventListener("click", function () { if (O) copyText(O.code, "اتنسخ كود الأوضة ✓"); });
+    /* ===== كود QR للأوضة: بيفتح اللعبة بالكود جاهز من كاميرا الموبايل ===== */
+    function renderRoomQR() {
+      var cv = $("room-qr"); if (!cv || !O || !O.code) return;
+      var url = "https://elsharkaeltogaria.github.io/quiz-game/?room=" + O.code;
+      try {
+        if (typeof QRCode !== "undefined" && QRCode.toCanvas) { QRCode.toCanvas(cv, url, { width: 180, margin: 1 }, function () {}); return; }
+      } catch (e) {}
+      try {
+        var g = cv.getContext("2d");
+        g.fillStyle = "#ffffff"; g.fillRect(0, 0, 180, 180);
+        g.fillStyle = "#15242b"; g.font = "bold 15px Cairo, sans-serif"; g.textAlign = "center";
+        g.fillText("كود الأوضة", 90, 72);
+        g.font = "900 30px Cairo, sans-serif";
+        g.fillText(O.code, 90, 112);
+      } catch (e) {}
+    }
     var GAME_LINK = "https://elsharkaeltogaria.github.io/quiz-game/";
     $("btn-share-wa").addEventListener("click", function () {
       if (!O) return;
@@ -4253,6 +4508,17 @@
       toast("بدأ تحدي " + ch.name + " ⚡ — هو جاب " + arNum(ch.score) + " نقطة، ورّينا هتجيب كام!");
     });
     if ($("btn-blink-dismiss")) $("btn-blink-dismiss").addEventListener("click", function () { $("blink-invite").classList.add("hidden"); BLINK_PENDING = null; });
+    (function initRoomFromLink() {
+      try {
+        var code = "";
+        var m = (window.location.search || "").match(/room=([A-Za-z0-9]{4})/i);
+        if (!m) m = (window.location.hash || "").match(/room=([A-Za-z0-9]{4})/i);
+        if (m) code = m[1].toUpperCase();
+        if (!code) return;
+        var inp = $("join-code"); if (inp) inp.value = code;
+        setTimeout(function () { toast("وصلت من كود QR 📷 — كود الأوضة " + code + " جاهز، دوس «الانضمام للأوضة»"); }, 500);
+      } catch (e) {}
+    })();
     (function initBlinkFromLink() {
       try {
         var raw = "";
