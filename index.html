@@ -1379,13 +1379,6 @@
     function noteWrongFast(pl, elapsedMs, qText) { if (elapsedMs >= 0 && (pl.stats.wrongFastMs === null || pl.stats.wrongFastMs === undefined || elapsedMs < pl.stats.wrongFastMs)) { pl.stats.wrongFastMs = elapsedMs; pl.stats.wrongFastQ = qText || ""; } }
     function noteFarGuess(pl, guess, answer, qText) { if (answer > 0 && guess >= 0) { var r = Math.abs(guess - answer) / answer; if (r > (pl.stats.farRatio || 0)) { pl.stats.farRatio = r; pl.stats.farLabel = qText || ""; } } }
     function uid() { return "p" + Math.random().toString(36).slice(2, 9); }
-    /* معرّف ثابت للاعب على جهازه — عشان لو خرج ورجع تاني يرجع لنفس المقعد ونقطه بدل ما يتحسب لاعب جديد */
-    function myPlayerId() { try { var v = localStorage.getItem("tc_player_id_v1"); if (!v) { v = uid(); localStorage.setItem("tc_player_id_v1", v); } return v; } catch (e) { return uid(); } }
-    /* ذاكرة الأسئلة اللي اتلعبت قبل كده (على جهاز المضيف) — عشان السؤال ميتكررش في ماتشات تانية */
-    var SEEN_Q_KEY = "tc_seen_q_v1";
-    function loadSeenQ() { try { var v = JSON.parse(localStorage.getItem(SEEN_Q_KEY) || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; } }
-    function saveSeenQ(list) { try { localStorage.setItem(SEEN_Q_KEY, JSON.stringify((list || []).slice(-400))); } catch (e) {} }
-    function recordSeenQ(items) { try { var seen = loadSeenQ(); var has = {}; seen.forEach(function (k) { has[k] = 1; }); (items || []).forEach(function (it) { var k = (it && (it.id || it.q)) || null; if (k && !has[k]) { has[k] = 1; seen.push(k); } }); saveSeenQ(seen); } catch (e) {} }
     /* هوية ثابتة للاعب على الجهاز — بتفضل هي هي عبر الماتشات والفصل والرجوع، عشان اللي يفصل ويرجع يرجع لنفس مقعده ونقاطه */
     var PLAYER_ID_KEY = "tc_player_id_v1";
     function myPlayerId() { try { var v = window.localStorage.getItem(PLAYER_ID_KEY); if (!v) { v = uid() + uid(); window.localStorage.setItem(PLAYER_ID_KEY, v); } return v; } catch (e) { return uid() + uid(); } }
@@ -2379,6 +2372,8 @@
       L.turn++;
       if (L.turn >= L.players.length) localKalakReveal(); else localPickTurn();
     }
+    /* قاعدة نقط كَلَك (ثابتة بطلب صاحب اللعبة): اللي يختار الإجابة الصح ياخد ٢٠٠ نقطة (نقطتين)،
+       وصاحب أي إجابة خدّاعة ياخد ١٠٠ نقطة (نقطة) عن كل لاعب يقع في خدعته — النقط بتتجمع لكل ضحية */
     function localKalakReveal() {
       if (!L) return;
       L.phase = "reveal";
@@ -2664,7 +2659,8 @@
     });
 
     /* ==================== Online engine (live rooms, host-authoritative) ==================== */
-    var BROKERS = ["wss://broker.emqx.io:8084/mqtt", "wss://test.mosquitto.org:8081/mqtt"];
+    var BROKERS = ["wss://broker.emqx.io:8084/mqtt", "wss://broker.hivemq.com:8884/mqtt", "wss://test.mosquitto.org:8081/mqtt"];
+    var BROKER_ATTEMPT_MS = 9000; // حد أقصى لكل محاولة اتصال بخادم لعب — بعده نجرّب اللي بعده بدل التعليق للأبد
     var CODE_CHARS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
     var MAX_PLAYERS = 6;
     var O = null; // online state
@@ -2672,31 +2668,71 @@
     function newCode() { var str = ""; for (var i = 0; i < 4; i++) str += CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]; return str; }
     function topic(code, name) { return "blinkquiz/v1/" + code + "/" + name; }
 
+    /* تحميل مكتبة MQTT من مصدر احتياطي (jsDelivr) لو المصدر الأساسي (unpkg) ما اتحمّلش على شبكة اللاعب */
+    var mqttLibPromise = null;
+    function ensureMqttLib() {
+      if (typeof mqtt !== "undefined") return Promise.resolve(true);
+      if (mqttLibPromise) return mqttLibPromise;
+      mqttLibPromise = new Promise(function (resolve) {
+        var s = document.createElement("script");
+        s.src = "https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js";
+        s.onload = function () { resolve(typeof mqtt !== "undefined"); };
+        s.onerror = function () { resolve(false); };
+        document.head.appendChild(s);
+      });
+      return mqttLibPromise;
+    }
     function connectBroker(code, isHost, onReady, onFail) {
-      if (typeof mqtt === "undefined") { onFail("تعذّر تحميل مكتبة الاتصال — تحقق من الإنترنت وحدّث الصفحة"); return null; }
-      var attempt = 0, settled = false, client = null;
-      function tryNext() {
-        if (attempt >= BROKERS.length) { if (!settled) { settled = true; onFail("تعذّر الاتصال بخادم اللعب — جرّب تاني بعد شوية"); } return; }
-        var url = BROKERS[attempt++];
-        try { client.end(true); } catch (e) {}
-        client = mqtt.connect(url, { clientId: "bq-" + uid() + uid(), clean: true, connectTimeout: 8000, reconnectPeriod: 2500, keepalive: 30 });
-        var opened = false;
-        client.on("connect", function () {
-          opened = true;
-          if (!settled) { settled = true; onReady(client); }
-          else if (O) {
-            O.client = client; resubscribe();
-            /* الاتصال رجع بعد فصل لحظي: المضيف يبعت الحالة فورًا، والضيف يعرّف نفسه من جديد بنفس هويته فيرجع لمكانه ونقاطه بدل ما يختفي أو يتكرر */
-            if (O.isHost) broadcastState();
-            else if (O.isDisplay) { try { pub("join", { id: O.myId, name: "شاشة العرض", avatar: myAvatar(), display: true }); } catch (e) {} }
-            else { try { pub("join", { id: O.myId, name: myName(), avatar: myAvatar() }); } catch (e) {} }
+      var session = { client: null, dead: false };
+      ensureMqttLib().then(function (ok) {
+        if (session.dead) return;
+        if (!ok || typeof mqtt === "undefined") { onFail("تعذّر تحميل مكتبة الاتصال — تحقق من الإنترنت وحدّث الصفحة"); return; }
+        var attempt = 0, settled = false;
+        function failAttempt(c) {
+          try { c.end(true); } catch (e) {}
+          if (session.client === c) session.client = null;
+          tryNext();
+        }
+        function tryNext() {
+          if (session.dead || settled) return;
+          if (attempt >= BROKERS.length) { settled = true; onFail("تعذّر الاتصال بخوادم اللعب — تحقق من الإنترنت وجرّب تاني"); return; }
+          var url = BROKERS[attempt++];
+          var c = null;
+          try { c = mqtt.connect(url, { clientId: "bq-" + uid() + uid(), clean: true, connectTimeout: 6000, reconnectPeriod: 2500, keepalive: 30 }); }
+          catch (e) { tryNext(); return; }
+          session.client = c;
+          var opened = false, attemptOver = false, deadline = null;
+          /* أصل التعليق: فشل اتصال الويب سوكيت في المتصفح بيعدّي على مكتبة MQTT من غير ما تبعت حدث error
+             (الخطأ بيبقى من غير code فالمكتبة بتبلعه وتلفّ تعيد الاتصال بنفس الخادم للأبد)، فلا onReady
+             ولا onFail كانوا بيتنادوا والأوضة تقف عند «جارٍ إنشاء الأوضة…». الحل: أي إغلاق قبل أول اتصال
+             ناجح، أو مهلة صريحة لكل محاولة، ينقلنا للخادم اللي بعده لحد ما نوصل أو نفشل برسالة واضحة */
+          function giveUp() {
+            if (attemptOver || settled) return;
+            attemptOver = true;
+            if (deadline) clearTimeout(deadline);
+            failAttempt(c);
           }
-        });
-        client.on("error", function () { if (!opened && !settled) { try { client.end(true); } catch (e) {} tryNext(); } });
-        client.on("message", function (t, payload) { handleMessage(t, payload); });
-      }
-      tryNext();
-      return { get: function () { return client; } };
+          deadline = setTimeout(function () { if (!opened) giveUp(); }, BROKER_ATTEMPT_MS);
+          c.on("connect", function () {
+            var firstOpen = !opened;
+            opened = true;
+            if (firstOpen && deadline) clearTimeout(deadline);
+            if (!settled) { settled = true; attemptOver = true; onReady(c); }
+            else if (O && O.client === c) {
+              resubscribe();
+              /* الاتصال رجع بعد فصل لحظي: المضيف يبعت الحالة فورًا، والضيف يعرّف نفسه من جديد بنفس هويته فيرجع لمكانه ونقاطه بدل ما يختفي أو يتكرر */
+              if (O.isHost) broadcastState();
+              else if (O.isDisplay) { try { pub("join", { id: O.myId, name: "شاشة العرض", avatar: myAvatar(), display: true }); } catch (e) {} }
+              else { try { pub("join", { id: O.myId, name: myName(), avatar: myAvatar() }); } catch (e) {} }
+            }
+          });
+          c.on("error", function () { if (!opened) giveUp(); });
+          c.on("close", function () { if (!opened) giveUp(); });
+          c.on("message", function (t, payload) { if (O && O.client === c) handleMessage(t, payload); });
+        }
+        tryNext();
+      });
+      return { get: function () { return session.client; }, cancel: function () { session.dead = true; try { if (session.client) session.client.end(true); } catch (e) {} } };
     }
     function resubscribe() {
       if (!O || !O.client) return;
@@ -2719,8 +2755,8 @@
       resetChat(); resetMistakes();
       enterLobby("جارٍ إنشاء الأوضة…");
       $("lobby-settings").textContent = "إعدادات الماتش: " + settingsSummary(st);
-      connectBroker(code, true, function (client) {
-        if (!O) return;
+      O.conn = connectBroker(code, true, function (client) {
+        if (!O) { try { client.end(true); } catch (e) {} return; }
         O.client = client; resubscribe();
         $("lobby-status").textContent = "الأوضة جاهزة — ابعت الكود لصحابك";
         broadcastState();
@@ -2736,8 +2772,8 @@
         stateTimer: null, qTimer: null, started: false, joined: false, myPick: null, mySubmitted: "", lastStateAt: 0, llUsed: { fifty: false, extra: false, swap: false }, statsRecorded: false, qv: 0 };
       resetChat(); resetMistakes();
       enterLobby("جارٍ الانضمام للأوضة " + code + "…");
-      connectBroker(code, false, function (client) {
-        if (!O) return;
+      O.conn = connectBroker(code, false, function (client) {
+        if (!O) { try { client.end(true); } catch (e) {} return; }
         O.client = client; resubscribe();
         pub("join", { id: O.myId, name: name, avatar: myAvatar() });
         var tries = 0;
@@ -3142,6 +3178,7 @@
       clearTimeout(O.qTimer);
       O.qTimer = setTimeout(nextOrFinish, REVEAL_MS);
     }
+    /* نفس قاعدة نقط كَلَك بتاعة اللعب المحلي بالظبط: الصح ٢٠٠، وصاحب الخدعة ١٠٠ عن كل لاعب وقع فيها */
     function hostKalakReveal() {
       if (!O || O.phase !== "pick") return;
       O.players.forEach(function (pl) {
@@ -3318,6 +3355,11 @@
             if (msg.phase === "pick") {
               var owner = isHostSide ? (O.pickOptions[idx] && O.pickOptions[idx].owner) : null;
               if (owner === O.myId) { toast("دي خدعتك انت!"); return; }
+              /* الضيف ما بيوصلهوش مين صاحب كل اختيار (الملكية مش بتتبعت عشان محدش يغش ويعرف الصح من البيانات)،
+                 فبنمنعه من اختيار خدعته بمقارنة نص الاختيار بنص الخدعة اللي كتبها هو في نفس السؤال.
+                 من غير المنع ده كان بيدوس على خدعته فيظهر له «اتسجلت» والمضيف يرفض الاختيار في صمت،
+                 فيتحسب في النتيجة إنه مجاوبش ويخسر دوره ونقطه من غير ما يفهم ليه */
+              if (!isHostSide && O.myFakeQ === msg.qIndex && O.myFakeText && q.options && q.options[idx] === O.myFakeText) { toast("دي خدعتك انت! اختار إجابة تانية"); return; }
             }
             if (isHostSide) hostOnAnswer({ id: O.myId, qIndex: msg.qIndex, choice: idx });
             else { O.myPick = idx; pub("answer", { id: O.myId, qIndex: msg.qIndex, choice: idx }); renderPlayState(msg, false); }
@@ -3340,6 +3382,7 @@
           showInput(isFake ? "اكتب إجابة خدّاعة قريبة من الصح — بلاش الصح نفسه!" : "خمّن رقم — اللي يقرّب للصح أكتر يكسب نقطتين",
             isFake ? "إجابتك الخدّاعة…" : "رقم تخمينك…", !isFake, function (v) {
               O.mySubmitted = key;
+              if (isFake) { O.myFakeText = String(v).trim().slice(0, 60); O.myFakeQ = msg.qIndex; }
               if (isHostSide) { if (isFake) hostOnFake({ id: O.myId, qIndex: msg.qIndex, text: v }); else hostOnGuess({ id: O.myId, qIndex: msg.qIndex, value: parseFloat(String(v).replace(/[^0-9.]/g, "")) }); }
               else { if (isFake) pub("fake", { id: O.myId, qIndex: msg.qIndex, text: v }); else pub("guess", { id: O.myId, qIndex: msg.qIndex, value: parseFloat(String(v).replace(/[^0-9.]/g, "")) }); }
               setFeedback("اتسجلت — في انتظار الباقي…");
@@ -3476,6 +3519,7 @@
       if (!O) return;
       try { pub("bye", { id: O.myId }); } catch (e) {}
       clearInterval(O.stateTimer); if (O.pingTimer) { clearInterval(O.pingTimer); O.pingTimer = null; } clearTimeout(O.qTimer); stopTimerUI(); hideInput(); hideGuesses();
+      if (O.conn) { try { O.conn.cancel(); } catch (e) {} O.conn = null; }
       try { if (O.client) O.client.end(true); } catch (e) {}
       O = null;
       updateChatFab();
@@ -3502,8 +3546,8 @@
       $("q-count").textContent = "📺 شاشة العرض — جارٍ الاتصال…";
       $("question-text").textContent = "بنوصّل شاشة العرض بالأوضة " + code + "…";
       setFeedback("اللاعبون بيجاوبوا من موبايلاتهم — الشاشة للعرض بس");
-      connectBroker(code, false, function (client) {
-        if (!O) return;
+      O.conn = connectBroker(code, false, function (client) {
+        if (!O) { try { client.end(true); } catch (e) {} return; }
         O.client = client; resubscribe();
         pub("join", { id: O.myId, name: "شاشة العرض", avatar: myAvatar(), display: true });
         var tries = 0;
