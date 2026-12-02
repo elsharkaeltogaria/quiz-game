@@ -17,6 +17,9 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet" />
     <script src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
     <style>
       :root {
         color-scheme: light dark;
@@ -508,6 +511,14 @@
       @keyframes fireworkFly { to { transform: translate(var(--fwx), var(--fwy)) scale(.4); opacity: 0; } }
       @media (prefers-reduced-motion: reduce) { .confetto, .firework-dot { animation: none; display: none; } }
       .hidden { display: none !important; }
+      /* ☁️ فايربيس: تقييم السؤال في شاشة الكشف + صفوف لوحة المالك */
+      .mini-rate-btn { padding: 7px 14px; font-size: 13.5px; font-weight: 900; border-radius: 999px; cursor: pointer; border: 2px solid var(--teal); background: var(--card); color: var(--ink); min-height: 2.4rem; margin-inline-start: 6px; }
+      .mini-rate-btn:active { transform: scale(.96); }
+      .dash-item { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; font-weight: 700; font-size: 14.5px; line-height: 1.8; text-align: start; }
+      .dash-item .dq { font-weight: 900; }
+      .dash-item .dmeta { color: var(--ink-soft); font-size: 13px; font-weight: 800; }
+      .dash-actions { display: flex; gap: 8px; margin-top: 8px; }
+      .dash-actions .btn { margin: 0; }
     </style>
   </head>
   <body>
@@ -524,6 +535,65 @@
           <div class="mark">؟</div>
           <h1>لعبة الشركة التجارية</h1>
           <p>أسئلة وكَلَك وأقرب رقم — مين يجاوب صح، ومين يخدع الكل؟</p>
+        </div>
+
+        <div class="card" id="fb-card">
+          <h2>👤 حسابي والمزامنة السحابية</h2>
+          <p class="hint">سجّل دخولك عشان بياناتك — الخبرة والمستوى والميداليات والإحصائيات والأصدقاء والإعدادات — تتحفظ في السحابة وتتنقل معاك لأي جهاز. اللعب من غير حساب شغال عادي زي ما هو بالظبط.</p>
+          <div id="fb-signed-out">
+            <button id="btn-fb-login-open" class="btn" type="button">تسجيل الدخول</button>
+            <div id="fb-login-panel" class="hidden">
+              <div style="height:12px"></div>
+              <button id="btn-fb-google" class="btn amber" type="button">الدخول بجوجل</button>
+              <label class="f-label" for="fb-email">الإيميل</label>
+              <input id="fb-email" class="txt" type="email" placeholder="example@mail.com" autocomplete="email" dir="ltr" style="text-align:left" />
+              <label class="f-label" for="fb-pass">كلمة السر</label>
+              <input id="fb-pass" class="txt" type="password" placeholder="••••••••" autocomplete="current-password" dir="ltr" style="text-align:left" />
+              <div style="height:12px"></div>
+              <button id="btn-fb-email-in" class="btn" type="button">دخول</button>
+              <button id="btn-fb-email-up" class="btn ghost" type="button">إنشاء حساب</button>
+              <p class="status" id="fb-auth-status"></p>
+            </div>
+          </div>
+          <div id="fb-signed-in" class="hidden">
+            <p class="hint" style="margin:0">مسجل دخول باسم: <b id="fb-user-name"></b></p>
+            <p class="status" id="fb-sync-status" style="text-align:start;margin:6px 0 0"></p>
+            <div style="height:10px"></div>
+            <button id="btn-fb-logout" class="btn ghost" type="button">تسجيل الخروج</button>
+          </div>
+          <div style="height:14px"></div>
+          <button id="btn-fb-suggest-open" class="btn plain" type="button">💡 اقترح سؤال</button>
+          <div id="fb-suggest-panel" class="hidden">
+            <label class="f-label" for="fb-sub-cat">فئة السؤال</label>
+            <select id="fb-sub-cat" class="txt"></select>
+            <label class="f-label" for="fb-sub-q">نص السؤال</label>
+            <input id="fb-sub-q" class="txt" type="text" maxlength="300" placeholder="اكتب السؤال" autocomplete="off" />
+            <label class="f-label" for="fb-sub-correct">الإجابة الصحيحة</label>
+            <input id="fb-sub-correct" class="txt" type="text" maxlength="120" placeholder="الإجابة الصح" autocomplete="off" />
+            <label class="f-label" for="fb-sub-w1">إجابة غلط ١</label>
+            <input id="fb-sub-w1" class="txt" type="text" maxlength="120" placeholder="اختيار غلط" autocomplete="off" />
+            <label class="f-label" for="fb-sub-w2">إجابة غلط ٢</label>
+            <input id="fb-sub-w2" class="txt" type="text" maxlength="120" placeholder="اختيار غلط" autocomplete="off" />
+            <label class="f-label" for="fb-sub-w3">إجابة غلط ٣</label>
+            <input id="fb-sub-w3" class="txt" type="text" maxlength="120" placeholder="اختيار غلط" autocomplete="off" />
+            <label class="f-label" for="fb-sub-fact">معلومة لطيفة بعد السؤال (اختياري)</label>
+            <input id="fb-sub-fact" class="txt" type="text" maxlength="300" placeholder="حدوتة أو معلومة بتظهر بعد الكشف" autocomplete="off" />
+            <div style="height:12px"></div>
+            <button id="btn-fb-sub-send" class="btn" type="button">ابعت السؤال للمراجعة</button>
+            <p class="status" id="fb-sub-status"></p>
+          </div>
+          <div id="fb-owner-box" class="hidden">
+            <div style="height:14px"></div>
+            <button id="btn-fb-dash" class="btn amber" type="button">📊 لوحة المالك</button>
+            <div id="fb-dash-panel" class="hidden">
+              <h3 style="margin:16px 0 8px;font-size:17px;font-weight:900">أكتر أسئلة الناس بتغلط فيها</h3>
+              <div id="fb-dash-wrong"><p class="hint" style="margin:0">لسه مفيش بيانات…</p></div>
+              <h3 style="margin:16px 0 8px;font-size:17px;font-weight:900">أسوأ أسئلة بالتقييم</h3>
+              <div id="fb-dash-rated"><p class="hint" style="margin:0">لسه مفيش بيانات…</p></div>
+              <h3 style="margin:16px 0 8px;font-size:17px;font-weight:900">💡 اقتراحات أسئلة في الانتظار</h3>
+              <div id="fb-dash-subs"><p class="hint" style="margin:0">لسه مفيش اقتراحات…</p></div>
+            </div>
+          </div>
         </div>
 
         <div class="card">
@@ -912,6 +982,7 @@
         <p class="feedback" id="feedback"></p>
         <div class="reveal-stats hidden" id="reveal-stats"></div>
         <div class="fact-box hidden" id="fact-box"></div>
+        <div class="reveal-stats hidden" id="fb-rate-box">قيّم السؤال ده:<button type="button" class="mini-rate-btn" id="fb-rate-up">👍 سؤال حلو</button><button type="button" class="mini-rate-btn" id="fb-rate-down">👎 سؤال ضعيف</button></div>
         <div class="standings-box hidden" id="big-status">
           <h3>📺 حالة الإجابات</h3>
           <div id="big-status-rows"></div>
@@ -3127,6 +3198,9 @@
           showRevealStats("📊 " + arNum(Math.round(rightAll / answeredAll.length * 100)) + "٪ جاوبوا صح — " + arNum(Math.round(wrongAll / answeredAll.length * 100)) + "٪ اختاروا الغلط (من " + arNum(answeredAll.length) + " جاوبوا)");
         }
         if (qObj.fact) showRevealFact(qObj.fact);
+        if (typeof fbOnReveal === "function") { try { fbOnReveal(qObj, opts); } catch (e) {} }
+      } else {
+        if (typeof fbOnQuestionShown === "function") { try { fbOnQuestionShown(qObj, opts.qIndex); } catch (e) {} }
       }
     }
     var timerRAF = null, timerInt = null, TIMER_DUR = 15000;
@@ -6893,6 +6967,7 @@
       var f = $("fact-box"), st = $("reveal-stats");
       if (f) { f.classList.add("hidden"); f.textContent = ""; }
       if (st) { st.classList.add("hidden"); st.textContent = ""; }
+      var rb = $("fb-rate-box"); if (rb) rb.classList.add("hidden");
     }
     function showRevealFact(fact) {
       if (!fact) return;
@@ -7171,6 +7246,450 @@
         $("blink-invite").classList.remove("hidden");
         toast("وصلك تحدي بلينك من " + (data.n || "صاحبك") + " ⚡");
       } catch (e) {}
+    })();
+    </script>
+    <script>
+    /* ============================================================
+       ☁️ طبقة فايربيس الإضافية: حسابات + مزامنة سحابية + اقتراحات أسئلة + إحصائيات ولوحة مالك.
+       طبقة تحسين بس: لو الـSDK محمّلش، أو اللاعب أوفلاين، أو مش مسجل دخول،
+       اللعبة بتشتغل زي ما هي بالظبط وكل الحفظ المحلي (localStorage) شغال زي ما هو.
+       كل نداءات فايربيس محمية بـtry/catch وguards — أي خطأ بيعدي بصمت ومبيوصلش للاعب ولا يوقف اللعب.
+       ============================================================ */
+    (function () {
+      "use strict";
+      var OWNER_EMAIL = "seifmohammad424@gmail.com";
+      var FB_CFG = {
+        apiKey: "AIzaSyAS57pk0tkguTHhTdAcctaoo6xWCfkBfsA",
+        authDomain: "sharka-quiz.firebaseapp.com",
+        projectId: "sharka-quiz",
+        storageBucket: "sharka-quiz.firebasestorage.app",
+        messagingSenderId: "91757442317",
+        appId: "1:91757442317:web:a568fa53b67dcb0b402c44"
+      };
+      var fbAuth = null, fbDb = null, fbUser = null, FB_OK = false;
+      try {
+        if (window.firebase && typeof firebase.initializeApp === "function") {
+          firebase.initializeApp(FB_CFG);
+          fbAuth = firebase.auth();
+          fbDb = firebase.firestore();
+          FB_OK = !!(fbAuth && fbDb);
+        }
+      } catch (e) { FB_OK = false; fbAuth = null; fbDb = null; }
+
+      function $(id) { return document.getElementById(id); }
+      function fbEsc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (ch) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]; }); }
+      function fbAr(n) { return (typeof arNum === "function") ? arNum(n) : String(n); }
+      function fbToast(msg) { try { if (typeof toast === "function") toast(msg); } catch (e) {} }
+      function fbAuthStatus(msg, isErr) { var s = $("fb-auth-status"); if (!s) return; s.textContent = msg || ""; s.classList.toggle("err", !!isErr); }
+      function fbSetSyncStatus(msg) { var s = $("fb-sync-status"); if (s) s.textContent = msg || ""; }
+
+      /* ================= الميزة أ: الحساب والمزامنة السحابية ================= */
+      /* مفاتيح الحالة المحلية اللي بتتزامن (نفس اللي اللعبة بتحفظه أصلًا على الجهاز) */
+      var FB_SYNC_KEYS = ["tc_stats_v1", "tc_achievements_v1", "tc_catstats_v1", "tc_h2h_v1", "tc_friends_v1", "tc_freq_out_v1", "tc_seen_q_v2", "tc_settings_tpl_v1", "tc_crew_v1", "tc_custom_char_v1", "tc_character_v1", "tc_league_v1", "tc_blocked_v1", "tc_qratings_v1"];
+      var FB_META_KEY = "tc_cloud_meta_v1";
+      var FB_APPLYING = false, fbPushTimer = null;
+      var origSetItem = null;
+      try { origSetItem = Storage.prototype.setItem; } catch (e) {}
+      function fbLocalTs() { try { var m = JSON.parse(window.localStorage.getItem(FB_META_KEY) || "null"); return (m && m.updatedAt) || 0; } catch (e) { return 0; } }
+      function fbSetLocalTs(ts) { try { if (origSetItem) origSetItem.call(window.localStorage, FB_META_KEY, JSON.stringify({ updatedAt: ts })); } catch (e) {} }
+      function fbCollectBlob() {
+        var blob = {};
+        FB_SYNC_KEYS.forEach(function (k) { try { var v = window.localStorage.getItem(k); if (v !== null && v !== undefined) blob[k] = v; } catch (e) {} });
+        return blob;
+      }
+      function fbPushNow() {
+        if (!fbUser || !fbDb) return;
+        try {
+          var ts = Date.now();
+          fbSetLocalTs(ts);
+          fbDb.collection("users").doc(fbUser.uid).set({ blob: fbCollectBlob(), updatedAt: ts, email: fbUser.email || "", name: fbUser.displayName || "" }, { merge: true })
+            .then(function () { fbSetSyncStatus("بياناتك متزامنة في السحابة ☁️✓"); })
+            .catch(function () {});
+        } catch (e) {}
+      }
+      function fbSchedulePush() {
+        if (!fbUser || !fbDb) return;
+        if (fbPushTimer) clearTimeout(fbPushTimer);
+        fbPushTimer = setTimeout(fbPushNow, 2500);
+      }
+      /* أي حفظ محلي لحالة متزامنة (نهاية ماتش، ميدالية، إضافة صديق…) بيحدّث وقت المحلي وبيجدول رفع سحابي تلقائيًا */
+      try {
+        if (origSetItem) {
+          Storage.prototype.setItem = function (k, v) {
+            origSetItem.call(this, k, v);
+            try {
+              if (!FB_APPLYING && this === window.localStorage && FB_SYNC_KEYS.indexOf(k) >= 0) { fbSetLocalTs(Date.now()); fbSchedulePush(); }
+            } catch (e) {}
+          };
+        }
+      } catch (e) {}
+      function fbApplyBlob(blob) {
+        FB_APPLYING = true;
+        try {
+          Object.keys(blob || {}).forEach(function (k) {
+            if (FB_SYNC_KEYS.indexOf(k) >= 0 && typeof blob[k] === "string") { try { if (origSetItem) origSetItem.call(window.localStorage, k, blob[k]); } catch (e) {} }
+          });
+        } catch (e) {}
+        FB_APPLYING = false;
+      }
+      function fbFriendsOf(blob) { try { var p = JSON.parse((blob && blob["tc_friends_v1"]) || "[]"); return Array.isArray(p) ? p : []; } catch (e) { return []; } }
+      function fbMergeFriends(a, b) {
+        var seen = {}, out = [];
+        [a || [], b || []].forEach(function (list) {
+          list.forEach(function (f) {
+            if (!f) return;
+            var key = f.id || f.code || f.name;
+            if (!key || seen[key]) return;
+            seen[key] = 1; out.push(f);
+          });
+        });
+        return out;
+      }
+      function fbReconcile() {
+        if (!fbUser || !fbDb) return;
+        try {
+          fbDb.collection("users").doc(fbUser.uid).get().then(function (snap) {
+            var localTs = fbLocalTs();
+            if (snap.exists) {
+              var d = snap.data() || {};
+              var cloudTs = d.updatedAt || 0;
+              if (d.blob && cloudTs > localTs) {
+                var cloudFriends = fbFriendsOf(d.blob);
+                var blob = d.blob;
+                /* دمج الأصدقاء بالاتحاد (بكود/معرّف الصديق) بدل الاستبدال */
+                var merged = fbMergeFriends(cloudFriends, fbFriendsOf(fbCollectBlob()));
+                blob["tc_friends_v1"] = JSON.stringify(merged);
+                fbApplyBlob(blob);
+                fbSetLocalTs(cloudTs);
+                fbSetSyncStatus("اتجابت بياناتك من السحابة ☁️");
+                fbToast("اتجابت بياناتك من السحابة ☁️");
+                if (merged.length > cloudFriends.length) fbPushNow();
+                try {
+                  var home = $("screen-home");
+                  if (home && home.classList.contains("active")) setTimeout(function () { try { window.location.reload(); } catch (e) {} }, 800);
+                } catch (e) {}
+                return;
+              }
+            }
+            fbPushNow();
+          }).catch(function () { fbPushNow(); });
+        } catch (e) {}
+      }
+      function fbIsOwner() { return !!(fbUser && String(fbUser.email || "").toLowerCase() === OWNER_EMAIL); }
+      function fbUpdateAuthUI() {
+        var out = $("fb-signed-out"), inn = $("fb-signed-in"), ob = $("fb-owner-box");
+        if (!out || !inn) return;
+        if (fbUser) {
+          out.classList.add("hidden"); inn.classList.remove("hidden");
+          var nm = $("fb-user-name"); if (nm) nm.textContent = fbUser.displayName || fbUser.email || "";
+        } else {
+          out.classList.remove("hidden"); inn.classList.add("hidden");
+        }
+        if (ob) ob.classList.toggle("hidden", !fbIsOwner());
+      }
+
+      /* ================= الميزة ب: دمج بنك الأسئلة المعتمدة من السحابة ================= */
+      function fbMergeBankItem(it) {
+        try {
+          if (!it || !it.q || !Array.isArray(it.a) || typeof it.c !== "number") return false;
+          if (typeof CAT_BANK === "undefined" || typeof QUESTIONS === "undefined") return false;
+          var cat = it.cat || null;
+          var target = (cat && cat !== "general") ? (CAT_BANK[cat] = CAT_BANK[cat] || []) : QUESTIONS;
+          if (target.some(function (x) { return x.q === it.q; })) return false;
+          var item = { q: String(it.q), a: it.a.map(function (x) { return String(x); }), c: it.c };
+          if (it.id) item.id = String(it.id);
+          if (it.fact) item.fact = String(it.fact);
+          if (cat && it.catLabel && typeof CAT_LABELS !== "undefined" && !CAT_LABELS[cat]) CAT_LABELS[cat] = String(it.catLabel);
+          target.push(item);
+          return true;
+        } catch (e) { return false; }
+      }
+      function fbLoadBank() {
+        if (!fbDb) return;
+        try {
+          fbDb.collection("extras").doc("bank").get().then(function (snap) {
+            if (!snap.exists) return;
+            var d = snap.data() || {};
+            if (Array.isArray(d.questions)) d.questions.forEach(fbMergeBankItem);
+          }).catch(function () {});
+        } catch (e) {}
+      }
+
+      /* ================= الميزة ج: إحصائيات الأسئلة (للمسجلين بس) ================= */
+      var FB_SHOWN = {}, FB_WRONGED = {}, FB_RATED = {}, FB_CUR_QID = null;
+      function fbInc(qid, field) {
+        if (!fbUser || !fbDb || !qid) return;
+        try {
+          var upd = {};
+          upd[field] = firebase.firestore.FieldValue.increment(1);
+          fbDb.collection("qstats").doc(String(qid)).set(upd, { merge: true }).catch(function () {});
+        } catch (e) {}
+      }
+      window.fbOnQuestionShown = function (qObj, qIndex) {
+        try {
+          if (!qObj || !qObj.id) return;
+          if (qIndex === 0) { FB_SHOWN = {}; FB_WRONGED = {}; FB_RATED = {}; }
+          if (FB_SHOWN[qObj.id]) return;
+          FB_SHOWN[qObj.id] = 1;
+          fbInc(qObj.id, "shown");
+        } catch (e) {}
+      };
+      window.fbOnReveal = function (qObj, opts) {
+        try {
+          if (!qObj || !qObj.id) return;
+          var rv = opts && opts.reveal;
+          if (rv && typeof opts.pickedIdx === "number" && opts.pickedIdx >= 0 && opts.pickedIdx !== rv.correct && !FB_WRONGED[qObj.id]) {
+            FB_WRONGED[qObj.id] = 1;
+            fbInc(qObj.id, "wrong");
+          }
+          var box = $("fb-rate-box");
+          if (box) {
+            if (fbUser && !FB_RATED[qObj.id]) { FB_CUR_QID = qObj.id; box.classList.remove("hidden"); }
+            else box.classList.add("hidden");
+          }
+        } catch (e) {}
+      };
+      function fbRate(kind) {
+        if (!FB_CUR_QID || FB_RATED[FB_CUR_QID]) return;
+        FB_RATED[FB_CUR_QID] = 1;
+        fbInc(FB_CUR_QID, kind);
+        var box = $("fb-rate-box"); if (box) box.classList.add("hidden");
+        fbToast(kind === "up" ? "شكرًا! عجبك السؤال 👍" : "شكرًا! رأيك وصل 👎");
+      }
+
+      /* ================= الميزة ب+ج: لوحة المالك ومراجعة الاقتراحات ================= */
+      var FB_SUBS = {}, FB_QMAP = null;
+      function fbQMap() {
+        if (FB_QMAP) return FB_QMAP;
+        var m = {};
+        function add(list, cat) { (list || []).forEach(function (it) { if (it && it.id && !m[it.id]) m[it.id] = { q: it.q, cat: cat }; }); }
+        try {
+          if (typeof QUESTIONS !== "undefined") add(QUESTIONS, "general");
+          if (typeof CAT_BANK !== "undefined") Object.keys(CAT_BANK).forEach(function (c) { add(CAT_BANK[c], c); });
+          if (typeof NUMBER_QUESTIONS !== "undefined") add(NUMBER_QUESTIONS, "number");
+        } catch (e) {}
+        FB_QMAP = m;
+        return m;
+      }
+      function fbCatLabelFor(id, info) {
+        try {
+          if (info && info.cat && typeof CAT_LABELS !== "undefined" && CAT_LABELS[info.cat]) return CAT_LABELS[info.cat];
+          var p = String(id || "").split("-")[0];
+          if (p === "gen") return (typeof CAT_LABELS !== "undefined" && CAT_LABELS.general) || "معلومات عامة";
+          if (p === "num") return "أقرب رقم";
+          if (p === "u") return "سؤال من لاعب 💡";
+          return (typeof CAT_LABELS !== "undefined" && CAT_LABELS[p]) || p || "";
+        } catch (e) { return ""; }
+      }
+      function fbLoadDashboard() {
+        if (!fbDb || !fbIsOwner()) return;
+        var panel = $("fb-dash-panel"); if (panel) panel.classList.remove("hidden");
+        var wEl = $("fb-dash-wrong"), rEl = $("fb-dash-rated"), sEl = $("fb-dash-subs");
+        if (wEl) wEl.innerHTML = '<p class="hint" style="margin:0">جارٍ التحميل…</p>';
+        if (rEl) rEl.innerHTML = '<p class="hint" style="margin:0">جارٍ التحميل…</p>';
+        if (sEl) sEl.innerHTML = '<p class="hint" style="margin:0">جارٍ التحميل…</p>';
+        FB_QMAP = null;
+        try {
+          fbDb.collection("qstats").get().then(function (snap) {
+            var rows = [];
+            snap.forEach(function (d) { var v = d.data() || {}; rows.push({ id: d.id, shown: v.shown || 0, wrong: v.wrong || 0, up: v.up || 0, down: v.down || 0 }); });
+            var map = fbQMap();
+            var hard = rows.filter(function (r) { return r.shown >= 3; }).sort(function (a, b) { return (b.wrong / b.shown) - (a.wrong / a.shown); }).slice(0, 15);
+            if (wEl) {
+              wEl.innerHTML = hard.length ? hard.map(function (r) {
+                var info = map[r.id];
+                return '<div class="dash-item"><div class="dq">' + fbEsc(info ? info.q : ("سؤال " + r.id)) + '</div><div class="dmeta">' + fbEsc(fbCatLabelFor(r.id, info)) + " • اتعرض " + fbAr(r.shown) + " مرة • الغلط " + fbAr(r.wrong) + " • نسبة الغلط " + fbAr(Math.round(r.wrong / r.shown * 100)) + "٪</div></div>";
+              }).join("") : '<p class="hint" style="margin:0">لسه مفيش أسئلة اتعرضت ٣ مرات أو أكتر من لاعبين مسجلين.</p>';
+            }
+            var worst = rows.filter(function (r) { return r.down >= 1; }).sort(function (a, b) { return (b.down - a.down) || ((b.down - b.up) - (a.down - a.up)); }).slice(0, 15);
+            if (rEl) {
+              rEl.innerHTML = worst.length ? worst.map(function (r) {
+                var info = map[r.id];
+                return '<div class="dash-item"><div class="dq">' + fbEsc(info ? info.q : ("سؤال " + r.id)) + '</div><div class="dmeta">' + fbEsc(fbCatLabelFor(r.id, info)) + " • 👍 " + fbAr(r.up) + " • 👎 " + fbAr(r.down) + "</div></div>";
+              }).join("") : '<p class="hint" style="margin:0">لسه مفيش أسئلة خدت تقييم ضعيف.</p>';
+            }
+          }).catch(function () { if (wEl) wEl.innerHTML = '<p class="hint" style="margin:0">معرفناش نجيب الإحصائيات — جرّب تاني.</p>'; });
+        } catch (e) {}
+        fbLoadSubs();
+      }
+      function fbLoadSubs() {
+        var sEl = $("fb-dash-subs");
+        if (!fbDb || !sEl) return;
+        function render(snap) {
+          FB_SUBS = {};
+          var html = "";
+          snap.forEach(function (d) {
+            var v = d.data() || {};
+            if (v.status && v.status !== "pending") return;
+            FB_SUBS[d.id] = v;
+            var catLbl = "";
+            try { catLbl = (typeof CAT_LABELS !== "undefined" && CAT_LABELS[v.category]) || v.category || ""; } catch (e) { catLbl = v.category || ""; }
+            html += '<div class="dash-item"><div class="dq">' + fbEsc(v.q || "") + '</div>' +
+              '<div class="dmeta">الفئة: ' + fbEsc(catLbl) + " • من: " + fbEsc(v.byName || "لاعب") + "</div>" +
+              '<div>الصح: <b>' + fbEsc(v.correct || "") + "</b></div>" +
+              '<div class="dmeta">الغلط: ' + fbEsc((v.wrongs || []).join(" • ")) + "</div>" +
+              (v.fact ? '<div class="dmeta">💡 ' + fbEsc(v.fact) + "</div>" : "") +
+              '<div class="dash-actions"><button type="button" class="btn" data-sub-act="approve" data-sub-id="' + fbEsc(d.id) + '" style="flex:1;padding:8px">اعتماد ✓</button><button type="button" class="btn ghost" data-sub-act="reject" data-sub-id="' + fbEsc(d.id) + '" style="flex:1;padding:8px">رفض ✕</button></div></div>';
+          });
+          sEl.innerHTML = html || '<p class="hint" style="margin:0">مفيش اقتراحات مستنية المراجعة 🎉</p>';
+        }
+        try {
+          fbDb.collection("submissions").where("status", "==", "pending").get().then(render).catch(function () {
+            fbDb.collection("submissions").get().then(render).catch(function () { sEl.innerHTML = '<p class="hint" style="margin:0">معرفناش نجيب الاقتراحات — جرّب تاني.</p>'; });
+          });
+        } catch (e) {}
+      }
+      function fbApproveSub(id) {
+        var s = FB_SUBS[id];
+        if (!s || !fbDb) return;
+        var ref = fbDb.collection("extras").doc("bank");
+        ref.get().then(function (snap) {
+          var arr = [];
+          if (snap.exists) { var d = snap.data() || {}; if (Array.isArray(d.questions)) arr = d.questions.slice(); }
+          var pool = [{ t: String(s.correct || ""), ok: true }].concat((s.wrongs || []).map(function (w) { return { t: String(w), ok: false }; }));
+          for (var i = pool.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp; }
+          var item = { id: "u" + Date.now(), q: String(s.q || ""), a: pool.map(function (x) { return x.t; }), c: pool.findIndex(function (x) { return x.ok; }), cat: s.category || "general" };
+          if (s.fact) item.fact = String(s.fact);
+          arr.push(item);
+          return ref.set({ questions: arr }).then(function () {
+            fbMergeBankItem(item);
+            return fbDb.collection("submissions").doc(id).update({ status: "approved" });
+          });
+        }).then(function () { fbToast("اتعتمد السؤال ودخل بنك اللعبة ✓"); fbLoadSubs(); })
+          .catch(function () { fbToast("حصلت مشكلة في الاعتماد — جرّب تاني"); });
+      }
+      function fbRejectSub(id) {
+        if (!fbDb) return;
+        fbDb.collection("submissions").doc(id).update({ status: "rejected" })
+          .then(function () { fbToast("اترفض الاقتراح"); fbLoadSubs(); })
+          .catch(function () { fbToast("حصلت مشكلة في الرفض — جرّب تاني"); });
+      }
+
+      /* ================= ربط الواجهة ================= */
+      function fbInitUI() {
+        var loginOpen = $("btn-fb-login-open");
+        if (loginOpen) loginOpen.addEventListener("click", function () {
+          var p = $("fb-login-panel"); if (p) p.classList.toggle("hidden");
+          if (!FB_OK) fbAuthStatus("خدمة الحسابات مش متاحة دلوقتي — اللعب شغال عادي من غير حساب.", true);
+        });
+        var gBtn = $("btn-fb-google");
+        if (gBtn) gBtn.addEventListener("click", function () {
+          if (!FB_OK || !fbAuth) { fbAuthStatus("خدمة الحسابات مش متاحة دلوقتي.", true); return; }
+          fbAuthStatus("بنفتح دخول جوجل…");
+          try {
+            var prov = new firebase.auth.GoogleAuthProvider();
+            fbAuth.signInWithPopup(prov).then(function () { fbAuthStatus(""); }).catch(function () {
+              try { fbAuth.signInWithRedirect(prov); } catch (e) { fbAuthStatus("معرفناش نفتح دخول جوجل — جرّب الإيميل وكلمة السر.", true); }
+            });
+          } catch (e) { fbAuthStatus("معرفناش نفتح دخول جوجل — جرّب الإيميل وكلمة السر.", true); }
+        });
+        function fbEmailVals() {
+          var em = ($("fb-email") && $("fb-email").value || "").trim();
+          var pw = ($("fb-pass") && $("fb-pass").value) || "";
+          if (!em || !pw) { fbAuthStatus("اكتب الإيميل وكلمة السر الأول.", true); return null; }
+          return { em: em, pw: pw };
+        }
+        var inBtn = $("btn-fb-email-in");
+        if (inBtn) inBtn.addEventListener("click", function () {
+          if (!FB_OK || !fbAuth) { fbAuthStatus("خدمة الحسابات مش متاحة دلوقتي.", true); return; }
+          var v = fbEmailVals(); if (!v) return;
+          fbAuthStatus("بندخل…");
+          fbAuth.signInWithEmailAndPassword(v.em, v.pw).then(function () { fbAuthStatus(""); })
+            .catch(function () { fbAuthStatus("معرفناش ندخل — اتأكد من الإيميل وكلمة السر وجرّب تاني.", true); });
+        });
+        var upBtn = $("btn-fb-email-up");
+        if (upBtn) upBtn.addEventListener("click", function () {
+          if (!FB_OK || !fbAuth) { fbAuthStatus("خدمة الحسابات مش متاحة دلوقتي.", true); return; }
+          var v = fbEmailVals(); if (!v) return;
+          if (v.pw.length < 6) { fbAuthStatus("كلمة السر لازم تكون ٦ حروف أو أرقام على الأقل.", true); return; }
+          fbAuthStatus("بنعمل الحساب…");
+          fbAuth.createUserWithEmailAndPassword(v.em, v.pw).then(function () { fbAuthStatus(""); })
+            .catch(function () { fbAuthStatus("معرفناش نعمل الحساب — ممكن الإيميل مستخدم قبل كده أو كلمة السر ضعيفة.", true); });
+        });
+        var outBtn = $("btn-fb-logout");
+        if (outBtn) outBtn.addEventListener("click", function () {
+          if (!fbAuth) return;
+          try { fbAuth.signOut().catch(function () {}); } catch (e) {}
+          fbToast("سجلت خروجك — بياناتك على الجهاز زي ما هي");
+        });
+        /* اقتراح سؤال */
+        var catSel = $("fb-sub-cat");
+        if (catSel && typeof CAT_LABELS !== "undefined") {
+          Object.keys(CAT_LABELS).forEach(function (k) {
+            if (k === "number") return;
+            var o = document.createElement("option");
+            o.value = k; o.textContent = CAT_LABELS[k];
+            catSel.appendChild(o);
+          });
+        }
+        var sugOpen = $("btn-fb-suggest-open");
+        if (sugOpen) sugOpen.addEventListener("click", function () {
+          if (!fbUser) {
+            fbToast("سجّل دخولك الأول عشان تقترح سؤال 👤");
+            var p = $("fb-login-panel"); if (p) p.classList.remove("hidden");
+            var so = $("fb-signed-out"); if (so) so.scrollIntoView({ behavior: "smooth", block: "center" });
+            return;
+          }
+          var sp = $("fb-suggest-panel"); if (sp) sp.classList.toggle("hidden");
+        });
+        var sugSend = $("btn-fb-sub-send");
+        if (sugSend) sugSend.addEventListener("click", function () {
+          var st = $("fb-sub-status");
+          function setSt(msg, err) { if (st) { st.textContent = msg || ""; st.classList.toggle("err", !!err); } }
+          if (!fbUser || !fbDb) { setSt("لازم تسجل دخولك الأول عشان تبعت سؤال.", true); return; }
+          var q = ($("fb-sub-q").value || "").trim();
+          var correct = ($("fb-sub-correct").value || "").trim();
+          var wrongs = [($("fb-sub-w1").value || "").trim(), ($("fb-sub-w2").value || "").trim(), ($("fb-sub-w3").value || "").trim()];
+          var fact = ($("fb-sub-fact").value || "").trim();
+          var cat = catSel ? catSel.value : "general";
+          if (!q || !correct || wrongs.some(function (w) { return !w; })) { setSt("كمّل السؤال والإجابة الصح و٣ إجابات غلط.", true); return; }
+          setSt("بيتبعت…");
+          try {
+            fbDb.collection("submissions").add({
+              category: cat, q: q, correct: correct, wrongs: wrongs, fact: fact,
+              byName: fbUser.displayName || (typeof myName === "function" ? myName() : "") || "",
+              byUid: fbUser.uid, status: "pending", ts: Date.now()
+            }).then(function () {
+              setSt("");
+              fbToast("اتبععت! هيراجعه سيف قبل ما يدخل اللعبة");
+              ["fb-sub-q", "fb-sub-correct", "fb-sub-w1", "fb-sub-w2", "fb-sub-w3", "fb-sub-fact"].forEach(function (id) { var el = $(id); if (el) el.value = ""; });
+              var sp = $("fb-suggest-panel"); if (sp) sp.classList.add("hidden");
+            }).catch(function () { setSt("معرفناش نبعت السؤال — اتأكد من النت وجرّب تاني.", true); });
+          } catch (e) { setSt("معرفناش نبعت السؤال — جرّب تاني.", true); }
+        });
+        var rateUp = $("fb-rate-up"), rateDown = $("fb-rate-down");
+        if (rateUp) rateUp.addEventListener("click", function () { fbRate("up"); });
+        if (rateDown) rateDown.addEventListener("click", function () { fbRate("down"); });
+        var dashBtn = $("btn-fb-dash");
+        if (dashBtn) dashBtn.addEventListener("click", function () {
+          var panel = $("fb-dash-panel");
+          if (panel && !panel.classList.contains("hidden")) { panel.classList.add("hidden"); return; }
+          fbLoadDashboard();
+        });
+        var subsBox = $("fb-dash-subs");
+        if (subsBox) subsBox.addEventListener("click", function (e) {
+          var b = e.target && e.target.closest ? e.target.closest("[data-sub-act]") : null;
+          if (!b) return;
+          var id = b.getAttribute("data-sub-id");
+          if (b.getAttribute("data-sub-act") === "approve") fbApproveSub(id);
+          else fbRejectSub(id);
+        });
+        fbUpdateAuthUI();
+      }
+
+      /* ================= تشغيل ================= */
+      try { fbInitUI(); } catch (e) {}
+      fbLoadBank();
+      if (FB_OK && fbAuth) {
+        try { fbAuth.getRedirectResult().catch(function () {}); } catch (e) {}
+        try {
+          fbAuth.onAuthStateChanged(function (u) {
+            fbUser = u || null;
+            try { fbUpdateAuthUI(); } catch (e) {}
+            if (fbUser) { fbSetSyncStatus("بيزامن بياناتك…"); fbReconcile(); }
+          });
+        } catch (e) {}
+      }
     })();
     </script>
   </body>
