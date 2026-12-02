@@ -530,6 +530,25 @@
       .set-short:last-child { border-bottom: none; }
       .set-short .arr { color: var(--ink-soft); font-weight: 900; }
       .flash-target { outline: 3px solid var(--amber); outline-offset: 4px; border-radius: 14px; transition: outline-color .3s; }
+      /* 🧭 تنقّل الواجهة المنظّمة: هيدر اللاعب + أزرار الرئيسية + عناوين الشاشات الفرعية */
+      .home-profile { padding: 14px 16px; }
+      .hdr-profile { display: flex; align-items: center; gap: 12px; width: 100%; background: none; border: none; cursor: pointer; color: var(--ink); font: inherit; text-align: start; padding: 0; }
+      .hdr-avatar { flex: none; width: 54px; height: 54px; border-radius: 8px; overflow: hidden; border: 3px solid #15242b; background: #fff; image-rendering: pixelated; }
+      .hdr-avatar svg { width: 100%; height: 100%; display: block; }
+      .hdr-meta { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+      .hdr-meta b { font-size: 17px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .hdr-meta small { color: var(--ink-soft); font-weight: 800; font-size: 13px; }
+      .hdr-arr { color: var(--ink-soft); font-weight: 900; font-size: 22px; flex: none; }
+      .btn-play { font-size: 25px; font-weight: 900; padding: 18px 16px; margin-top: 16px; border-radius: 16px; }
+      .home-trio { display: flex; gap: 10px; margin-top: 12px; }
+      .home-trio .btn { flex: 1; margin-top: 0; padding: 12px 4px; font-size: 15.5px; }
+      .home-foot { display: flex; justify-content: center; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 20px; }
+      .home-foot .btn { width: auto; margin-top: 0; }
+      .sub-head { display: flex; align-items: center; gap: 12px; margin: 4px 0 2px; }
+      .sub-head .back-btn { flex: none; width: auto; margin: 0; padding: 8px 18px; font-size: 15px; }
+      .sub-title { margin: 0; font-size: 24px; font-weight: 900; }
+      .play-sec { font-size: 19px; font-weight: 900; margin: 22px 0 0; }
+
     </style>
   </head>
   <body>
@@ -548,111 +567,47 @@
           <p>أسئلة وكَلَك وأقرب رقم — مين يجاوب صح، ومين يخدع الكل؟</p>
         </div>
 
-        <div class="card" id="app-settings-card">
-          <h2>الإعدادات</h2>
-          <p class="hint">تفضيلات اللعبة العامة على جهازك في مكان واحد: الصوت والموسيقى والمعلّق واللغة والاهتزاز. إعدادات الماتش نفسه (الفئات وعدد الأسئلة والوقت والصعوبة) مكانها في بطاقة «إعدادات الماتش» تحت زي ما هي.</p>
-          <button id="btn-app-settings" class="btn" type="button">⚙️ الإعدادات</button>
-          <div id="app-settings-panel" class="hidden">
-            <div style="height:8px"></div>
-            <div class="set-row">
-              <span>المؤثرات الصوتية<small>أصوات الصح والغلط والضغطات وأسئلة الصوت</small></span>
-              <button type="button" class="set-sw" data-appset="sound">—</button>
-            </div>
-            <div class="set-row">
-              <span>الموسيقى الخلفية<small>لحن هادي شغال وانت بتلعب</small></span>
-              <button type="button" class="set-sw" data-appset="music">—</button>
-            </div>
-            <div class="set-row">
-              <span>المعلّق المصري 🎙️<small>بيعلّق بصوته على الصح والغلط والفوز</small></span>
-              <button type="button" class="set-sw" data-appset="commentator">—</button>
-            </div>
-            <div class="set-row">
-              <span>اللغة<small>واجهة اللعبة والأسئلة اللي ليها ترجمة</small></span>
-              <button type="button" class="set-sw" data-appset="lang">—</button>
-            </div>
-            <div class="set-row">
-              <span>اهتزاز آخر ٣ ثوانٍ<small>الشاشة تهتز والموبايل يهتز قبل ما الوقت يخلص</small></span>
-              <button type="button" class="set-sw" data-appset="shake">—</button>
-            </div>
-            <div style="height:10px"></div>
-            <button type="button" class="set-short" data-goto="fb-card"><span>👤 حسابي والمزامنة السحابية</span><span class="arr">‹</span></button>
-            <button type="button" class="set-short" data-goto="tpl-list"><span>💾 قوالب الإعدادات المحفوظة</span><span class="arr">‹</span></button>
-            <button type="button" class="set-short" data-goto="creator-preview"><span>🎨 اصنع شخصيتك</span><span class="arr">‹</span></button>
+        <div class="card home-profile">
+          <button id="hdr-profile-btn" class="hdr-profile hidden" type="button" data-nav="screen-account">
+            <span class="hdr-avatar" id="hdr-avatar"></span>
+            <span class="hdr-meta"><b id="hdr-name">لاعب</b><small id="hdr-level"></small></span>
+            <span class="hdr-arr">‹</span>
+          </button>
+          <div id="hdr-login-box">
+            <p class="hint" style="margin:0 0 10px">سجّل دخولك عشان خبرتك وميدالياتك وإحصائياتك تتحفظ في السحابة وتتنقل معاك لأي جهاز — أو كمّل لعب من غير حساب عادي.</p>
+            <button id="btn-hdr-login" class="btn" type="button" data-nav="screen-account">تسجيل الدخول</button>
           </div>
         </div>
 
-        <div class="card" id="fb-card">
-          <h2>👤 حسابي والمزامنة السحابية</h2>
-          <p class="hint">سجّل دخولك عشان بياناتك — الخبرة والمستوى والميداليات والإحصائيات والأصدقاء والإعدادات — تتحفظ في السحابة وتتنقل معاك لأي جهاز. اللعب من غير حساب شغال عادي زي ما هو بالظبط.</p>
-          <div id="fb-signed-out">
-            <button id="btn-fb-login-open" class="btn" type="button">تسجيل الدخول</button>
-            <div id="fb-login-panel" class="hidden">
-              <div style="height:12px"></div>
-              <button id="btn-fb-google" class="btn amber" type="button">الدخول بجوجل</button>
-              <label class="f-label" for="fb-email">الإيميل</label>
-              <input id="fb-email" class="txt" type="email" placeholder="example@mail.com" autocomplete="email" dir="ltr" style="text-align:left" />
-              <label class="f-label" for="fb-pass">كلمة السر</label>
-              <input id="fb-pass" class="txt" type="password" placeholder="••••••••" autocomplete="current-password" dir="ltr" style="text-align:left" />
-              <div style="height:12px"></div>
-              <button id="btn-fb-email-in" class="btn" type="button">دخول</button>
-              <button id="btn-fb-email-up" class="btn ghost" type="button">إنشاء حساب</button>
-              <p class="status" id="fb-auth-status"></p>
-            </div>
-          </div>
-          <div id="fb-signed-in" class="hidden">
-            <p class="hint" style="margin:0">مسجل دخول باسم: <b id="fb-user-name"></b></p>
-            <p class="status" id="fb-sync-status" style="text-align:start;margin:6px 0 0"></p>
-            <div style="height:10px"></div>
-            <button id="btn-fb-logout" class="btn ghost" type="button">تسجيل الخروج</button>
-          </div>
-          <div style="height:14px"></div>
-          <button id="btn-fb-suggest-open" class="btn plain" type="button">💡 اقترح سؤال</button>
-          <div id="fb-suggest-panel" class="hidden">
-            <label class="f-label" for="fb-sub-cat">فئة السؤال</label>
-            <select id="fb-sub-cat" class="txt"></select>
-            <label class="f-label" for="fb-sub-q">نص السؤال</label>
-            <input id="fb-sub-q" class="txt" type="text" maxlength="300" placeholder="اكتب السؤال" autocomplete="off" />
-            <label class="f-label" for="fb-sub-correct">الإجابة الصحيحة</label>
-            <input id="fb-sub-correct" class="txt" type="text" maxlength="120" placeholder="الإجابة الصح" autocomplete="off" />
-            <label class="f-label" for="fb-sub-w1">إجابة غلط ١</label>
-            <input id="fb-sub-w1" class="txt" type="text" maxlength="120" placeholder="اختيار غلط" autocomplete="off" />
-            <label class="f-label" for="fb-sub-w2">إجابة غلط ٢</label>
-            <input id="fb-sub-w2" class="txt" type="text" maxlength="120" placeholder="اختيار غلط" autocomplete="off" />
-            <label class="f-label" for="fb-sub-w3">إجابة غلط ٣</label>
-            <input id="fb-sub-w3" class="txt" type="text" maxlength="120" placeholder="اختيار غلط" autocomplete="off" />
-            <label class="f-label" for="fb-sub-fact">معلومة لطيفة بعد السؤال (اختياري)</label>
-            <input id="fb-sub-fact" class="txt" type="text" maxlength="300" placeholder="حدوتة أو معلومة بتظهر بعد الكشف" autocomplete="off" />
-            <div style="height:12px"></div>
-            <button id="btn-fb-sub-send" class="btn" type="button">ابعت السؤال للمراجعة</button>
-            <p class="status" id="fb-sub-status"></p>
-          </div>
-          <div id="fb-owner-box" class="hidden">
-            <div style="height:14px"></div>
-            <button id="btn-fb-dash" class="btn amber" type="button">📊 لوحة المالك</button>
-            <div id="fb-dash-panel" class="hidden">
-              <h3 style="margin:16px 0 8px;font-size:17px;font-weight:900">أكتر أسئلة الناس بتغلط فيها</h3>
-              <div id="fb-dash-wrong"><p class="hint" style="margin:0">لسه مفيش بيانات…</p></div>
-              <h3 style="margin:16px 0 8px;font-size:17px;font-weight:900">أسوأ أسئلة بالتقييم</h3>
-              <div id="fb-dash-rated"><p class="hint" style="margin:0">لسه مفيش بيانات…</p></div>
-              <h3 style="margin:16px 0 8px;font-size:17px;font-weight:900">💡 اقتراحات أسئلة في الانتظار</h3>
-              <div id="fb-dash-subs"><p class="hint" style="margin:0">لسه مفيش اقتراحات…</p></div>
-            </div>
-          </div>
+        <button id="btn-nav-play" class="btn btn-play" type="button" data-nav="screen-play">العب</button>
+
+        <div class="home-trio">
+          <button class="btn plain" type="button" data-nav="screen-friends">👥 الأصدقاء</button>
+          <button class="btn plain" type="button" data-nav="screen-character">🎨 شخصيتي</button>
+          <button class="btn plain" type="button" data-nav="screen-settings">⚙️ الإعدادات</button>
         </div>
+
+        <div class="home-foot">
+          <button id="btn-nav-suggest" class="btn ghost" type="button">💡 اقترح سؤال</button>
+        <div style="text-align:center;margin-bottom:8px">
+          <a class="btn plain" style="display:inline-block;text-decoration:none;padding:9px 20px" href="https://wa.me/201061388567?text=%D8%B3%D9%84%D8%A7%D9%85%D8%8C%20%D8%A3%D9%86%D8%A7%20%D8%A8%D9%84%D8%B9%D8%A8%20%D8%B4%D8%BA%D9%91%D9%84%20%D9%85%D8%AE%D9%83%20%D9%88%D8%B9%D8%A7%D9%88%D8%B2%20%D8%A3%D9%82%D9%88%D9%84%D9%83%E2%80%A6" target="_blank" rel="noopener">💬 تواصل مع المطوّر</a>
+        </div>
+        </div>
+        <p style="text-align:center;font-weight:900;font-size:17px;margin:22px 0 6px;color:var(--ink)">من صُنع سيف محمد 👑</p>
+      </section>
+
+      <!-- ===== Play ===== -->
+      <section id="screen-play" class="screen">
+        <div class="sub-head">
+          <button class="btn ghost back-btn" type="button" data-nav="screen-home">رجوع</button>
+          <h2 class="sub-title">العب</h2>
+        </div>
+
+        <h3 class="play-sec">مع صحابك</h3>
 
         <div class="card">
           <h2>العب أونلاين مع صحابك</h2>
           <p class="hint">الأوضة بتشيل من ٢ لـ١٠ لاعبين. اعمل أوضة وابعت الكود مرة واحدة، واللعب كله لايف بعدها.</p>
-          <label class="f-label" for="player-name">اسمك في اللعبة</label>
-          <input id="player-name" class="txt" type="text" maxlength="16" placeholder="اكتب اسمك" autocomplete="off" />
-          <label class="f-label">اصنع شخصيتك بنفسك</label>
-          <p class="hint" style="margin:0">انت اللي بتعمل شخصيتك: اختار الشعر ولونه، ملامحك وعيونك، إكسسواراتك ولون الخلفية — المعاينة الحية بتتحدث وانت بتختار، وشخصيتك هتظهر جنب اسمك في الأوضة ولوحة النتائج والدردشة وكارت النتيجة.</p>
-          <div class="creator-preview" id="creator-preview"></div>
-          <p class="creator-desc" id="creator-desc"></p>
-          <div id="creator-controls"></div>
-          <div style="height:12px"></div>
-          <button id="btn-random-char" class="btn plain" type="button">🎲 شخصية عشوائية — جرّب حظك</button>
-          <div style="height:12px"></div>
           <button id="btn-create" class="btn">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
             إنشاء أوضة جديدة
@@ -662,38 +617,21 @@
           <div style="height:10px"></div>
           <button id="btn-join" class="btn amber">الانضمام للأوضة</button>
           <div style="height:10px"></div>
-          <button id="btn-random" class="btn" type="button">🌍 العب مع أي حد — ناس عشوائية</button>
-          <p class="hint" style="margin-top:8px">من غير كود ولا ما تعرف حد: بندورلك على أوضة عامة مفتوحة فيها مكان وندخلك عليها على طول، ولو ملقيناش خلال ثواني هنعملك أوضة عامة وناس عشوائية هتدخلك. الأوض الخاصة بالكود مش بتظهر في البحث ده أبدًا.</p>
           <button id="btn-display" class="btn ghost" type="button">📺 فتح الكود كشاشة عرض كبيرة (لابتوب / تليفزيون)</button>
           <p class="hint" style="margin-top:8px">شاشة العرض: افتحها على لابتوب أو تليفزيون بنفس كود الأوضة — هتعرض السؤال وحالة إجابات اللاعبين بخط كبير، واللاعبون بيجاوبوا من موبايلاتهم. الشاشة نفسها مش لاعب ومش بتجاوب.</p>
           <p id="online-status" class="status"></p>
-          <p id="online-count" class="status" style="text-align:start"></p>
-        </div>
-
-        <div class="card">
-          <h2>🌍 الأوض العامة المفتوحة دلوقتي</h2>
-          <p class="hint">أوض عامة مستنية لاعبين — اختار أوضة وادخلها على طول من غير كود. القايمة بتتحدث لوحدها كل ما أوضة تفتح أو تقفل.</p>
-          <div id="pub-rooms-list"><p class="hint" style="margin:0">جارٍ البحث عن أوض عامة…</p></div>
-          <div id="blocked-box" class="hidden">
-            <h3 style="margin:14px 0 6px;font-size:16px;font-weight:900">🚫 المحظورون على جهازك</h3>
-            <p class="hint" style="margin:0 0 6px">المحظور مش بيظهرلك تاني في الأوض العامة ولا يقدر يدخل أوضتك العامة. الحظر محفوظ على الجهاز ده بس.</p>
-            <div id="blocked-list"></div>
-          </div>
-        </div>
-
-        <div class="card">
-          <h2>👥 أصدقائي</h2>
-          <p class="hint">أضف أصدقاءك من لوبي أي أوضة أو من شاشة النتيجة بعد الماتش. الصديق اللي فاتح اللعبة دلوقتي بيظهر جنبه نقطة خضرا، ولو عامل أوضة عامة هتلاقي زرار تدخله منها على طول.</p>
-          <div id="friend-code-box"></div>
-          <div id="freq-list"></div>
-          <div id="friends-list"><p class="hint" style="margin:0">لسه معندكش أصدقاء — العب ماتش ودوس «➕ صديق» جنب أي لاعب يعجبك لعبه.</p></div>
-          <div id="friend-profile"></div>
         </div>
 
         <div class="card">
           <h2>🏠 أوضة الشلة الدائمة</h2>
           <p class="hint">أوضة باسم وكود ثابت بتوع شلتك — صاحبها يرجع يفتحها كل مرة بنفس الكود، والشلة تدخل بنفس الكود على طول من غير ما يتبعت كود جديد كل مرة. بتتحفظ على جهازك.</p>
           <div id="crew-box"></div>
+        </div>
+
+        <div class="card">
+          <h2>اللعب على نفس الجهاز</h2>
+          <p class="hint">من غير أوض ولا أكواد — على طول من نفس الموبايل.</p>
+          <button id="btn-local" class="btn plain">اللعب على نفس الجهاز (٢–١٠ لاعبين)</button>
         </div>
 
         <div class="card">
@@ -816,6 +754,34 @@
           </div>
         </div>
 
+        <h3 class="play-sec">مع أي حد</h3>
+
+        <div class="card">
+          <h2>🌍 الأوض العامة المفتوحة دلوقتي</h2>
+          <p class="hint">أوض عامة مستنية لاعبين — اختار أوضة وادخلها على طول من غير كود. القايمة بتتحدث لوحدها كل ما أوضة تفتح أو تقفل.</p>
+          <button id="btn-random" class="btn" type="button">🌍 العب مع أي حد — ناس عشوائية</button>
+          <p class="hint" style="margin-top:8px">من غير كود ولا ما تعرف حد: بندورلك على أوضة عامة مفتوحة فيها مكان وندخلك عليها على طول، ولو ملقيناش خلال ثواني هنعملك أوضة عامة وناس عشوائية هتدخلك. الأوض الخاصة بالكود مش بتظهر في البحث ده أبدًا.</p>
+          <p id="online-count" class="status" style="text-align:start"></p>
+          <div id="pub-rooms-list"><p class="hint" style="margin:0">جارٍ البحث عن أوض عامة…</p></div>
+          <div id="blocked-box" class="hidden">
+            <h3 style="margin:14px 0 6px;font-size:16px;font-weight:900">🚫 المحظورون على جهازك</h3>
+            <p class="hint" style="margin:0 0 6px">المحظور مش بيظهرلك تاني في الأوض العامة ولا يقدر يدخل أوضتك العامة. الحظر محفوظ على الجهاز ده بس.</p>
+            <div id="blocked-list"></div>
+          </div>
+        </div>
+
+        <h3 class="play-sec">لوحدك</h3>
+
+        <div class="card">
+          <h2>العب لوحدك</h2>
+          <p class="hint">من غير أوض ولا أكواد — على طول من نفس الموبايل.</p>
+          <button id="btn-solo" class="btn plain">لعب فردي — اختبر نفسك</button>
+          <button id="btn-bot" class="btn plain">ضد الكمبيوتر</button>
+          <button id="btn-million" class="btn plain">💰 من يربح المليون — فردي (١٥ سؤال لحد المليون!)</button>
+          <p class="hint" style="margin-top:8px">في «من يربح المليون»: سلّم ١٥ سؤال بصعوبة بتزيد وجوائز وهمية لحد مليون جنيه، نقاط أمان عند السؤال ٥ و١٠، و٣ وسائل مساعدة (٥٠:٥٠، رأي الجمهور، اتصال بصديق) — وتقدر تنسحب في أي وقت وتاخد اللي وصلت له. غلطة واحدة والمشوار بيخلص!</p>
+          <button id="btn-madness" class="btn plain" type="button">دقيقة الجنون ⏱️ (٦٠ ثانية أسئلة ورا بعض)</button>
+        </div>
+
         <div class="card hidden" id="blink-invite" style="border:2px solid var(--amber)">
           <h2>⚡ عندك تحدي بلينك!</h2>
           <p class="hint" id="blink-invite-text"></p>
@@ -828,12 +794,72 @@
           <p class="hint">العب ١٠ أسئلة لوحدك، وفي الآخر هيطلعلك لينك فيه نفس الأسئلة ونتيجتك. صاحبك يفتحه في أي وقت، يلعب لوحده، ويشوف نتيجته قصاد نتيجتك على طول.</p>
           <button id="btn-blink-create" class="btn plain" type="button">ابدأ تحدي بلينك جديد (١٠ أسئلة)</button>
         </div>
+      </section>
 
-        <div class="card" id="league-card">
-          <h2>🏆 دوري الشلة — ترتيب الأسبوع</h2>
-          <p class="hint">نقاط تراكمية من كل ماتشات الأسبوع (فوز = ٣ نقط دوري + نقط الماتش ÷ ١٠٠). بيتصفّر كل أسبوع وبيتحفظ على الجهاز.</p>
-          <div id="league-body"><p class="hint">لسه مفيش ماتشات الأسبوع ده — العب أول ماتش وادخل الدوري!</p></div>
-          <button id="btn-clear-league" class="btn plain" type="button">تصفير الدوري</button>
+      <!-- ===== Account ===== -->
+      <section id="screen-account" class="screen">
+        <div class="sub-head">
+          <button class="btn ghost back-btn" type="button" data-nav="screen-home">رجوع</button>
+          <h2 class="sub-title">حسابي</h2>
+        </div>
+
+        <div class="card" id="fb-card">
+          <h2>👤 حسابي والمزامنة السحابية</h2>
+          <p class="hint">سجّل دخولك عشان بياناتك — الخبرة والمستوى والميداليات والإحصائيات والأصدقاء والإعدادات — تتحفظ في السحابة وتتنقل معاك لأي جهاز. اللعب من غير حساب شغال عادي زي ما هو بالظبط.</p>
+          <div id="fb-signed-out">
+            <button id="btn-fb-login-open" class="btn" type="button">تسجيل الدخول</button>
+            <div id="fb-login-panel" class="hidden">
+              <div style="height:12px"></div>
+              <button id="btn-fb-google" class="btn amber" type="button">الدخول بجوجل</button>
+              <label class="f-label" for="fb-email">الإيميل</label>
+              <input id="fb-email" class="txt" type="email" placeholder="example@mail.com" autocomplete="email" dir="ltr" style="text-align:left" />
+              <label class="f-label" for="fb-pass">كلمة السر</label>
+              <input id="fb-pass" class="txt" type="password" placeholder="••••••••" autocomplete="current-password" dir="ltr" style="text-align:left" />
+              <div style="height:12px"></div>
+              <button id="btn-fb-email-in" class="btn" type="button">دخول</button>
+              <button id="btn-fb-email-up" class="btn ghost" type="button">إنشاء حساب</button>
+              <p class="status" id="fb-auth-status"></p>
+            </div>
+          </div>
+          <div id="fb-signed-in" class="hidden">
+            <p class="hint" style="margin:0">مسجل دخول باسم: <b id="fb-user-name"></b></p>
+            <p class="status" id="fb-sync-status" style="text-align:start;margin:6px 0 0"></p>
+            <div style="height:10px"></div>
+            <button id="btn-fb-logout" class="btn ghost" type="button">تسجيل الخروج</button>
+          </div>
+          <div style="height:14px"></div>
+          <button id="btn-fb-suggest-open" class="btn plain" type="button">💡 اقترح سؤال</button>
+          <div id="fb-suggest-panel" class="hidden">
+            <label class="f-label" for="fb-sub-cat">فئة السؤال</label>
+            <select id="fb-sub-cat" class="txt"></select>
+            <label class="f-label" for="fb-sub-q">نص السؤال</label>
+            <input id="fb-sub-q" class="txt" type="text" maxlength="300" placeholder="اكتب السؤال" autocomplete="off" />
+            <label class="f-label" for="fb-sub-correct">الإجابة الصحيحة</label>
+            <input id="fb-sub-correct" class="txt" type="text" maxlength="120" placeholder="الإجابة الصح" autocomplete="off" />
+            <label class="f-label" for="fb-sub-w1">إجابة غلط ١</label>
+            <input id="fb-sub-w1" class="txt" type="text" maxlength="120" placeholder="اختيار غلط" autocomplete="off" />
+            <label class="f-label" for="fb-sub-w2">إجابة غلط ٢</label>
+            <input id="fb-sub-w2" class="txt" type="text" maxlength="120" placeholder="اختيار غلط" autocomplete="off" />
+            <label class="f-label" for="fb-sub-w3">إجابة غلط ٣</label>
+            <input id="fb-sub-w3" class="txt" type="text" maxlength="120" placeholder="اختيار غلط" autocomplete="off" />
+            <label class="f-label" for="fb-sub-fact">معلومة لطيفة بعد السؤال (اختياري)</label>
+            <input id="fb-sub-fact" class="txt" type="text" maxlength="300" placeholder="حدوتة أو معلومة بتظهر بعد الكشف" autocomplete="off" />
+            <div style="height:12px"></div>
+            <button id="btn-fb-sub-send" class="btn" type="button">ابعت السؤال للمراجعة</button>
+            <p class="status" id="fb-sub-status"></p>
+          </div>
+          <div id="fb-owner-box" class="hidden">
+            <div style="height:14px"></div>
+            <button id="btn-fb-dash" class="btn amber" type="button">📊 لوحة المالك</button>
+            <div id="fb-dash-panel" class="hidden">
+              <h3 style="margin:16px 0 8px;font-size:17px;font-weight:900">أكتر أسئلة الناس بتغلط فيها</h3>
+              <div id="fb-dash-wrong"><p class="hint" style="margin:0">لسه مفيش بيانات…</p></div>
+              <h3 style="margin:16px 0 8px;font-size:17px;font-weight:900">أسوأ أسئلة بالتقييم</h3>
+              <div id="fb-dash-rated"><p class="hint" style="margin:0">لسه مفيش بيانات…</p></div>
+              <h3 style="margin:16px 0 8px;font-size:17px;font-weight:900">💡 اقتراحات أسئلة في الانتظار</h3>
+              <div id="fb-dash-subs"><p class="hint" style="margin:0">لسه مفيش اقتراحات…</p></div>
+            </div>
+          </div>
         </div>
 
         <div class="card">
@@ -865,21 +891,89 @@
           <div class="ach-grid" id="ach-grid"></div>
         </div>
 
-        <div class="divider">أو العب من غير نت</div>
+        <div class="card" id="league-card">
+          <h2>🏆 دوري الشلة — ترتيب الأسبوع</h2>
+          <p class="hint">نقاط تراكمية من كل ماتشات الأسبوع (فوز = ٣ نقط دوري + نقط الماتش ÷ ١٠٠). بيتصفّر كل أسبوع وبيتحفظ على الجهاز.</p>
+          <div id="league-body"><p class="hint">لسه مفيش ماتشات الأسبوع ده — العب أول ماتش وادخل الدوري!</p></div>
+          <button id="btn-clear-league" class="btn plain" type="button">تصفير الدوري</button>
+        </div>
+      </section>
 
-        <div class="card">
-          <h2>أوضاع تانية</h2>
-          <p class="hint">من غير أوض ولا أكواد — على طول من نفس الموبايل.</p>
-          <button id="btn-local" class="btn plain">اللعب على نفس الجهاز (٢–١٠ لاعبين)</button>
-          <button id="btn-bot" class="btn plain">ضد الكمبيوتر</button>
-          <button id="btn-solo" class="btn plain">لعب فردي — اختبر نفسك</button>
-          <button id="btn-million" class="btn plain">💰 من يربح المليون — فردي (١٥ سؤال لحد المليون!)</button>
-          <p class="hint" style="margin-top:8px">في «من يربح المليون»: سلّم ١٥ سؤال بصعوبة بتزيد وجوائز وهمية لحد مليون جنيه، نقاط أمان عند السؤال ٥ و١٠، و٣ وسائل مساعدة (٥٠:٥٠، رأي الجمهور، اتصال بصديق) — وتقدر تنسحب في أي وقت وتاخد اللي وصلت له. غلطة واحدة والمشوار بيخلص!</p>
+      <!-- ===== Friends ===== -->
+      <section id="screen-friends" class="screen">
+        <div class="sub-head">
+          <button class="btn ghost back-btn" type="button" data-nav="screen-home">رجوع</button>
+          <h2 class="sub-title">الأصدقاء</h2>
         </div>
 
-        <p style="text-align:center;font-weight:900;font-size:17px;margin:22px 0 6px;color:var(--ink)">من صُنع سيف محمد 👑</p>
-        <div style="text-align:center;margin-bottom:8px">
-          <a class="btn plain" style="display:inline-block;text-decoration:none;padding:9px 20px" href="https://wa.me/201061388567?text=%D8%B3%D9%84%D8%A7%D9%85%D8%8C%20%D8%A3%D9%86%D8%A7%20%D8%A8%D9%84%D8%B9%D8%A8%20%D8%B4%D8%BA%D9%91%D9%84%20%D9%85%D8%AE%D9%83%20%D9%88%D8%B9%D8%A7%D9%88%D8%B2%20%D8%A3%D9%82%D9%88%D9%84%D9%83%E2%80%A6" target="_blank" rel="noopener">💬 تواصل مع المطوّر</a>
+        <div class="card">
+          <h2>👥 أصدقائي</h2>
+          <p class="hint">أضف أصدقاءك من لوبي أي أوضة أو من شاشة النتيجة بعد الماتش. الصديق اللي فاتح اللعبة دلوقتي بيظهر جنبه نقطة خضرا، ولو عامل أوضة عامة هتلاقي زرار تدخله منها على طول.</p>
+          <div id="friend-code-box"></div>
+          <div id="freq-list"></div>
+          <div id="friends-list"><p class="hint" style="margin:0">لسه معندكش أصدقاء — العب ماتش ودوس «➕ صديق» جنب أي لاعب يعجبك لعبه.</p></div>
+          <div id="friend-profile"></div>
+        </div>
+      </section>
+
+      <!-- ===== Character ===== -->
+      <section id="screen-character" class="screen">
+        <div class="sub-head">
+          <button class="btn ghost back-btn" type="button" data-nav="screen-home">رجوع</button>
+          <h2 class="sub-title">شخصيتي</h2>
+        </div>
+
+        <div class="card">
+          <label class="f-label" for="player-name">اسمك في اللعبة</label>
+          <input id="player-name" class="txt" type="text" maxlength="16" placeholder="اكتب اسمك" autocomplete="off" />
+          <label class="f-label">اصنع شخصيتك بنفسك</label>
+          <p class="hint" style="margin:0">انت اللي بتعمل شخصيتك: اختار الشعر ولونه، ملامحك وعيونك، إكسسواراتك ولون الخلفية — المعاينة الحية بتتحدث وانت بتختار، وشخصيتك هتظهر جنب اسمك في الأوضة ولوحة النتائج والدردشة وكارت النتيجة.</p>
+          <div class="creator-preview" id="creator-preview"></div>
+          <p class="creator-desc" id="creator-desc"></p>
+          <div id="creator-controls"></div>
+          <div style="height:12px"></div>
+          <button id="btn-random-char" class="btn plain" type="button">🎲 شخصية عشوائية — جرّب حظك</button>
+        </div>
+      </section>
+
+      <!-- ===== Settings ===== -->
+      <section id="screen-settings" class="screen">
+        <div class="sub-head">
+          <button class="btn ghost back-btn" type="button" data-nav="screen-home">رجوع</button>
+          <h2 class="sub-title">الإعدادات</h2>
+        </div>
+
+        <div class="card" id="app-settings-card">
+          <h2>الإعدادات</h2>
+          <p class="hint">تفضيلات اللعبة العامة على جهازك في مكان واحد: الصوت والموسيقى والمعلّق واللغة والاهتزاز. إعدادات الماتش نفسه (الفئات وعدد الأسئلة والوقت والصعوبة) مكانها في بطاقة «إعدادات الماتش» في شاشة «العب» زي ما هي.</p>
+          <button id="btn-app-settings" class="btn" type="button">⚙️ الإعدادات</button>
+          <div id="app-settings-panel" class="hidden">
+            <div style="height:8px"></div>
+            <div class="set-row">
+              <span>المؤثرات الصوتية<small>أصوات الصح والغلط والضغطات وأسئلة الصوت</small></span>
+              <button type="button" class="set-sw" data-appset="sound">—</button>
+            </div>
+            <div class="set-row">
+              <span>الموسيقى الخلفية<small>لحن هادي شغال وانت بتلعب</small></span>
+              <button type="button" class="set-sw" data-appset="music">—</button>
+            </div>
+            <div class="set-row">
+              <span>المعلّق المصري 🎙️<small>بيعلّق بصوته على الصح والغلط والفوز</small></span>
+              <button type="button" class="set-sw" data-appset="commentator">—</button>
+            </div>
+            <div class="set-row">
+              <span>اللغة<small>واجهة اللعبة والأسئلة اللي ليها ترجمة</small></span>
+              <button type="button" class="set-sw" data-appset="lang">—</button>
+            </div>
+            <div class="set-row">
+              <span>اهتزاز آخر ٣ ثوانٍ<small>الشاشة تهتز والموبايل يهتز قبل ما الوقت يخلص</small></span>
+              <button type="button" class="set-sw" data-appset="shake">—</button>
+            </div>
+            <div style="height:10px"></div>
+            <button type="button" class="set-short" data-goto="fb-card"><span>👤 حسابي والمزامنة السحابية</span><span class="arr">‹</span></button>
+            <button type="button" class="set-short" data-goto="tpl-list"><span>💾 قوالب الإعدادات المحفوظة</span><span class="arr">‹</span></button>
+            <button type="button" class="set-short" data-goto="creator-preview"><span>🎨 اصنع شخصيتك</span><span class="arr">‹</span></button>
+          </div>
         </div>
       </section>
 
@@ -3897,7 +3991,7 @@
 
     /* ==================== UI helpers ==================== */
     var $ = function (id) { return document.getElementById(id); };
-    var screens = ["screen-home", "screen-local-setup", "screen-lobby", "screen-game", "screen-results"];
+    var screens = ["screen-home", "screen-play", "screen-account", "screen-friends", "screen-character", "screen-settings", "screen-local-setup", "screen-lobby", "screen-game", "screen-results"];
     function show(id) { screens.forEach(function (s) { $(s).classList.toggle("active", s === id); }); window.scrollTo(0, 0); if (typeof updateChatFab === "function") updateChatFab(); }
     var toastTimer = null;
     function toast(msg) { var t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove("show"); }, 2200); }
@@ -4208,6 +4302,8 @@
       var lv = levelForXP(MYSTATS.xp);
       var lvlEl = $("xp-level"); if (lvlEl) lvlEl.textContent = lv.cur.name;
       var totEl = $("xp-total"); if (totEl) totEl.textContent = arNum(MYSTATS.xp) + " نقطة خبرة";
+      var hnEl = $("hdr-name"); if (hnEl) hnEl.textContent = myName();
+      var hlEl = $("hdr-level"); if (hlEl) hlEl.textContent = lv.cur.name + " • " + arNum(MYSTATS.xp) + " نقطة خبرة";
       var fillEl = $("xp-fill"), nextEl = $("xp-next");
       if (fillEl && nextEl) {
         if (lv.next) {
@@ -4349,6 +4445,7 @@
     }
     function refreshCreatorPreview() {
       var p = $("creator-preview"); if (p) p.innerHTML = avatarSVG(MY_CHAR);
+      var ha = $("hdr-avatar"); if (ha) ha.innerHTML = avatarSVG(MY_CHAR);
       var d = $("creator-desc"); if (d) d.textContent = charDesc(MY_CHAR);
     }
     function renderCreator() {
@@ -6076,7 +6173,7 @@
     });
     renderNameFields();
     $("btn-local").addEventListener("click", function () { show("screen-local-setup"); });
-    $("btn-local-back").addEventListener("click", function () { show("screen-home"); });
+    $("btn-local-back").addEventListener("click", function () { show("screen-play"); });
     $("btn-local-start").addEventListener("click", function () {
       var players = [];
       for (var i = 0; i < localCount; i++) {
@@ -8535,7 +8632,20 @@
       "مشاركة كارت النتيجة": "Share result card",
       "نسخ النتيجة كنص": "Copy result as text",
       "🔍 شوف اللي غلطت فيه": "🔍 Review your mistakes",
-      "من صُنع سيف محمد 👑": "Made by Seif Mohamed 👑"
+      "من صُنع سيف محمد 👑": "Made by Seif Mohamed 👑",
+      "العب": "Play",
+      "الأصدقاء": "Friends",
+      "شخصيتي": "My character",
+      "مع صحابك": "With your friends",
+      "مع أي حد": "With anyone",
+      "لوحدك": "On your own",
+      "حسابي": "My account",
+      "رجوع": "Back",
+      "تسجيل الدخول": "Log in",
+      "💡 اقترح سؤال": "💡 Suggest a question",
+      "العب لوحدك": "Play on your own",
+      "اللعب على نفس الجهاز": "Play on the same device",
+      "دقيقة الجنون ⏱️ (٦٠ ثانية أسئلة ورا بعض)": "Madness minute ⏱️ (60 seconds of rapid-fire questions)"
     };
     function i18nLeafTextNode(el) { for (var i = 0; i < el.childNodes.length; i++) { var n = el.childNodes[i]; if (n.nodeType === 3 && n.nodeValue.trim()) return n; } return null; }
     function applyLang() {
@@ -8543,7 +8653,7 @@
       document.documentElement.lang = en ? "en" : "ar";
       document.documentElement.dir = en ? "ltr" : "rtl";
       var btn = $("btn-lang"); if (btn) btn.textContent = en ? "عربي" : "EN";
-      var els = document.querySelectorAll("#screen-home h1, #screen-home h2, #screen-home h3, #screen-home .f-label, #screen-home .btn, #screen-home .chip, #screen-lobby h2, #screen-lobby .btn, #screen-results .btn, #screen-results h3, #screen-game .btn, #screen-game h3");
+      var els = document.querySelectorAll("#screen-home h1, #screen-home h2, #screen-home h3, #screen-home .f-label, #screen-home .btn, #screen-home .chip, #screen-play h2, #screen-play h3, #screen-play .f-label, #screen-play .btn, #screen-play .chip, #screen-account h2, #screen-account h3, #screen-account .f-label, #screen-account .btn, #screen-friends h2, #screen-friends h3, #screen-friends .f-label, #screen-friends .btn, #screen-character h2, #screen-character h3, #screen-character .f-label, #screen-character .btn, #screen-settings h2, #screen-settings h3, #screen-settings .f-label, #screen-settings .btn, #screen-lobby h2, #screen-lobby .btn, #screen-results .btn, #screen-results h3, #screen-game .btn, #screen-game h3");
       Array.prototype.forEach.call(els, function (el) {
         var kids = el.children, onlySvg = kids.length > 0;
         for (var k = 0; k < kids.length; k++) if (String(kids[k].tagName).toLowerCase() !== "svg") onlySvg = false;
@@ -8596,9 +8706,13 @@
     }
     function flashGoTo(id) {
       var el = $(id); if (!el) return;
-      try { el.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) { el.scrollIntoView(); }
-      el.classList.add("flash-target");
-      setTimeout(function () { el.classList.remove("flash-target"); }, 1800);
+      var sc = el.closest ? el.closest(".screen") : null;
+      if (sc && sc.id && !sc.classList.contains("active") && typeof show === "function") show(sc.id);
+      setTimeout(function () {
+        try { el.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) { el.scrollIntoView(); }
+        el.classList.add("flash-target");
+        setTimeout(function () { el.classList.remove("flash-target"); }, 1800);
+      }, 80);
     }
     (function initAppSettings() {
       var openBtn = $("btn-app-settings"), panel = $("app-settings-panel");
@@ -8639,6 +8753,25 @@
     if ($("btn-random")) $("btn-random").addEventListener("click", function () { startMatchmaking(); });
     if ($("dm-form")) $("dm-form").addEventListener("submit", function (e) { e.preventDefault(); sendDM(); });
     if ($("dm-close")) $("dm-close").addEventListener("click", function () { $("dm-panel").classList.add("hidden"); DM_OPEN_WITH = null; });
+    /* ==================== 🧭 تنقّل الواجهة المنظّمة ====================
+       تنقّل بس: كل زرار هنا بيفتح شاشة فيها البطاقات الأصلية نفسها بمعرّفاتها ومعالجاتها زي ما هي. */
+    document.querySelectorAll("[data-nav]").forEach(function (b) {
+      b.addEventListener("click", function () { show(b.getAttribute("data-nav")); });
+    });
+    /* ⏱️ «دقيقة الجنون» في قسم «لوحدك»: بيختار وضع الجنون من شرائح إعدادات الماتش الأصلية وبعدين بيضغط زرار اللعب الفردي الأصلي */
+    if ($("btn-madness")) $("btn-madness").addEventListener("click", function () {
+      var chip = document.querySelector("#mode-chips .chip[data-mode=\"madness\"]");
+      if (chip && !chip.classList.contains("sel")) chip.click();
+      var s = $("btn-solo"); if (s) s.click();
+    });
+    /* 💡 رابط «اقترح سؤال» في فوتر الرئيسية: بيودّي لشاشة «حسابي» وبيضغط زرار الاقتراح الأصلي نفسه */
+    if ($("btn-nav-suggest")) $("btn-nav-suggest").addEventListener("click", function () {
+      show("screen-account");
+      var b = $("btn-fb-suggest-open"); if (b) setTimeout(function () { b.click(); }, 120);
+    });
+    /* اسم اللاعب في هيدر الرئيسية بيتبع خانة الاسم الأصلية وهو بيكتب */
+    if ($("player-name")) $("player-name").addEventListener("input", function () { var hn = $("hdr-name"); if (hn) hn.textContent = myName(); });
+
     /* PWA: تسجيل الـservice worker — بيخلي اللعبة تتثبت كتطبيق وتشتغل من غير نت بعد أول تحميل */
     if ('serviceWorker' in navigator) { window.addEventListener('load', function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); }); }
 
@@ -8655,6 +8788,7 @@
         BLINK_PENDING = data;
         $("blink-invite-text").textContent = (data.n || "صاحبك") + " تحداك في بلينك ⚡ جاب " + arNum(data.s || 0) + " نقطة (" + arNum(data.c || 0) + " إجابة صح) في نفس الـ" + arNum(data.qs.length) + " أسئلة دي. العبها لوحدك في أي وقت وشوف نتيجتك قصاده!";
         $("blink-invite").classList.remove("hidden");
+        show("screen-play");
         toast("وصلك تحدي بلينك من " + (data.n || "صاحبك") + " ⚡");
       } catch (e) {}
     })();
@@ -8810,6 +8944,8 @@
           out.classList.remove("hidden"); inn.classList.add("hidden");
         }
         if (ob) ob.classList.toggle("hidden", !fbIsOwner());
+        var hp = $("hdr-profile-btn"), hlb = $("hdr-login-box");
+        if (hp && hlb) { hp.classList.toggle("hidden", !fbUser); hlb.classList.toggle("hidden", !!fbUser); }
       }
 
       /* ================= الميزة ب: دمج بنك الأسئلة المعتمدة من السحابة ================= */
