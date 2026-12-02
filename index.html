@@ -218,6 +218,7 @@
       .sb-row .rank { width: 26px; height: 26px; flex: none; border-radius: 8px; background: var(--teal-soft); display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 900; }
       .sb-row .pts { margin-inline-start: auto; font-weight: 900; }
       .sb-row .gain { font-size: 13px; color: var(--green); font-weight: 900; }
+      .sb-row .gain.loss { color: var(--red); }
       .sb-row.me { color: var(--teal-dark); }
       @media (prefers-color-scheme: dark) { .sb-row.me { color: var(--amber); } }
 
@@ -352,6 +353,10 @@
       .lifelines .ll-btn:disabled { opacity: .4; cursor: not-allowed; border-color: var(--line); background: var(--card); }
       .q-img { font-size: 92px; text-align: center; line-height: 1.15; padding: 6px 0 2px; }
       .q-img small { display: block; font-size: 13px; font-weight: 700; color: var(--ink-soft); font-family: "Cairo", sans-serif; }
+      /* 🏳️ صور الأعلام/الصور الحقيقية (روابط http) جوه سؤال بالصورة: حجم معقول ومتوسطة */
+      .q-img img { display: block; margin: 0 auto 6px; max-width: 100%; max-height: 170px; border-radius: 10px; }
+      body.bigscreen .q-img img { max-height: 280px; }
+      .mistake-item .mq img { max-height: 44px; max-width: 90px; border-radius: 6px; vertical-align: middle; }
       .share-card {
         margin-top: 16px; border-radius: 18px; padding: 20px 18px; color: #fff;
         background: var(--teal-dark); border: 3px solid var(--amber); box-shadow: var(--shadow); text-align: center;
@@ -447,7 +452,10 @@
       .mil-head { font-weight: 900; font-size: 16px; margin-bottom: 8px; }
       .mil-head span { display: block; font-size: 13px; font-weight: 800; color: var(--ink-soft); margin-top: 3px; }
       .mil-ladder { display: flex; flex-wrap: wrap; gap: 5px; }
-      .mil-step { font-size: 11.5px; font-weight: 800; padding: 4px 8px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink-soft); white-space: nowrap; }
+      .mil-step { font-size: 11.5px; font-weight: 800; padding: 4px 8px; border-radius: 999px; border: 1.5px solid var(--line); background: var(--card); color: var(--ink-soft); white-space: nowrap; display: inline-flex; align-items: center; gap: 5px; }
+      /* سلّم المليون: رقم السؤال والجائزة معزولين اتجاهيًا (bidi) عشان ميتلزقوش في الـRTL */
+      .mil-step bdi { unicode-bidi: isolate; }
+      .mil-step .mil-sep { opacity: .5; font-weight: 900; }
       .mil-step.haven { border-color: var(--amber); }
       .mil-step.done { background: var(--green-soft); border-color: var(--green); color: var(--ink); }
       .mil-step.current { background: var(--amber); border-color: var(--amber); color: #231a02; transform: scale(1.07); }
@@ -514,6 +522,13 @@
       @keyframes fireworkFly { to { transform: translate(var(--fwx), var(--fwy)) scale(.4); opacity: 0; } }
       @media (prefers-reduced-motion: reduce) { .confetto, .firework-dot { animation: none; display: none; } }
       .hidden { display: none !important; }
+      /* 💬 مؤلّف رسائل الصديق ١-١: الخانة بتكبر (flex:1 + min-width:0) والزرار على قد محتواه — كلاس .btn العام عرضه ١٠٠٪ فكان بيخنق الخانة */
+      #dm-form { align-items: stretch; max-width: 100%; }
+      #dm-form input { flex: 1 1 auto; min-width: 0; }
+      #dm-form .btn { flex: 0 0 auto; width: auto; margin-top: 0; white-space: nowrap; }
+      #dm-panel { overflow: hidden; box-sizing: border-box; }
+      /* 📱 مساحة أمان تحت شاشتي اللعب والنتائج: آخر أزرار (إنهاء اللعبة/الرجوع) بتعدّي من فوق زرار الدردشة العائم لما الصفحة تتلفّ لآخرها */
+      #screen-game, #screen-results { padding-bottom: 92px; }
       /* ☁️ فايربيس: تقييم السؤال في شاشة الكشف + صفوف لوحة المالك */
       .mini-rate-btn { padding: 7px 14px; font-size: 13.5px; font-weight: 900; border-radius: 999px; cursor: pointer; border: 2px solid var(--teal); background: var(--card); color: var(--ink); min-height: 2.4rem; margin-inline-start: 6px; }
       .mini-rate-btn:active { transform: scale(.96); }
@@ -554,7 +569,15 @@
       .sub-head { display: flex; align-items: center; gap: 12px; margin: 4px 0 2px; }
       .sub-head .back-btn { flex: none; width: auto; margin: 0; padding: 8px 18px; font-size: 15px; }
       .sub-title { margin: 0; font-size: 24px; font-weight: 900; }
-      .play-sec { font-size: 19px; font-weight: 900; margin: 22px 0 0; }
+      .play-sec { font-size: 19px; font-weight: 900; margin: 22px 0 0; scroll-margin-top: 14px; }
+      /* 🧭 تنقّل سريع أعلى شاشة «العب»: اختصارات لأقسام الشاشة الطويلة */
+      .quick-nav { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+      .quick-nav .qn-btn { flex: 1 1 30%; padding: 9px 6px; border-radius: 999px; border: 2px solid var(--teal); background: var(--teal-soft); color: var(--ink); font-weight: 900; font-size: 14px; cursor: pointer; min-height: 2.6rem; }
+      .quick-nav .qn-btn:active { transform: scale(.97); }
+      /* 📳 اهتزاز خانة الإدخال عند رفض إجابة غير صالحة (أسئلة الأرقام) */
+      @keyframes shakeInput { 0%, 100% { transform: translateX(0); } 20% { transform: translateX(-7px); } 40% { transform: translateX(7px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(5px); } }
+      .txt.shake { animation: shakeInput .35s ease; border-color: var(--red); }
+      @media (prefers-reduced-motion: reduce) { .txt.shake { animation: none; } }
 
     </style>
   </head>
@@ -562,7 +585,6 @@
     <div class="top-controls">
       <button id="btn-sound" class="icon-btn" type="button" title="الصوت والموسيقى" aria-label="كتم أو تشغيل الصوت">🔊</button>
       <button id="btn-music" class="icon-btn" type="button" title="الموسيقى الخلفية" aria-label="الموسيقى الخلفية">🎵</button>
-      <button id="btn-lang" class="icon-btn" type="button" title="Language / اللغة" aria-label="تبديل اللغة عربي إنجليزي" style="font-size:13px;font-weight:900;width:auto;padding:0 10px">EN</button>
     </div>
     <main class="wrap">
 
@@ -619,10 +641,16 @@
           <h2 class="sub-title">العب</h2>
         </div>
 
+        <div class="quick-nav" role="navigation" aria-label="تنقّل سريع في شاشة اللعب">
+          <button type="button" class="qn-btn" data-target="play-sec-friends">👥 مع صحابك</button>
+          <button type="button" class="qn-btn" data-target="play-sec-anyone">🌍 مع أي حد</button>
+          <button type="button" class="qn-btn" data-target="play-sec-solo">🎯 لوحدك</button>
+        </div>
+
         <button id="btn-quick" class="btn btn-play" type="button" disabled>⚡ العب على طول</button>
         <p class="hint" style="text-align:center;margin-top:6px">ماتش فردي جاهز بضغطة واحدة: ١٠ أسئلة من أشهر الفئات بصعوبة متوسطة — من غير ما تظبط أي حاجة.</p>
 
-        <h3 class="play-sec">مع صحابك</h3>
+        <h3 class="play-sec" id="play-sec-friends">مع صحابك</h3>
 
         <div class="card">
           <h2>العب أونلاين مع صحابك</h2>
@@ -773,7 +801,7 @@
           </div>
         </div>
 
-        <h3 class="play-sec">مع أي حد</h3>
+        <h3 class="play-sec" id="play-sec-anyone">مع أي حد</h3>
 
         <div class="card">
           <h2>🌍 الأوض العامة المفتوحة دلوقتي</h2>
@@ -789,7 +817,7 @@
           </div>
         </div>
 
-        <h3 class="play-sec">لوحدك</h3>
+        <h3 class="play-sec" id="play-sec-solo">لوحدك</h3>
 
         <div class="card">
           <h2>العب لوحدك</h2>
@@ -965,9 +993,9 @@
 
         <div class="card" id="app-settings-card">
           <h2>الإعدادات</h2>
-          <p class="hint">تفضيلات اللعبة العامة على جهازك في مكان واحد: الصوت والموسيقى والمعلّق واللغة والاهتزاز. إعدادات الماتش نفسه (الفئات وعدد الأسئلة والوقت والصعوبة) مكانها في بطاقة «إعدادات الماتش» في شاشة «العب» زي ما هي.</p>
+          <p class="hint">تفضيلات اللعبة العامة على جهازك في مكان واحد: الصوت والموسيقى والمعلّق والاهتزاز. إعدادات الماتش نفسه (الفئات وعدد الأسئلة والوقت والصعوبة) مكانها في بطاقة «إعدادات الماتش» في شاشة «العب» زي ما هي.</p>
           <button id="btn-app-settings" class="btn" type="button">⚙️ الإعدادات</button>
-          <div id="app-settings-panel" class="hidden">
+          <div id="app-settings-panel">
             <div style="height:8px"></div>
             <div class="set-row">
               <span>المؤثرات الصوتية<small>أصوات الصح والغلط والضغطات وأسئلة الصوت</small></span>
@@ -980,10 +1008,6 @@
             <div class="set-row">
               <span>المعلّق المصري 🎙️<small>بيعلّق بصوته على الصح والغلط والفوز</small></span>
               <button type="button" class="set-sw" data-appset="commentator">—</button>
-            </div>
-            <div class="set-row">
-              <span>اللغة<small>واجهة اللعبة والأسئلة اللي ليها ترجمة</small></span>
-              <button type="button" class="set-sw" data-appset="lang">—</button>
             </div>
             <div class="set-row">
               <span>اهتزاز آخر ٣ ثوانٍ<small>الشاشة تهتز والموبايل يهتز قبل ما الوقت يخلص</small></span>
@@ -1153,7 +1177,7 @@
           <button id="btn-standings-done" class="btn" type="button">كمّل اللعب ▶</button>
         </div>
         <div class="scoreboard" id="scoreboard">
-          <h3>النتيجة لايف</h3>
+          <h3>النتيجة المباشرة</h3>
           <div id="sb-rows"></div>
         </div>
         <div class="scoreboard hidden" id="host-manage">
@@ -1275,6 +1299,15 @@
         <input id="chat-input" type="text" maxlength="200" placeholder="اكتب رسالة…" autocomplete="off" />
         <button type="submit">إرسال</button>
       </form>
+    </div>
+
+    <div id="quit-confirm" class="creator-modal hidden" role="dialog" aria-modal="true" aria-label="تأكيد إنهاء اللعبة">
+      <div class="creator-panel" style="max-width:420px">
+        <div class="creator-head"><span>إنهاء اللعبة؟</span></div>
+        <p style="font-weight:700;line-height:1.8;margin:6px 0 14px">الماتش لسه شغال — لو خرجت دلوقتي هتخسر تقدمك ونقطك في الماتش ده. متأكد إنك عاوز تنهي اللعبة وترجع؟</p>
+        <button id="btn-quit-yes" class="btn" type="button" style="background:var(--red)">إنهاء اللعبة والرجوع</button>
+        <button id="btn-quit-cancel" class="btn ghost" type="button">لا — كمّل اللعب</button>
+      </div>
     </div>
 
     <div id="creator-modal" class="creator-modal hidden" role="dialog" aria-modal="true" aria-label="منشئ الشخصية">
@@ -2292,7 +2325,8 @@
       var newRanks = {};
       box.innerHTML = sorted.map(function (p, i) {
         newRanks[p.id] = i;
-        var g = gains && gains[p.id] ? '<span class="gain">+' + arNum(gains[p.id]) + "</span>" : "";
+        var gv = gains ? gains[p.id] : 0;
+        var g = gv ? '<span class="gain' + (gv < 0 ? " loss" : "") + '">' + (gv > 0 ? "+" : "−") + arNum(Math.abs(gv)) + "</span>" : "";
         var tb = (p.team === 0 || p.team === 1) ? '<span class="team-badge ' + (p.team === 0 ? "team-a" : "team-b") + '">' + (p.team === 0 ? "أحمر" : "أزرق") + "</span>" : "";
         var cb = (p.combo || 0) >= 2 ? '<span class="combo-badge flame-badge" style="font-size:' + Math.min(12 + p.combo * 2, 22) + 'px">' + flameIcons(p.combo) + " لهب السلسلة ×" + arNum(p.combo) + " (بونص +" + arNum(flamePct(p.combo)) + "٪)</span>" : "";
         if (p.shield) cb += ' <span class="shield-badge">🛡️ درع</span>';
@@ -2323,6 +2357,62 @@
         }
       }
     }
+    /* ===== 🏳️ عرض صورة السؤال: رابط http(s) بيترسم كصورة حقيقية، وأي قيمة تانية (إيموجي/نص) بتترسم كنص زي ما هي ===== */
+    function isImgUrl(v) { return typeof v === "string" && /^https?:\/\//i.test(v); }
+    function qImgHTML(img, smallText) {
+      var v = String(img == null ? "" : img);
+      if (isImgUrl(v)) return '<img src="' + esc(v) + '" alt="صورة السؤال" loading="lazy" />' + (smallText ? "<small>" + smallText + "</small>" : "");
+      return esc(v) + (smallText ? "<small>" + smallText + "</small>" : "");
+    }
+    /* ===== ⏱️ إخفاء/إظهار العدّاد: التايمر بيختفي في مرحلة كشف الإجابة ويرجع مع السؤال اللي بعده ===== */
+    function setTimerVisible(v) {
+      var n = $("timer-num"); if (n) n.style.visibility = v ? "" : "hidden";
+      var f = $("timer-fill"); if (f && f.parentElement) f.parentElement.style.visibility = v ? "" : "hidden";
+    }
+    /* ===== 🎭 تطبيع نص الخدع (كَلَك): مقارنة الخدعة بالصح بعد التطبيع — عربي ولاتيني =====
+       التطبيع العربي: تشكيل وتطويل يتشالوا، الهمزات والألفات بتتوحد، ة→ه وى→ي، وكل اللي مش حرف أو رقم بيتمسح.
+       المقارنة اللاتينية: بنحوّل الحروف العربية لحروف لاتينية وبعدين نقارن «الهيكل الصامت» (من غير حروف
+       متحركة) فخدعة زي Tehran بتتقفش قصاد الصح «طهران» وبتترفض على إنها الصح نفسه بلغة تانية. */
+    function bluffNorm(s) {
+      return String(s == null ? "" : s).toLowerCase()
+        .replace(/[ً-ٰٟ]/g, "")
+        .replace(/ـ/g, "")
+        .replace(/[إأآٱ]/g, "ا")
+        .replace(/ة/g, "ه")
+        .replace(/ى/g, "ي")
+        .replace(/ؤ/g, "و")
+        .replace(/ئ/g, "ي")
+        .replace(/[^0-9a-zء-ي]/g, "");
+    }
+    var AR2LAT = { "ا": "a", "ب": "b", "ت": "t", "ث": "th", "ج": "j", "ح": "h", "خ": "kh", "د": "d", "ذ": "z", "ر": "r", "ز": "z", "س": "s", "ش": "sh", "ص": "s", "ض": "d", "ط": "t", "ظ": "z", "ع": "a", "غ": "gh", "ف": "f", "ق": "q", "ك": "k", "ل": "l", "م": "m", "ن": "n", "ه": "h", "و": "w", "ي": "y", "ة": "h", "ى": "a", "ؤ": "w", "ئ": "y", "ء": "" };
+    function latSkeleton(s) {
+      var src = String(s == null ? "" : s), out = "";
+      for (var i = 0; i < src.length; i++) { var ch = src[i]; out += (AR2LAT[ch] !== undefined ? AR2LAT[ch] : ch); }
+      out = out.toLowerCase();
+      try { out = out.normalize("NFD").replace(/[̀-ͯ]/g, ""); } catch (e) {}
+      return out.replace(/[^a-z0-9]/g, "").replace(/[aeiou]/g, "");
+    }
+    function bluffEqualsCorrect(text, correct) {
+      if (!text || !correct) return false;
+      var bn = bluffNorm(correct);
+      if (bn && bluffNorm(text) === bn) return true;
+      var a = latSkeleton(text), b = latSkeleton(correct);
+      return a.length >= 3 && b.length >= 3 && a === b;
+    }
+    /* ===== 🔢 التحقق من تخمين «أقرب رقم»: أرقام بس (عربية ٠-٩ بتتحول لغربية)، مش فاضي،
+       والسالب مرفوض إلا لو إجابة السؤال الصح نفسها سالبة (زي −٢٧٣ الصفر المطلق) ===== */
+    function validateNumberGuess(raw, correctAnswer) {
+      var s = String(raw == null ? "" : raw).replace(/[٠-٩]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩".indexOf(d); }).replace(/[۰-۹]/g, function (d) { return "۰۱۲۳۴۵۶۷۸۹".indexOf(d); });
+      s = s.trim().replace(/[,٬\s]/g, "").replace(/٫/g, ".");
+      if (!s) return { ok: false, msg: "اكتب رقم الأول 🔢" };
+      var m = s.match(/^(-?)(\d+(?:\.\d+)?)$/);
+      if (!m) return { ok: false, msg: "اكتب أرقام بس — من غير حروف ولا رموز 🔢" };
+      var negAllowed = typeof correctAnswer === "number" && correctAnswer < 0;
+      if (m[1] === "-" && !negAllowed) return { ok: false, msg: "التخمين هنا مبيبقاش بالسالب — اكتب رقم موجب 😊" };
+      var val = parseFloat(s);
+      if (isNaN(val)) return { ok: false, msg: "اكتب أرقام بس — من غير حروف ولا رموز 🔢" };
+      return { ok: true, value: val, text: s };
+    }
     var LETTERS = ["أ", "ب", "ج", "د"];
     var SOUND_AUTO_KEY = "";
     function renderQuestion(qObj, opts) {
@@ -2331,7 +2421,9 @@
       $("q-count").textContent = qCountText(opts.qIndex, qObj, qSuffix(opts.qIndex, qObj));
       updateQBadges(opts.qIndex, qObj);
       var qt = $("question-text"); qt.classList.toggle("golden", !!qObj.golden);
-      qt.innerHTML = qObj.img ? '<div class="q-img">' + esc(qObj.img) + "<small>سؤال بالصورة — معاك ٥ ثواني زيادة 🖼️</small></div>" + esc(qObj.q) : esc(qObj.q);
+      qt.innerHTML = qObj.img ? '<div class="q-img">' + qImgHTML(qObj.img, "سؤال بالصورة — معاك ٥ ثواني زيادة 🖼️") + "</div>" + esc(qObj.q) : esc(qObj.q);
+      /* التايمر بيختفي وانت شايف كشف الإجابة الصح، ويرجع يظهر مع أي سؤال بيتجاوب */
+      setTimerVisible(!opts.reveal);
       if (qObj.sound) { /* سؤال صوتي: زرار تشغيل للصوت المولّد + تشغيل تلقائي مرة واحدة لما السؤال يظهر */
         var swrap = document.createElement("div"); swrap.style.marginTop = "10px";
         var sbtn = document.createElement("button"); sbtn.type = "button"; sbtn.className = "btn plain";
@@ -2485,6 +2577,7 @@
     var timerRAF = null, timerInt = null, TIMER_DUR = 15000;
     function startTimerUI(deadline, durMs) {
       stopTimerUI();
+      setTimerVisible(true); /* أي عدّاد جديد بيبدأ يعني سؤال بيتجاوب — التايمر يرجع يظهر */
       TIMER_DUR = durMs || Q_TIME;
       var fill = $("timer-fill"), num = $("timer-num");
       var gs = $("screen-game");
@@ -2553,19 +2646,33 @@
     }
 
     /* ==================== Shared helpers: input area, guesses, hall, chat ==================== */
-    var inputCb = null;
-    function showInput(hint, placeholder, isNum, cb) {
+    var inputCb = null, inputValidator = null;
+    function showInput(hint, placeholder, isNum, cb, validator) {
       $("input-area").classList.remove("hidden");
       $("input-hint").textContent = hint || "";
       var inp = $("answer-input");
       inp.value = ""; inp.placeholder = placeholder || ""; inp.inputMode = isNum ? "numeric" : "text";
+      inp.classList.remove("shake");
       inputCb = cb;
+      inputValidator = typeof validator === "function" ? validator : null;
       setTimeout(function () { try { inp.focus(); } catch (e) {} }, 60);
     }
-    function hideInput() { $("input-area").classList.add("hidden"); inputCb = null; }
+    function hideInput() { $("input-area").classList.add("hidden"); inputCb = null; inputValidator = null; }
+    function shakeInputField(msg) {
+      var inp = $("answer-input");
+      if (inp) { inp.classList.remove("shake"); void inp.offsetWidth; inp.classList.add("shake"); setTimeout(function () { inp.classList.remove("shake"); }, 420); try { inp.focus(); } catch (e) {} }
+      if (msg) toast(msg);
+    }
     $("btn-submit-input").addEventListener("click", function () {
       var v = $("answer-input").value.trim();
-      if (!v) { toast("اكتب إجابتك الأول"); return; }
+      if (!v) { shakeInputField("اكتب إجابتك الأول"); return; }
+      /* مدقّق اختياري (أسئلة الأرقام): بيرجع {ok:false,msg} للرفض فالخانة تهتز والإجابة مبتتبعتش،
+         أو {ok:true,text} فالنص المظبوط (أرقام غربية) هو اللي بيتبعت */
+      if (inputValidator) {
+        var res = inputValidator(v);
+        if (!res || !res.ok) { shakeInputField(res && res.msg ? res.msg : "الإجابة دي مش صالحة"); return; }
+        v = res.text !== undefined ? res.text : v;
+      }
       var cb = inputCb; hideInput(); if (cb) cb(v);
     });
     $("answer-input").addEventListener("keydown", function (e) { if (e.key === "Enter") $("btn-submit-input").click(); });
@@ -2601,7 +2708,7 @@
         if ((st2.farRatio || 0) >= 0.8) { var sc1 = 1000 + st2.farRatio * 100; if (!dumb || sc1 > dumb.sc) dumb = { sc: sc1, who: pl.name + " — خمّن رقم بعيد عن الصح بـ" + arNum(Math.round(st2.farRatio * 100)) + "٪ (" + (st2.farLabel || "سؤال أقرب رقم") + ")" }; }
         else if (st2.wrongFastMs !== null && st2.wrongFastMs !== undefined) { var sc2 = Math.max(0, 5000 - st2.wrongFastMs); if (!dumb || sc2 > dumb.sc) dumb = { sc: sc2, who: pl.name + " — جاوب غلط في " + arNum(Math.round(st2.wrongFastMs / 100) / 10) + " ثانية وبكل ثقة! (" + (st2.wrongFastQ || "سؤال") + ")" }; }
       });
-      if (dumb) rows.push({ t: "أغبى إجابة 🤦", who: dumb.who });
+      if (dumb) rows.push({ t: "أطرف إجابة 😅", who: dumb.who });
       var allWrong = players.filter(function (pl) { var st3 = pl.stats || {}; return (st3.correctPicks || 0) === 0 && (st3.closestWins || 0) === 0 && ((st3.wrong || 0) > 0 || (st3.fooled || 0) > 0); });
       if (allWrong.length) rows.push({ t: "جاوب كله غلط 💀", who: allWrong.map(function (pl) { return pl.name; }).join("، ") + " — ولا إجابة واحدة صح طول الماتش!" });
       if (!rows.length) { hall.classList.add("hidden"); return; }
@@ -2617,6 +2724,8 @@
     var LAST_RESULT_TEXT = "";
     function renderShareCard(sorted, players, winnerText, subText) {
       var card = $("share-card"); if (!card) return;
+      /* ضمان كارت نتيجة واحد بس في الصفحة: أي نسخة شاردة من الكارت بتتشال قبل العرض */
+      Array.prototype.forEach.call(document.querySelectorAll(".share-card"), function (n) { if (n !== card && n.parentNode) n.parentNode.removeChild(n); });
       card.classList.remove("hidden");
       $("sc-winner").textContent = winnerText;
       $("sc-sub").textContent = subText;
@@ -2638,8 +2747,11 @@
     }
     function updateChatFab() {
       var fab = $("chat-fab"); if (!fab) return;
-      fab.classList.toggle("show", !!chatContext());
-      if (!chatContext()) { $("chat-panel").classList.remove("open"); chatOpen = false; }
+      /* زرار الدردشة العائم بيختفي تمامًا أثناء اللعب (شاشة الأسئلة) عشان مايغطيش أي اختيار إجابة ولا زرار — بيظهر في اللوبي والنتايج بس */
+      var onGame = $("screen-game") && $("screen-game").classList.contains("active");
+      var ctx = chatContext();
+      fab.classList.toggle("show", !!ctx && !onGame);
+      if (!ctx || onGame) { $("chat-panel").classList.remove("open"); chatOpen = false; }
     }
     function addChat(name, text, mine, mid, avatar) {
       if (mid) { if (chatSeen[mid]) return; chatSeen[mid] = 1; }
@@ -2954,7 +3066,7 @@
       var dl = $("difflevel-chips") ? $("difflevel-chips").querySelector(".chip.sel") : null;
       if (dl) SET.diffLevel = dl.getAttribute("data-dlevel");
       var cm = $("commentator-chips") ? $("commentator-chips").querySelector(".chip.sel") : null;
-      if (cm) SET.commentator = cm.getAttribute("data-com") === "on";
+      if (cm) { SET.commentator = cm.getAttribute("data-com") === "on"; try { window.localStorage.setItem("tc_commentator", SET.commentator ? "1" : "0"); } catch (e) {} }
       var vt = $("vote-chips") ? $("vote-chips").querySelector(".chip.sel") : null;
       if (vt) SET.vote = vt.getAttribute("data-vote") === "on";
       SET.vote = false; /* مفيش تصويت على الفئة في نص الماتش — الفئات بتتختار مرة واحدة قبل الماتش بس */
@@ -2980,6 +3092,8 @@
     chipGroup("cat-chips", false, readSettings);
     chipGroup("qcount-chips", true, readSettings);
     chipGroup("qtime-chips", true, readSettings);
+    /* استرجاع تفضيل المعلّق المحفوظ قبل أول قراءة — كان بيرجع «شغال» دايمًا بعد أي إعادة تحميل */
+    (function () { try { var c = window.localStorage.getItem("tc_commentator"); if (c !== null) { var want = c === "1" ? "on" : "off"; var chips = document.querySelectorAll("#commentator-chips .chip"); Array.prototype.forEach.call(chips, function (ch) { ch.classList.toggle("sel", ch.getAttribute("data-com") === want); }); } } catch (e) {} })();
     readSettings();
 
     /* ==================== 🎒 حزم فئات جاهزة + 💾 قوالب إعدادات محفوظة على الجهاز ==================== */
@@ -3109,7 +3223,8 @@
       var top = sorted[0];
       var me = L.players.filter(function (x) { return x.id === "me"; })[0];
       sfx("win");
-      var winnerText = (L.mode === "solo" || L.players.length === 1) ? ("⏱️ خلصت الدقيقة! جاوبت صح على " + arNum(me ? (me.stats.correctPicks || 0) : 0) + " سؤال") : (top.id === "me" ? "🏆 كسبت دقيقة الجنون!" : "⏱️ " + top.name + " كسب دقيقة الجنون");
+      var isTieM = L.players.length >= 2 && (sorted[0].score || 0) === (sorted[1].score || 0);
+      var winnerText = isTieM ? "🤝 تعادل في دقيقة الجنون!" : ((L.mode === "solo" || L.players.length === 1) ? ("⏱️ خلصت الدقيقة! جاوبت صح على " + arNum(me ? (me.stats.correctPicks || 0) : 0) + " سؤال") : (top.id === "me" ? "🏆 كسبت دقيقة الجنون!" : "⏱️ " + top.name + " كسب دقيقة الجنون"));
       var subText = L.players.map(function (pl) { return pl.name + ": " + arNum(pl.stats.correctPicks || 0) + " إجابة صح"; }).join(" • ");
       $("winner-title").textContent = winnerText;
       $("winner-sub").textContent = subText;
@@ -3122,9 +3237,9 @@
       renderShareCard(sorted, L.players, winnerText, subText);
       var prM = $("predict-result"); if (prM) prM.classList.add("hidden");
       var bcM = $("blink-compare"); if (bcM) bcM.classList.add("hidden");
-      if (!L.statsRecorded && me) { L.statsRecorded = true; recordMyMatch((L.mode === "solo" || L.players.length === 1) ? (me.stats.correctPicks || 0) >= 10 : top.id === "me", me.stats); }
-      if (!L.leagueRecorded) { L.leagueRecorded = true; try { recordLeague(L.players, top.name); } catch (e) {} }
-      celebrate(L.mode === "solo" || (top && top.id === "me"));
+      if (!L.statsRecorded && me) { L.statsRecorded = true; recordMyMatch(isTieM ? false : ((L.mode === "solo" || L.players.length === 1) ? (me.stats.correctPicks || 0) >= 10 : top.id === "me"), me.stats); }
+      if (!L.leagueRecorded) { L.leagueRecorded = true; try { recordLeague(L.players, isTieM ? null : top.name); } catch (e) {} }
+      celebrate(!isTieM && (L.mode === "solo" || (top && top.id === "me")));
       $("btn-again").classList.remove("hidden");
       $("btn-again").textContent = "⏱️ دقيقة جنون تانية";
       var againFn = function () { if (!L) return; var pl = L.players.map(function (x) { return { id: x.id, name: x.name, avatar: x.avatar, isBot: x.isBot }; }), m = L.mode; startLocal(pl, m); };
@@ -3149,10 +3264,11 @@
       if (st.teams && pls.length >= 4 && pls.length % 2 === 0) pls.forEach(function (pl, i) { pl.team = i % 2; });
       else if (st.teams) setTimeout(function () { toast("وضع الفرق محتاج عدد زوجي من اللاعبين (٤ أو ٦ أو ٨ أو ١٠) — هنلعب فردي المرة دي"); }, 300);
       if (mode === "bot") pls.forEach(function (pl) { if (pl.id === "bot") pl.isBot = true; });
-      if (pls.length < 2 && st.mode !== "classic") {
+      /* «اختبر نفسك» فردي فعلًا: اللاعب لوحده من غير أي كمبيوتر مهما كان وضع اللعب المختار —
+         الكمبيوتر بيضاف بس في الأوضاع الجماعية الناقصة لاعبين، ومكانه الأساسي زرار «ضد الكمبيوتر» */
+      if (pls.length < 2 && st.mode !== "classic" && mode !== "solo") {
         pls.push({ id: "bot1", name: "الكمبيوتر ١", avatar: randomCharConfig(), score: 0, combo: 0, team: null, isBot: true, stats: newStats() });
         pls.push({ id: "bot2", name: "الكمبيوتر ٢", avatar: randomCharConfig(), score: 0, combo: 0, team: null, isBot: true, stats: newStats() });
-        if (mode === "solo") mode = "bot";
       }
       L = { mode: mode, settings: st, players: pls, questions: presetQuestions || pickQuestions(st), blinkInfo: blinkInfo || null, qIndex: 0, turn: 0,
             phase: "", fakes: {}, pickOptions: [], correctIdx: -1, picks: {}, guesses: {}, gains: {}, busy: false, timer: null, deadline: 0, phaseDur: Q_TIME, timeoutCb: null, statsRecorded: false, lifelines: {}, leagueRecorded: false, nextChooser: null, lastWrongId: null, standingsFor: -1, curDur: Q_TIME, elimMsg: "", tiebreakCount: 0, duelFor: -1, lastFastest: null, duel: null, pickTimes: {}, pendingLuck: [], betDone: false, finalBluffs: {}, bluffStats: {} };
@@ -3211,13 +3327,17 @@
       $("btn-standings-done").onclick = go;
       STANDINGS_TIMER = setTimeout(go, 4500);
     }
-    /* 🎲 خطوة رهان السؤال الأخير (محلي): كل لاعب بالدور يراهن ٠–٥٠٪ من نقطه على فئة السؤال بس */
+    /* 🎲 خطوة رهان السؤال الأخير (محلي): كل لاعب بالدور يراهن ٠–٥٠٪ من نقطه على فئة السؤال بس.
+       لاعب أعلى رهان ممكن له صفر (نقطه قليلة أو صفر) بتتخطى خطوته خالص — مفيش «أراهن بـ١٠٪ = ٠ نقطة»،
+       ولو الكل كده الخطوة كلها بتتلغي. وكلمة «مرّر الموبايل» مبتظهرش لما اللاعب البشري واحد بس (سولو). */
     function localBetStep(done) {
       if (!L) { done(); return; }
       var q = L.questions[L.qIndex];
       var cat = qCatLabel(q);
       var idx = 0;
       var order = L.players.filter(function (pl) { return !pl.eliminated; });
+      var humansCount = L.players.filter(function (pl) { return !pl.isBot; }).length;
+      var soloLike = L.mode === "solo" || humansCount <= 1;
       sfx("golden");
       function next() {
         if (!L) return;
@@ -3234,10 +3354,11 @@
           pl.betAmt = Math.floor((pl.score || 0) * pctB / 100);
           next(); return;
         }
+        if (Math.floor((pl.score || 0) * 50 / 100) <= 0) { pl.betAmt = 0; next(); return; } /* مفيش رهان حقيقي ممكن — تخطّي من غير ما نعرض الخطوة */
         localBanner("🎲 رهان السؤال الأخير — دور " + pl.name);
         showSpecial("🎲 رهان السؤال الأخير — " + pl.name,
-          "فئة السؤال الأخير: «" + cat + "» — والسؤال نفسه لسه متشافش! نقطك دلوقتي " + arNum(pl.score) + " نقطة. راهن على جزء منها: لو جاوبت صح تكسب قد رهانك، ولو غلط تخسره" + (pl.shield ? " (وعندك درع 🛡️ بيحميك لو خسرت)" : "") + ". مرّر الموبايل لـ" + pl.name + " يختار رهانه بسرية.",
-          BET_PCTS.map(function (pct) {
+          "فئة السؤال الأخير: «" + cat + "» — والسؤال نفسه لسه متشافش! نقطك دلوقتي " + arNum(pl.score) + " نقطة. راهن على جزء منها: لو جاوبت صح تكسب قد رهانك، ولو غلط تخسره" + (pl.shield ? " (وعندك درع 🛡️ بيحميك لو خسرت)" : "") + (soloLike ? "." : ". مرّر الموبايل لـ" + pl.name + " يختار رهانه بسرية."),
+          BET_PCTS.filter(function (pct) { return pct === 0 || Math.floor((pl.score || 0) * pct / 100) > 0; }).map(function (pct) {
             var amt = Math.floor((pl.score || 0) * pct / 100);
             return { label: pct === 0 ? "من غير رهان — ألعب على المضمون" : ("أراهن بـ" + arNum(pct) + "٪ = " + arNum(amt) + " نقطة 🎲"), onPick: function () { pl.betAmt = amt; hideSpecial(); localBanner(""); next(); } };
           }),
@@ -3311,9 +3432,20 @@
       }
       process();
     }
+    /* تنضيف مسرح السؤال بين المراحل: كشف السؤال اللي فات (بإجابته الصح وعدّاده) بيتمسح خالص
+       قبل أي خطوة وسيطة (رهان/صندوق حظ/ترتيب)، فالخطوة الوسيطة عمرها ما تظهر فوق سؤال لسه بيتكشف */
+    function clearGameStage() {
+      var qt = $("question-text"); if (qt) { qt.classList.remove("golden"); qt.innerHTML = ""; }
+      var ob = $("options"); if (ob) ob.innerHTML = "";
+      setFeedback("");
+      hideGuesses(); hideReportBtn();
+      var ub = $("q-badges"); if (ub) { ub.innerHTML = ""; ub.classList.add("hidden"); }
+      stopTimerUI(); setTimerVisible(false);
+    }
     function localStartQuestion() {
       if (!L) return;
       hideInput(); hideGuesses(); hideLifelines(); clearRevealExtras(); hideComboBanner(); hideStandingsBox(); hideSpecial();
+      clearGameStage();
       /* 🎁 صناديق الحظ المتراكمة بتتفتح بين الأسئلة (وحتى بعد آخر سؤال قبل النتيجة — ممكن تقلب الفائز!) */
       if (L.pendingLuck && L.pendingLuck.length && !L._luckBusy) { localLuckStep(function () { if (L) localStartQuestion(); }); return; }
       if (L.qIndex >= TOTAL_Q) { finishLocal(); return; }
@@ -3436,7 +3568,7 @@
         hideComboBanner();
         L.lastWrongId = p.id;
         if (idx >= 0) noteWrongFast(p, elapsedL, q.q);
-        if (!p.isBot) recordMistake("L:" + (q.id || L.qIndex) + ":" + p.id, q.q, idx === -1 ? "مجاوبش (خلص الوقت)" : q.options[idx], q.options[q.correct], q.fact || null, q.img || null, p.name);
+        if (!p.isBot) recordMistake("L:" + (q.id || L.qIndex) + ":" + p.id, q.q, idx === -1 ? "مجاوبش (خلص الوقت)" : q.options[idx], q.options[q.correct], q.fact || null, q.img || null, p.name, L.qIndex + 1);
         p.combo = 0; p.stats.fooled++; p.stats.wrong++;
         if (L.settings.mode === "elimination" && !p.eliminated) { var es = elimStrike(p); if (es === "warned") { elimSuffix = " — ⚠️ تحذير! الغلطة الجاية خروج من الإقصاء"; setTimeout(function(){ toast(p.name + " خد تحذير ⚠️ — غلطة كمان ويخرج!"); }, 100); } else { elimSuffix = " — وخرج من الإقصاء 💥"; setTimeout(function(){ toast(p.name + " خرج من الإقصاء 💥"); }, 100); } }
       }
@@ -3576,7 +3708,7 @@
       $("q-count").textContent = "سؤال " + arNum(L.qIndex + 1) + " من " + arNum(TOTAL_Q) + " — مرحلة الخدعة" + qSuffix(L.qIndex, q);
       updateQBadges(L.qIndex, q);
       $("question-text").classList.toggle("golden", !!q.golden);
-      $("question-text").innerHTML = q.img ? '<div class="q-img">' + esc(q.img) + "<small>سؤال بالصورة</small></div>" + esc(q.q) : esc(q.q);
+      $("question-text").innerHTML = q.img ? '<div class="q-img">' + qImgHTML(q.img, "سؤال بالصورة") + "</div>" + esc(q.q) : esc(q.q);
       $("options").innerHTML = "";
       renderScoreboard(L.players, null, L.players[0].id);
       setFeedback("");
@@ -3604,7 +3736,7 @@
       } else {
         localBanner(L.mode === "local" || L.players.length > 1 ? "دور " + p.name + " — اكتب خدعتك من غير ما حد يشوف" : "");
         showInput(bluffStartL ? "🎭 الخدعة الأخيرة! اكتب كدبة واحدة عبقرية — هتتعرض في السؤال ده والسؤال الأخير كمان، ولو اتاختارت في الاتنين نقط خداعها هتتضاعف!" : "اكتب إجابة خدّاعة قريبة من الصح — بلاش تكتب الصح نفسه!", "إجابتك الخدّاعة…", false, function (v) {
-          if (v.trim() === q.correctText) { toast("دي الإجابة الصح! اكتب خدعة مختلفة"); localFakeTurn(); return; }
+          if (bluffEqualsCorrect(v.trim(), q.correctText)) { toast("دي الإجابة الصح نفسها! 😄 اكتب خدعة مختلفة"); localFakeTurn(); return; }
           L.fakes[p.id] = v.trim().slice(0, 60);
           if (bluffStartL) L.finalBluffs[p.id] = L.fakes[p.id];
           localNextFake();
@@ -3621,7 +3753,12 @@
       L.turn++;
       if (L.turn >= L.players.length) {
         var opts = [{ text: L.questions[L.qIndex].correctText, owner: "correct" }];
-        L.players.forEach(function (pl) { if (L.fakes[pl.id]) opts.push({ text: L.fakes[pl.id], owner: pl.id }); });
+        L.players.forEach(function (pl) {
+          var fk = L.fakes[pl.id]; if (!fk) return;
+          /* خدعة مكررة (نفس النص بعد التطبيع) أو هي الصح نفسه بشكل تاني: بتتشال فالاختيار ميظهرش مرتين */
+          if (opts.some(function (o) { return bluffEqualsCorrect(fk, o.text); })) return;
+          opts.push({ text: fk, owner: pl.id });
+        });
         L.pickOptions = shuffle(opts);
         L.correctIdx = L.pickOptions.findIndex(function (o) { return o.owner === "correct"; });
         L.phase = "pick"; L.turn = 0;
@@ -3673,11 +3810,11 @@
         if (pick === L.correctIdx) { var cg = applyCombo(pl, 200) * qMult(L.qIndex, q); L.gains[pl.id] += cg; pl.score += cg; pl.stats.correctPicks++; luckEarn(pl, L.pendingLuck); if (L.pickTimes && L.pickTimes[pl.id] !== undefined) noteFastest(pl, L.pickTimes[pl.id]); if (pl.combo >= 2) showComboBanner(pl.combo, pl.name, "LK:" + L.qIndex + ":" + pl.id + ":" + pl.combo); }
         else if (pick !== undefined && pick !== -1) {
           pl.combo = 0; pl.stats.fooled++;
-          if (!pl.isBot) recordMistake("L:kalak:" + (q.id || L.qIndex) + ":" + pl.id, q.q, L.pickOptions[pick].text, q.correctText, q.fact || null, q.img || null, pl.name);
+          if (!pl.isBot) recordMistake("L:kalak:" + (q.id || L.qIndex) + ":" + pl.id, q.q, L.pickOptions[pick].text, q.correctText, q.fact || null, q.img || null, pl.name, L.qIndex + 1);
           var owner = L.pickOptions[pick].owner;
           var op = L.players.filter(function (x) { return x.id === owner; })[0];
           if (op) { op.stats.deceived++; var dg = 100 * qMult(L.qIndex, q); L.gains[op.id] += dg; op.score += dg; if (isBluffPair(L.questions, L.qIndex) && L.finalBluffs[owner] && L.pickOptions[pick].text === L.finalBluffs[owner]) bluffRecord(L.bluffStats, owner, L.qIndex === TOTAL_Q - 2 ? "first" : "second", dg); }
-        } else { pl.combo = 0; pl.stats.fooled++; if (!pl.isBot) recordMistake("L:kalak:" + (q.id || L.qIndex) + ":" + pl.id, q.q, "مجاوبش", q.correctText, q.fact || null, q.img || null, pl.name); }
+        } else { pl.combo = 0; pl.stats.fooled++; if (!pl.isBot) recordMistake("L:kalak:" + (q.id || L.qIndex) + ":" + pl.id, q.q, "مجاوبش", q.correctText, q.fact || null, q.img || null, pl.name, L.qIndex + 1); }
       });
       var betMsgsK = [];
       if (L.qIndex === TOTAL_Q - 1 && L.betDone) L.players.forEach(function (pl) { var bm = settleBet(pl, L.picks[pl.id] === L.correctIdx, L.gains); if (bm) betMsgsK.push(pl.name + bm); });
@@ -3720,7 +3857,7 @@
           var n = parseFloat(String(v).replace(/[^0-9.]/g, ""));
           L.guesses[p.id] = isNaN(n) ? -1 : n;
           localNextNumber();
-        });
+        }, function (v) { return validateNumberGuess(v, q.answer); });
         localPhaseTimer(Q_TIME + 5000, function () {
           if (!L || L.phase !== "number") return;
           hideInput(); L.guesses[p.id] = -1; localNextNumber();
@@ -3736,6 +3873,7 @@
     function localNumberReveal() {
       if (!L) return;
       L.phase = "reveal";
+      setTimerVisible(false); /* مرحلة كشف: التايمر يختفي زي باقي الأسئلة */
       var q = L.questions[L.qIndex];
       var best = Infinity;
       L.players.forEach(function (pl) { var g = L.guesses[pl.id]; if (g !== undefined && g >= 0) best = Math.min(best, Math.abs(g - q.answer)); });
@@ -3744,7 +3882,7 @@
         var g = L.guesses[pl.id];
         pl.stats.answered = (pl.stats.answered || 0) + 1;
         if (g !== undefined && g >= 0 && Math.abs(g - q.answer) === best) { winners[pl.id] = 1; var cg2 = applyCombo(pl, 200) * qMult(L.qIndex, q); L.gains[pl.id] += cg2; pl.score += cg2; pl.stats.closestWins++; luckEarn(pl, L.pendingLuck); if (pl.combo >= 2) showComboBanner(pl.combo, pl.name, "LN:" + L.qIndex + ":" + pl.id + ":" + pl.combo); }
-        else { pl.combo = 0; if (g !== undefined && g >= 0) noteFarGuess(pl, g, q.answer, q.q); if (!pl.isBot) recordMistake("L:num:" + (q.id || L.qIndex) + ":" + pl.id, q.q, g !== undefined && g >= 0 ? arNum(g) + " " + q.unit : "مجاوبش", arNum(q.answer) + " " + q.unit, null, null, pl.name); }
+        else { pl.combo = 0; if (g !== undefined && g >= 0) noteFarGuess(pl, g, q.answer, q.q); if (!pl.isBot) recordMistake("L:num:" + (q.id || L.qIndex) + ":" + pl.id, q.q, g !== undefined && g >= 0 ? arNum(g) + " " + q.unit : "مجاوبش", arNum(q.answer) + " " + q.unit, null, null, pl.name, L.qIndex + 1); }
       });
       var betMsgsN = [];
       if (L.qIndex === TOTAL_Q - 1 && L.betDone) L.players.forEach(function (pl) { var bm = settleBet(pl, !!winners[pl.id], L.gains); if (bm) betMsgsN.push(pl.name + bm); });
@@ -3793,6 +3931,8 @@
       sfx("win");
       var hasTeams = L.players.some(function (pl) { return pl.team === 0 || pl.team === 1; });
       var winnerText, subText = L.tiebreakCount ? "النتيجة النهائية بعد " + arNum(TOTAL_Q - L.tiebreakCount) + " أسئلة وسؤال فاصل ⚡" : "النتيجة النهائية بعد " + arNum(TOTAL_Q) + " أسئلة";
+      /* تعادل على الصدارة (حتى ٠-٠): مفيش فائز — لا لقب ولا نقطة فوز في الدوري ولا XP فوز */
+      var isTieL = !hasTeams && sorted.length >= 2 && (sorted[0].score || 0) === (sorted[1].score || 0) && L.mode !== "solo" && L.mode !== "blink-create" && L.mode !== "blink-accept" && L.settings.mode !== "elimination";
       if (hasTeams) {
         var tt = teamTotals(L.players);
         winnerText = tt[0] === tt[1] ? "تعادل بين الفريقين! 🤝" : "الفائز: " + TEAM_NAMES[tt[0] > tt[1] ? 0 : 1] + " 🏆";
@@ -3815,6 +3955,7 @@
       } else {
         winnerText = "الفائز: " + top.name;
       }
+      if (isTieL) { winnerText = "🤝 تعادل!"; subText = "النقط متساوية في الصدارة (" + arNum(top.score) + " نقطة) — مفيش فائز المرة دي"; }
       /* ===== الدوري: تجميع النقط + بطل الدوري بعد ٥ ماتشات ===== */
       var seriesFinal = false;
       if (SERIES && L.settings.league && SERIES.lastAddedFor !== SERIES.matchNo) {
@@ -3827,7 +3968,7 @@
           subText = "ماتش " + arNum(SERIES.matchNo) + " من " + arNum(SERIES_MATCHES) + " في الدوري خلص — " + subText;
         }
       }
-      if (!hasTeams && L.mode !== "solo" && L.mode !== "blink-create") speakComment("win", top.name);
+      if (!hasTeams && !isTieL && L.mode !== "solo" && L.mode !== "blink-create") speakComment("win", top.name);
       $("winner-title").textContent = winnerText;
       $("winner-sub").textContent = subText;
       checkTieBanner(sorted, hasTeams);
@@ -3836,7 +3977,7 @@
       renderHall(L.players);
       renderHighlights(L.players);
       recordH2H(L.players, "me", hasTeams);
-      celebrate(L.mode === "solo" ? true : (!hasTeams && top && top.id === "me"));
+      celebrate(L.mode === "solo" ? true : (!hasTeams && !isTieL && top && top.id === "me"));
       var sgL = $("btn-same-group"); if (sgL) sgL.classList.add("hidden");
       var prL = $("predict-result"); if (prL) prL.classList.add("hidden");
       renderShareCard(sorted, L.players, winnerText, subText);
@@ -3844,11 +3985,11 @@
         L.statsRecorded = true;
         var me = L.players.filter(function (x) { return x.id === "me"; })[0];
         if (me) {
-          var won = L.mode === "solo" || L.mode === "blink-create" ? (me.stats.correctPicks >= Math.ceil(TOTAL_Q / 2)) : L.mode === "blink-accept" ? (L.blinkInfo ? me.score > L.blinkInfo.score : false) : !top.isBot;
+          var won = isTieL ? false : (L.mode === "solo" || L.mode === "blink-create" ? (me.stats.correctPicks >= Math.ceil(TOTAL_Q / 2)) : L.mode === "blink-accept" ? (L.blinkInfo ? me.score > L.blinkInfo.score : false) : !top.isBot);
           recordMyMatch(won, me.stats);
         }
       }
-      if (!L.leagueRecorded) { L.leagueRecorded = true; try{ recordLeague(L.players, hasTeams ? null : top.name); }catch(e){} }
+      if (!L.leagueRecorded) { L.leagueRecorded = true; try{ recordLeague(L.players, hasTeams || isTieL ? null : top.name); }catch(e){} }
       $("btn-again").classList.remove("hidden");
       $("btn-again").textContent = (SERIES && L.settings.league && !seriesFinal) ? ("▶ ماتش الدوري الجاي (" + arNum(SERIES.matchNo + 1) + " من " + arNum(SERIES_MATCHES) + ")") : "🔁 ريماتش — نفس الإعدادات على طول";
       var ra=$("btn-rematch-alt"); if(ra) ra.classList.remove("hidden");
@@ -3981,7 +4122,7 @@
         return '<li class="' + (i === 0 ? "first" : "") + '"><span class="medal">' + arNum(i + 1) + "</span>" + charAvatarHTML(pl.avatar, "lg") + "<span>" + esc(pl.name) + (pl.id === myId ? " (أنت)" : "") + kb + fb + '<small style="display:block;font-size:12px;font-weight:700;color:var(--ink-soft)">' + esc(charName(pl.avatar)) + "</small>" + tb + frb + '</span><span class="pts">' + arNum(pl.score) + " نقطة</span></li>";
       }).join("");
     }
-    function quitToHome() {
+    function quitToHomeNow() {
       var hm = $("host-manage"); if (hm) hm.classList.add("hidden");
       if (typeof M !== "undefined" && M) { clearTimeout(M.timer); M = null; }
       var mpQ = $("mil-panel"); if (mpQ) mpQ.classList.add("hidden");
@@ -4001,6 +4142,16 @@
       updateChatFab();
       show("screen-home");
     }
+    /* «إنهاء اللعبة والرجوع» مبيخرجش على طول وانت في نص ماتش: بيطلب تأكيد الأول بنفس ستايل نوافذ اللعبة.
+       من شاشة النتائج (الماتش خلص أصلًا) أو من غير ماتش شغال، الخروج بيحصل فورًا زي ما هو. */
+    function quitToHome() {
+      var inGame = $("screen-game") && $("screen-game").classList.contains("active");
+      var inMatch = inGame && (L || (typeof M !== "undefined" && M) || (typeof O !== "undefined" && O));
+      if (inMatch) { var qc = $("quit-confirm"); if (qc) { qc.classList.remove("hidden"); return; } }
+      quitToHomeNow();
+    }
+    if ($("btn-quit-yes")) $("btn-quit-yes").addEventListener("click", function () { var qc = $("quit-confirm"); if (qc) qc.classList.add("hidden"); quitToHomeNow(); });
+    if ($("btn-quit-cancel")) $("btn-quit-cancel").addEventListener("click", function () { var qc = $("quit-confirm"); if (qc) qc.classList.add("hidden"); });
     $("btn-quit-game").addEventListener("click", quitToHome);
     $("btn-home").addEventListener("click", quitToHome);
     $("btn-copy-result").addEventListener("click", function () { if (LAST_RESULT_TEXT) copyText(LAST_RESULT_TEXT, "اتنسخت النتيجة ✓"); });
@@ -4145,6 +4296,8 @@
       LAST_MATCH = null; CURRENT_BLINK_LINK = "";
       var prM = $("predict-result"); if (prM) prM.classList.add("hidden");
       var xgM = $("xp-gain"); if (xgM) xgM.classList.add("hidden");
+      setFeedback(""); /* لعبة جديدة = سطر حالة نضيف، حتى قبل ما أول سؤال يترسم */
+      var msM = $("mil-status"); if (msM) msM.textContent = "";
       show("screen-game");
       $("btn-quit-game").onclick = quitToHome;
       $("mil-panel").classList.remove("hidden");
@@ -4157,7 +4310,7 @@
       for (var lvl = 15; lvl >= 1; lvl--) {
         var ix = lvl - 1;
         var cls = "mil-step" + (ix < M.correct ? " done" : "") + (ix === M.idx && !M.done ? " current" : "") + ((lvl === 5 || lvl === 10) ? " haven" : "") + (lvl === 15 ? " top" : "");
-        html += '<span class="' + cls + '">' + arNum(lvl) + " • " + milShort(MIL_PRIZES[ix]) + "</span>";
+        html += '<span class="' + cls + '"><bdi class="mil-num">' + arNum(lvl) + '</bdi><span class="mil-sep" aria-hidden="true">•</span><bdi class="mil-prize">' + milShort(MIL_PRIZES[ix]) + "</bdi></span>";
       }
       $("mil-ladder").innerHTML = html;
       $("mil-status").textContent = M.done ? "" : ("لو انسحبت دلوقتي تاخد: " + milFmt(milWalkPrize()) + " • نقطة الأمان المضمونة: " + milFmt(milHavenPrize()) + (M.idx < 15 ? " • سؤال الجائزة الجاية: " + milFmt(MIL_PRIZES[M.idx]) : ""));
@@ -4170,6 +4323,7 @@
       if (!M) return;
       M.busy = false;
       hideLifelines(); hideInput(); hideGuesses(); clearRevealExtras(); hideComboBanner(); hideStandingsBox();
+      setFeedback(""); /* سطر الحالة بيتصفّر مع كل سؤال جديد — مفيش رسايل من السؤال اللي فات أو اللعبة اللي قبلها */
       localBanner("");
       var aud = $("mil-audience"); if (aud) aud.classList.add("hidden");
       var q = M.questions[M.idx];
@@ -4208,7 +4362,7 @@
         sfx(idx === -1 ? "out" : "wrong");
         speakComment("wrong");
         p.combo = 0; p.stats.wrong++;
-        recordMistake("M:" + (q.id || M.idx), q.q, idx === -1 ? "مجاوبش (خلص الوقت)" : q.options[idx], q.options[q.correct], q.fact || null, q.img || null, p.name);
+        recordMistake("M:" + (q.id || M.idx), q.q, idx === -1 ? "مجاوبش (خلص الوقت)" : q.options[idx], q.options[q.correct], q.fact || null, q.img || null, p.name, M.idx + 1);
         setFeedback((idx === -1 ? "⏰ خلص الوقت! " : "❌ غلط! ") + "الإجابة الصح: " + q.options[q.correct] + " — هتروح بنقطة الأمان: " + milFmt(milHavenPrize()), "bad");
         milRenderPanel();
         setTimeout(function () { milEnd(false); }, 2600);
@@ -4226,6 +4380,7 @@
       M.done = true; M.busy = true;
       clearTimeout(M.timer); stopTimerUI();
       var p = M.player;
+      p.avatar = myAvatar(); /* تحديث الأفاتار لشخصية اللاعب الحالية — العرض بيتم بنفس مرساة النتايج الرئيسية (renderPodium) */
       var prize = wonMillion ? MIL_PRIZES[14] : (M.walkedAway ? milWalkPrize() : milHavenPrize());
       p.score = prize;
       sfx("win");
@@ -4255,6 +4410,13 @@
       M = null;
       show("screen-results");
     }
+    /* الاختيارات اللي لسه في اللعب بعد ٥٠:٥٠ (اللي اتشالت واخدة .hidden في أزرار الاختيارات) —
+       وسائل المساعدة (الجمهور/الصديق) بتشتغل على دي بس، عمرها ما تشاور على اختيار مش موجود */
+    function milInPlayIdx() {
+      var box = $("options"), out = [];
+      for (var i = 0; i < 4; i++) { var el = box && box.children ? box.children[i] : null; if (!el || !el.classList.contains("hidden")) out.push(i); }
+      return out.length ? out : [0, 1, 2, 3];
+    }
     if ($("btn-million")) $("btn-million").addEventListener("click", startMillionaire);
     if ($("mil-fifty")) $("mil-fifty").addEventListener("click", function () {
       if (!M || M.used.fifty || M.busy || M.done) return;
@@ -4267,12 +4429,13 @@
       if (!M || M.used.audience || M.busy || M.done) return;
       M.used.audience = true; sfx("click");
       var q = M.questions[M.idx];
+      var inPlay = milInPlayIdx();
       var pcts = [0, 0, 0, 0];
       pcts[q.correct] = 42 + Math.floor(Math.random() * 26);
       var left = 100 - pcts[q.correct];
-      var others = [0, 1, 2, 3].filter(function (i) { return i !== q.correct; });
+      var others = inPlay.filter(function (i) { return i !== q.correct; });
       others.forEach(function (o, i) { if (i === others.length - 1) { pcts[o] = left; } else { var v = Math.floor(Math.random() * (left + 1)); pcts[o] = v; left -= v; } });
-      var order = [0, 1, 2, 3].sort(function (a, b) { return pcts[b] - pcts[a]; });
+      var order = inPlay.slice().sort(function (a, b) { return pcts[b] - pcts[a]; });
       $("mil-audience").innerHTML = '<b class="title">📊 رأي الجمهور (تصويت وهمي — الجمهور بيغلط أحيانًا!):</b>' + order.map(function (i) {
         return '<div class="aud-row"><span class="aud-name">' + LETTERS[i] + ") " + esc(q.options[i]) + '</span><span class="aud-bar"><span style="width:' + pcts[i] + '%"></span></span><b>' + arNum(pcts[i]) + "٪</b></div>";
       }).join("");
@@ -4283,7 +4446,9 @@
       if (!M || M.used.phone || M.busy || M.done) return;
       M.used.phone = true; sfx("click");
       var q = M.questions[M.idx];
-      var friendIdx = Math.random() < 0.78 ? q.correct : [0, 1, 2, 3].filter(function (i) { return i !== q.correct; })[Math.floor(Math.random() * 3)];
+      var inPlayP = milInPlayIdx();
+      var wrongInPlay = inPlayP.filter(function (i) { return i !== q.correct; });
+      var friendIdx = (Math.random() < 0.78 || !wrongInPlay.length) ? q.correct : wrongInPlay[Math.floor(Math.random() * wrongInPlay.length)];
       setFeedback("📞 صديقك على التليفون بيقول: «أنا شايف إن الإجابة هي «" + q.options[friendIdx] + "» — جرّبها!» (بس هو مش متأكد ١٠٠٪…)", "");
       toast("📞 صديقك اقترح: " + q.options[friendIdx]);
       milRenderPanel();
@@ -4520,7 +4685,7 @@
       if (isFriend(targetPid)) { toast("انتوا أصدقاء بالفعل ✓"); return; }
       if (!HLC || !HLC.client || !HLC.client.connected) { toast("قناة اللوبي مش متصلة لسه — استنى ثواني وجرّب تاني"); return; }
       var me = myPlayerId();
-      try { HLC.client.publish(FREQ_PREFIX + targetPid + "/" + me, JSON.stringify({ name: myName(), avatar: myAvatar(), ts: Date.now() }), { retain: true }); } catch (e) { toast("معرفناش نبعت الطلب — جرّب تاني"); return; }
+      try { HLC.client.publish(FREQ_PREFIX + targetPid + "/" + me, JSON.stringify({ name: myName(), avatar: myAvatar(), fc: friendCodeFor(me), ts: Date.now() }), { retain: true }); } catch (e) { toast("معرفناش نبعت الطلب — جرّب تاني"); return; }
       var out = loadFreqOut();
       if (!out.some(function (x) { return x.id === targetPid; })) { out.push({ id: targetPid, code: friendCodeFor(targetPid), name: String(targetName || "لاعب").slice(0, 16), ts: Date.now() }); saveFreqOut(out); }
       renderFreqUI();
@@ -4557,13 +4722,25 @@
       var html = "";
       Object.keys(FREQ_IN).forEach(function (pid) {
         var r = FREQ_IN[pid];
-        html += '<div class="pub-row"><div class="pub-meta"><b>📨 طلب صداقة من ' + esc(r.name || "لاعب") + '</b><small>لو قبلته هتبقوا أصدقاء عند بعض على طول</small></div><button type="button" class="btn" data-facc="' + esc(pid) + '" style="flex:none;padding:6px 14px">قبول ✓</button><button type="button" class="btn ghost" data-fign="' + esc(pid) + '" style="flex:none;padding:6px 14px">تجاهل</button></div>';
+        var rcode = r.code || friendCodeFor(pid);
+        html += '<div class="pub-row"><div class="pub-meta"><b>📨 طلب صداقة من ' + esc(r.name || "لاعب") + '</b><small>كود الصداقة بتاعه: ' + esc(rcode) + ' — لو قبلته هتبقوا أصدقاء عند بعض على طول</small></div><button type="button" class="btn" data-facc="' + esc(pid) + '" style="flex:none;padding:6px 14px">قبول ✓</button><button type="button" class="btn ghost" data-fign="' + esc(pid) + '" style="flex:none;padding:6px 14px">تجاهل</button></div>';
       });
       loadFreqOut().forEach(function (x) {
         var xcode = x.code || (x.id ? friendCodeFor(x.id) : "");
-        html += '<div class="pub-row"><div class="pub-meta"><b>⏳ طلب مرسل إلى الكود ' + esc(xcode) + (x.name && x.name !== "لاعب" ? " — " + esc(x.name) : "") + '</b><small>في انتظار قبوله — أول ما يقبل هتبقوا أصدقاء</small></div></div>';
+        html += '<div class="pub-row"><div class="pub-meta"><b>⏳ طلب مرسل إلى الكود ' + esc(xcode) + (x.name && x.name !== "لاعب" ? " — " + esc(x.name) : "") + '</b><small>في انتظار قبوله — أول ما يقبل هتبقوا أصدقاء</small></div><button type="button" class="btn ghost" data-fcancel="' + esc(xcode) + '" style="flex:none;padding:6px 12px">إلغاء الطلب ✕</button></div>';
       });
       list.innerHTML = html;
+    }
+    function cancelOutgoingFriendRequest(code) {
+      var out = loadFreqOut();
+      var entry = out.filter(function (x) { return (x.code || (x.id ? friendCodeFor(x.id) : "")) === code; })[0];
+      saveFreqOut(out.filter(function (x) { return (x.code || (x.id ? friendCodeFor(x.id) : "")) !== code; }));
+      /* سحب الطلب من قناة اللوبي لو كان اتبعت لايف */
+      if (entry && entry.id && HLC && HLC.client && HLC.client.connected) { try { HLC.client.publish(FREQ_PREFIX + entry.id + "/" + myPlayerId(), "", { retain: true }); } catch (e) {} }
+      /* ومسحه من السحابة لو كان محفوظ أوفلاين */
+      if (typeof window.fbCancelOfflineFriendRequest === "function") { try { window.fbCancelOfflineFriendRequest(code); } catch (e) {} }
+      renderFreqUI();
+      toast("اتلغى طلب الصداقة المرسل إلى الكود " + code);
     }
     function sendFriendByCode() {
       var inp = $("fcode-input"), st = $("fcode-status");
@@ -4573,21 +4750,25 @@
       if (code === friendCodeFor(myPlayerId())) { st.textContent = "ده كودك انت 😄 — ابعته لحد تاني يضيفك"; st.classList.add("err"); return; }
       var pid = HLC && HLC.codeMap ? HLC.codeMap[code] : null;
       if (!pid) {
-        /* صاحب الكود مش أونلاين دلوقتي: الطلب بيتحفظ في السحابة تحت الكود وهيوصله أول ما يفتح اللعبة */
+        /* صاحب الكود مش أونلاين: الأول نتأكد من سجل الأكواد في السحابة إن الكود موجود فعلًا — كود مش موجود مبيتبعتلوش طلب وهمي */
         if (loadFreqOut().some(function (x) { return x.code === code; })) { st.textContent = "الطلب اتبعت لصاحب الكود " + code + " بالفعل ⏳ — هيوصله أول ما يفتح اللعبة"; st.classList.add("err"); return; }
-        if (typeof window.fbSendOfflineFriendRequest === "function") {
-          st.textContent = "بنبعت الطلب لصاحب الكود " + code + "…"; st.classList.remove("err");
+        if (typeof window.fbLookupFriendCode !== "function") { st.textContent = "مقدرناش نتأكد من الكود دلوقتي (سجل الأكواد مش متاح) — جرّب تاني بعد شوية"; st.classList.add("err"); return; }
+        st.textContent = "بنتأكد إن الكود " + code + " موجود فعلًا…"; st.classList.remove("err");
+        window.fbLookupFriendCode(code, function (res) {
+          if (!res || res.error) { st.textContent = "مقدرناش نتأكد من الكود دلوقتي (سجل الأكواد مش متاح) — جرّب تاني بعد شوية"; st.classList.add("err"); return; }
+          if (!res.found) { st.textContent = "الكود ده مش موجود — اتأكد من الرقم وخليه يفتح اللعبة ولو مرة"; st.classList.add("err"); return; }
+          /* الكود موجود ومتسجل: الطلب بيتحفظ في السحابة تحت الكود وهيوصله أول ما يفتح اللعبة */
+          if (typeof window.fbSendOfflineFriendRequest !== "function") { st.textContent = "الكود موجود بس مقدرناش نحفظ الطلب دلوقتي — جرّب تاني بعد شوية"; st.classList.add("err"); return; }
           window.fbSendOfflineFriendRequest(code, function (ok) {
             if (ok) {
-              var out = loadFreqOut(); out.push({ id: null, code: code, name: null, ts: Date.now() }); saveFreqOut(out);
+              var out = loadFreqOut(); out.push({ id: res.pid || null, code: code, name: res.name || null, ts: Date.now() }); saveFreqOut(out);
               renderFreqUI();
               st.textContent = ""; inp.value = "";
-              toast("📨 اتبعت طلب صداقة إلى الكود " + code + " — صاحبه مش أونلاين دلوقتي، فالطلب اتحفظ وهيوصله أول ما يفتح اللعبة");
-            } else { st.textContent = "صاحب الكود " + code + " مش أونلاين ومقدرناش نحفظ الطلب — جرّب وهو فاتح اللعبة"; st.classList.add("err"); }
+              toast("📨 اتبعت طلب صداقة إلى " + (res.name ? res.name + " " : "") + "(الكود " + code + ") — صاحبه مش أونلاين دلوقتي، فالطلب اتحفظ وهيوصله أول ما يفتح اللعبة");
+            } else { st.textContent = "الكود موجود بس مقدرناش نحفظ الطلب — جرّب تاني بعد شوية"; st.classList.add("err"); }
           });
-          return;
-        }
-        st.textContent = "الكود ده مش باين أونلاين دلوقتي — خلي صاحب الكود يفتح اللعبة الأول وبعدين جرّب تاني"; st.classList.add("err"); return;
+        });
+        return;
       }
       var info = HLC.pres[pid];
       st.textContent = ""; st.classList.remove("err");
@@ -4687,7 +4868,7 @@
       if (t.indexOf(FREQ_PREFIX) === 0) {
         var sender = parts[parts.length - 1];
         if (!s) { delete FREQ_IN[sender]; renderFreqUI(); return; }
-        try { var rq = JSON.parse(s); if (rq && sender !== myPlayerId() && !isFriend(sender)) { FREQ_IN[sender] = { name: rq.name || "لاعب", avatar: rq.avatar || null, ts: rq.ts || Date.now() }; renderFreqUI(); toast("📨 وصلك طلب صداقة من " + (rq.name || "لاعب") + " — شوفه في «أصدقائي» في الرئيسية"); } } catch (e) {}
+        try { var rq = JSON.parse(s); if (rq && sender !== myPlayerId() && !isFriend(sender)) { FREQ_IN[sender] = { name: rq.name || "لاعب", avatar: rq.avatar || null, code: rq.fc || friendCodeFor(sender), ts: rq.ts || Date.now() }; renderFreqUI(); toast("📨 وصلك طلب صداقة من " + (rq.name || "لاعب") + " (الكود " + (rq.fc || friendCodeFor(sender)) + ") — شوفه في «أصدقائي» في الرئيسية"); } } catch (e) {}
         return;
       }
       if (t.indexOf(FACC_PREFIX) === 0) {
@@ -4891,6 +5072,7 @@
       var uf = t.closest("[data-unfriend]"); if (uf) { removeFriend(uf.getAttribute("data-unfriend")); return; }
       var fa = t.closest("[data-facc]"); if (fa) { acceptFriendRequest(fa.getAttribute("data-facc")); return; }
       var fi = t.closest("[data-fign]"); if (fi) { ignoreFriendRequest(fi.getAttribute("data-fign")); return; }
+      var fc = t.closest("[data-fcancel]"); if (fc) { cancelOutgoingFriendRequest(fc.getAttribute("data-fcancel")); return; }
       var iv = t.closest("[data-invite]"); if (iv) { sendInvite(iv.getAttribute("data-invite")); return; }
       var pj = t.closest("[data-pubjoin]"); if (pj) { var hb = pj.getAttribute("data-b"); setOnlineStatus(""); joinRoom(pj.getAttribute("data-pubjoin"), hb === "" || hb === null ? null : +hb, false); return; }
       var bl = t.closest("[data-block]"); if (bl) {
@@ -5171,7 +5353,7 @@
         if (O.phase === "question") question = { id: q.id || null, q: q.q, img: q.img || null, golden: !!q.golden, tiebreak: !!q.tiebreak, sound: q.sound || null, options: q.options };
         else if (O.phase === "fake") question = { id: q.id || null, q: q.q, img: q.img || null, golden: !!q.golden, finalBluff: isBluffStart(O.questions, O.qIndex) };
         else if (O.phase === "pick") question = { id: q.id || null, q: q.q, img: q.img || null, golden: !!q.golden, options: O.pickOptions.map(function (o) { return o.text; }) };
-        else if (O.phase === "number") question = { id: q.id || null, q: q.q, golden: !!q.golden, tiebreak: !!q.tiebreak, unit: q.unit };
+        else if (O.phase === "number") question = { id: q.id || null, q: q.q, golden: !!q.golden, tiebreak: !!q.tiebreak, unit: q.unit, negOk: (typeof q.answer === "number" && q.answer < 0) };
         else if (O.phase === "reveal" && q.type === "kalak") question = { id: q.id || null, q: q.q, img: q.img || null, golden: !!q.golden, fact: q.fact || null, options: O.pickOptions.map(function (o) { return o.text; }) };
         else if (O.phase === "reveal") question = { id: q.id || null, q: q.q, img: q.img || null, golden: !!q.golden, tiebreak: !!q.tiebreak, fact: q.fact || null, sound: q.sound || null, options: q.options };
         else if (O.phase === "nreveal") question = { id: q.id || null, q: q.q, golden: !!q.golden, tiebreak: !!q.tiebreak, unit: q.unit };
@@ -5625,7 +5807,7 @@
       if (O.fakes.hasOwnProperty(msg.id)) return;
       var q = O.questions[O.qIndex];
       var v = String(msg.text || "").trim().slice(0, 60);
-      if (!v || v === q.correctText) v = q.pool[0];
+      if (!v || bluffEqualsCorrect(v, q.correctText)) v = q.pool[0];
       O.fakes[msg.id] = v;
       if (isBluffStart(O.questions, O.qIndex)) { if (!O.finalBluffs) O.finalBluffs = {}; O.finalBluffs[msg.id] = v; }
       maybeAdvance();
@@ -5634,6 +5816,8 @@
       if (!O || O.phase !== "number" || msg.qIndex !== O.qIndex) return;
       if (O.guesses.hasOwnProperty(msg.id)) return;
       var n = parseFloat(msg.value);
+      var gq = O.questions[O.qIndex];
+      if (!isNaN(n) && n < 0 && gq && !(gq.answer < 0)) n = -1; /* سالب مرفوض إلا لو صح السؤال نفسه سالب */
       O.guesses[msg.id] = isNaN(n) ? -1 : n;
       maybeAdvance();
     }
@@ -5698,7 +5882,12 @@
       O.players.forEach(function (pl) { if (!O.fakes[pl.id]) O.fakes[pl.id] = q.pool[Math.floor(Math.random() * q.pool.length)]; });
       if (isBluffStart(O.questions, O.qIndex)) { if (!O.finalBluffs) O.finalBluffs = {}; O.players.forEach(function (pl) { if (!O.finalBluffs[pl.id]) O.finalBluffs[pl.id] = O.fakes[pl.id]; }); }
       var opts = [{ text: q.correctText, owner: "correct" }];
-      O.players.forEach(function (pl) { opts.push({ text: O.fakes[pl.id], owner: pl.id }); });
+      O.players.forEach(function (pl) {
+        var fk = O.fakes[pl.id]; if (!fk) return;
+        /* نفس قاعدة المحلي: خدعة مكررة بعد التطبيع أو مساوية للصح بتتشال من قايمة الاختيار */
+        if (opts.some(function (o) { return bluffEqualsCorrect(fk, o.text); })) return;
+        opts.push({ text: fk, owner: pl.id });
+      });
       O.pickOptions = shuffle(opts);
       O.correctIdx = O.pickOptions.findIndex(function (o) { return o.owner === "correct"; });
       O.answers = {};
@@ -5905,9 +6094,11 @@
         winnerText = tt[0] === tt[1] ? "تعادل بين الفريقين! 🤝" : "الفائز: " + TEAM_NAMES[tt[0] > tt[1] ? 0 : 1] + " 🏆";
         subText = "الأحمر " + arNum(tt[0]) + " نقطة — الأزرق " + arNum(tt[1]) + " نقطة • بعد " + arNum(TOTAL_Q) + " أسئلة";
       } else winnerText = "الفائز: " + sorted[0].name;
+      var isTieO = !hasTeams && sorted.length >= 2 && (sorted[0].score || 0) === (sorted[1].score || 0) && O.settings.mode !== "elimination";
+      if (isTieO) { winnerText = "🤝 تعادل!"; subText = "النقط متساوية في الصدارة (" + arNum(sorted[0].score) + " نقطة) — مفيش فائز المرة دي"; }
       if (seriesFinalO && O.series && !hasTeams) { var champO = seriesStandings(O.series)[0]; if (champO) { winnerText = "🏆 بطل الدوري: " + champO.name; subText = "كسب الدوري بمجموع " + arNum(champO.score) + " نقطة تراكمية من " + arNum(SERIES_MATCHES) + " ماتشات"; } }
       else if (O.series && !O.series.done) subText = "ماتش " + arNum(O.series.matchNo) + " من " + arNum(SERIES_MATCHES) + " في الدوري خلص — " + subText;
-      if (!hasTeams) speakComment("win", sorted[0].name);
+      if (!hasTeams && !isTieO) speakComment("win", sorted[0].name);
       $("winner-title").textContent = winnerText;
       $("winner-sub").textContent = subText;
       checkTieBanner(sorted, hasTeams);
@@ -5919,16 +6110,16 @@
       FRIEND_IN_MATCH = O.players.some(function (pl) { return pl.id !== O.myId && isFriend(pl.id); });
       renderHighlights(O.players);
       recordH2H(O.players, O.myId, hasTeams);
-      celebrate(!hasTeams && sorted[0] && sorted[0].id === O.myId);
+      celebrate(!hasTeams && !isTieO && sorted[0] && sorted[0].id === O.myId);
       var sgH = $("btn-same-group");
       if (sgH) { if (O.isPublic) { sgH.classList.remove("hidden"); sgH.disabled = false; sgH.textContent = "👥 ماتش تاني مع نفس الناس"; sgH.onclick = hostStartGame; } else sgH.classList.add("hidden"); }
       var sgwH = $("same-group-wait"); if (sgwH) sgwH.classList.add("hidden");
       if (!O.statsRecorded) {
         O.statsRecorded = true;
         var me = O.players.filter(function (x) { return x.id === O.myId; })[0];
-        if (me) recordMyMatch(hasTeams ? (me.team === (teamTotals(O.players)[0] > teamTotals(O.players)[1] ? 0 : 1)) : sorted[0].id === O.myId, me.stats);
+        if (me) recordMyMatch(hasTeams ? (me.team === (teamTotals(O.players)[0] > teamTotals(O.players)[1] ? 0 : 1)) : (sorted[0].id === O.myId && !isTieO), me.stats);
       }
-      if (!O.leagueRecorded) { O.leagueRecorded = true; try{ recordLeague(O.players, hasTeams ? null : sorted[0].name); }catch(e){} }
+      if (!O.leagueRecorded) { O.leagueRecorded = true; try{ recordLeague(O.players, hasTeams || isTieO ? null : sorted[0].name); }catch(e){} }
       $("btn-again").classList.remove("hidden");
       $("btn-again").textContent = (O.series && !O.series.done) ? ("▶ ماتش الدوري الجاي (" + arNum(O.series.matchNo + 1) + " من " + arNum(SERIES_MATCHES) + ")") : "🔁 ريماتش — نفس الإعدادات على طول";
       var ra2=$("btn-rematch-alt"); if(ra2){ ra2.classList.remove("hidden"); ra2.onclick = hostStartGame; }
@@ -6113,7 +6304,7 @@
         $("q-count").textContent = qCountText(msg.qIndex, q, (msg.phase === "fake" ? " — مرحلة الخدعة" : " — أقرب رقم") + qSuffix(msg.qIndex, q));
         updateQBadges(msg.qIndex, q);
         $("question-text").classList.toggle("golden", !!q.golden);
-        $("question-text").innerHTML = q.img ? '<div class="q-img">' + esc(q.img) + "<small>سؤال بالصورة</small></div>" + esc(q.q) : esc(q.q);
+        $("question-text").innerHTML = q.img ? '<div class="q-img">' + qImgHTML(q.img, "سؤال بالصورة") + "</div>" + esc(q.q) : esc(q.q);
         var key = phaseKeyOf(msg);
         var submitted = O.mySubmitted === key;
         if (!submitted && O.inputFor !== key && !isDisplay) {
@@ -6126,6 +6317,10 @@
               if (isHostSide) { if (isFake) hostOnFake({ id: O.myId, qIndex: msg.qIndex, text: v }); else hostOnGuess({ id: O.myId, qIndex: msg.qIndex, value: parseFloat(String(v).replace(/[^0-9.]/g, "")) }); }
               else { if (isFake) pub("fake", { id: O.myId, qIndex: msg.qIndex, text: v }); else pub("guess", { id: O.myId, qIndex: msg.qIndex, value: parseFloat(String(v).replace(/[^0-9.]/g, "")) }); }
               setFeedback("اتسجلت — في انتظار الباقي…");
+            }, isFake ? null : function (v) {
+              /* تخمين الأرقام أونلاين: نفس تحقق المحلي — المضيف عارف الصح، والضيف بيوصله بس علَم «الصح سالب؟» من غير قيمة الصح نفسه */
+              var ca = isHostSide && O.questions && O.questions[msg.qIndex] ? O.questions[msg.qIndex].answer : (q.negOk ? -1 : 0);
+              return validateNumberGuess(v, ca);
             });
         }
         setFeedback(submitted ? "اتسجلت — في انتظار الباقي…" : "");
@@ -6137,7 +6332,7 @@
         if (!isHostSide && !O.isDisplay) { var ckR = "reveal:" + msg.qIndex + ":" + (q.id || ""); if (O.catRecordedKey !== ckR) { O.catRecordedKey = ckR; recordCatResult(q, myPick2 === msg.correct); } }
         if (myPick2 !== msg.correct && q.options) {
           var meNameR = (msg.players.filter(function (x) { return x.id === O.myId; })[0] || {}).name || myName();
-          recordMistake("O:" + (q.id || msg.qIndex) + ":reveal", q.q, (myPick2 === null || myPick2 === undefined || myPick2 === -1) ? "مجاوبش" : q.options[myPick2], msg.correctText || q.options[msg.correct], q.fact || null, q.img || null, meNameR);
+          recordMistake("O:" + (q.id || msg.qIndex) + ":reveal", q.q, (myPick2 === null || myPick2 === undefined || myPick2 === -1) ? "مجاوبش" : q.options[myPick2], msg.correctText || q.options[msg.correct], q.fact || null, q.img || null, meNameR, msg.qIndex + 1);
         }
         renderQuestion(q, { qIndex: msg.qIndex, interactive: false, pickedIdx: myPick2, reveal: { correct: msg.correct, picks: msg.picks || {}, names: names } });
         if (myPick2 === msg.correct) setFeedback("إجابة صحيحة! +" + arNum((msg.gains || {})[O.myId] || 0) + " نقطة", "good");
@@ -6147,7 +6342,7 @@
         renderScoreboard(msg.players, msg.gains || {}, O.myId);
         if (myPick2 === msg.correct && mePl && (mePl.combo || 0) >= 2) showComboBanner(mePl.combo, mePl.name, "OR:" + msg.qIndex + ":" + mePl.combo);
       } else if (msg.phase === "nreveal") {
-        hideInput(); hideLifelines(); hideReportBtn(); stopTimerUI(); $("timer-fill").style.width = "0%"; $("timer-num").textContent = "٠";
+        hideInput(); hideLifelines(); hideReportBtn(); stopTimerUI(); setTimerVisible(false); $("timer-fill").style.width = "0%"; $("timer-num").textContent = "٠";
         $("options").innerHTML = "";
         $("q-count").textContent = qCountText(msg.qIndex, q, " — النتيجة" + qSuffix(msg.qIndex, q));
         updateQBadges(msg.qIndex, q);
@@ -6164,7 +6359,7 @@
         if (!(msg.winners || {})[O.myId]) {
           var myG = (msg.guesses || {})[O.myId];
           var meNameN = (msg.players.filter(function (x) { return x.id === O.myId; })[0] || {}).name || myName();
-          recordMistake("O:" + (q.id || msg.qIndex) + ":num", q.q, myG !== undefined && myG >= 0 ? arNum(myG) + " " + q.unit : "مجاوبش", arNum(msg.answer) + " " + q.unit, null, null, meNameN);
+          recordMistake("O:" + (q.id || msg.qIndex) + ":num", q.q, myG !== undefined && myG >= 0 ? arNum(myG) + " " + q.unit : "مجاوبش", arNum(msg.answer) + " " + q.unit, null, null, meNameN, msg.qIndex + 1);
         }
         setFeedback("الإجابة الصحيحة: " + arNum(msg.answer) + " " + q.unit, "good");
         if (!isDisplay && (msg.guesses || {})[O.myId] !== undefined) speakCommentOnce("nrev:" + msg.qIndex + ":" + TOTAL_Q, (msg.winners || {})[O.myId] ? "correct" : "wrong");
@@ -6230,6 +6425,8 @@
           winnerText = tt[0] === tt[1] ? "تعادل بين الفريقين! 🤝" : "الفائز: " + TEAM_NAMES[tt[0] > tt[1] ? 0 : 1] + " 🏆";
           subText = "الأحمر " + arNum(tt[0]) + " نقطة — الأزرق " + arNum(tt[1]) + " نقطة • بعد " + arNum(TOTAL_Q) + " أسئلة";
         } else winnerText = "الفائز: " + sorted[0].name;
+        var isTieG = !hasTeams && sorted.length >= 2 && (sorted[0].score || 0) === (sorted[1].score || 0) && (!O.settings || O.settings.mode !== "elimination");
+        if (isTieG) { winnerText = "🤝 تعادل!"; subText = "النقط متساوية في الصدارة (" + arNum(sorted[0].score) + " نقطة) — مفيش فائز المرة دي"; }
         $("winner-title").textContent = winnerText;
         $("winner-sub").textContent = subText;
         renderPodium(sorted, O.myId);
@@ -6240,7 +6437,7 @@
           O.hlRecorded = true;
           FRIEND_IN_MATCH = msg.players.some(function (pl) { return pl.id !== O.myId && isFriend(pl.id); });
           recordH2H(msg.players, O.myId, hasTeams);
-          celebrate(!hasTeams && sorted[0] && sorted[0].id === O.myId);
+          celebrate(!hasTeams && !isTieG && sorted[0] && sorted[0].id === O.myId);
         }
         renderShareCard(sorted, msg.players, winnerText, subText);
         checkTieBanner(sorted, hasTeams);
@@ -6250,10 +6447,10 @@
         if (!O.statsRecorded) {
           O.statsRecorded = true;
           var me = msg.players.filter(function (x) { return x.id === O.myId; })[0];
-          if (me) recordMyMatch(hasTeams ? (me.team === (teamTotals(msg.players)[0] > teamTotals(msg.players)[1] ? 0 : 1)) : sorted[0].id === O.myId, me.stats);
-          try{ recordLeague(msg.players, hasTeams ? null : sorted[0].name); }catch(e){}
+          if (me) recordMyMatch(hasTeams ? (me.team === (teamTotals(msg.players)[0] > teamTotals(msg.players)[1] ? 0 : 1)) : (sorted[0].id === O.myId && !isTieG), me.stats);
+          try{ recordLeague(msg.players, hasTeams || isTieG ? null : sorted[0].name); }catch(e){}
           sfx("win");
-          if (!hasTeams && !O.isDisplay) speakComment("win", sorted[0].name);
+          if (!hasTeams && !isTieG && !O.isDisplay) speakComment("win", sorted[0].name);
         }
         $("btn-again").classList.add("hidden");
         var rag=$("btn-rematch-alt"); if(rag) rag.classList.add("hidden");
@@ -6381,10 +6578,10 @@
     /* ==================== مراجعة الغلطات (شوف اللي غلطت فيه) ==================== */
     var MY_MISTAKES = [], MISTAKE_KEYS = {};
     function resetMistakes() { MY_MISTAKES = []; MISTAKE_KEYS = {}; }
-    function recordMistake(key, q, myAns, correctAns, fact, img, playerName) {
+    function recordMistake(key, q, myAns, correctAns, fact, img, playerName, qNum) {
       if (!key || MISTAKE_KEYS[key]) return;
       MISTAKE_KEYS[key] = 1;
-      MY_MISTAKES.push({ q: q || "", my: myAns === undefined || myAns === null ? "مجاوبش" : String(myAns), correct: correctAns === undefined || correctAns === null ? "" : String(correctAns), fact: fact || null, img: img || null, player: playerName || "" });
+      MY_MISTAKES.push({ q: q || "", my: myAns === undefined || myAns === null ? "مجاوبش" : String(myAns), correct: correctAns === undefined || correctAns === null ? "" : String(correctAns), fact: fact || null, img: img || null, player: playerName || "", qNum: (typeof qNum === "number" && qNum > 0) ? qNum : null });
     }
     function renderMistakesList() {
       var box = $("mistakes-list"); if (!box) return;
@@ -6393,7 +6590,7 @@
       MY_MISTAKES.forEach(function (m) { multi[m.player] = 1; });
       var showNames = Object.keys(multi).length > 1;
       box.innerHTML = MY_MISTAKES.map(function (m, i) {
-        return '<div class="mistake-item"><div class="mq">' + arNum(i + 1) + ". " + (m.img ? esc(m.img) + " " : "") + esc(m.q) + (showNames && m.player ? ' <span style="color:var(--ink-soft)">(' + esc(m.player) + ")</span>" : "") + '</div>' +
+        return '<div class="mistake-item"><div class="mq">' + arNum(m.qNum || (i + 1)) + ". " + (m.img ? (isImgUrl(m.img) ? '<img src="' + esc(m.img) + '" alt="صورة السؤال" loading="lazy" /> ' : esc(m.img) + " ") : "") + esc(m.q) + (showNames && m.player ? ' <span style="color:var(--ink-soft)">(' + esc(m.player) + ")</span>" : "") + '</div>' +
           '<div>إجابتك: <span class="wrong-ans">' + esc(m.my) + '</span></div>' +
           '<div>الصح: <span class="right-ans">' + esc(m.correct) + "</span></div>" +
           (m.fact ? '<div>💡 ' + esc(m.fact) + "</div>" : "") + "</div>";
@@ -6498,9 +6695,9 @@
       toast("بدأ تحدي " + ch.name + " ⚡ — هو جاب " + arNum(ch.score) + " نقطة، ورّينا هتجيب كام!");
     });
     if ($("btn-blink-dismiss")) $("btn-blink-dismiss").addEventListener("click", function () { $("blink-invite").classList.add("hidden"); BLINK_PENDING = null; });
-    /* ==================== 🌐 النسخة الإنجليزية الاختيارية: تبديل واجهة + الأسئلة اللي ليها ترجمة، محفوظ على الجهاز ==================== */
+    /* ==================== اللعبة عربية فقط: وضع الإنجليزية اتشال نهائيًا، وأي تفضيل لغة محفوظ قديم بيتمسح ويتجاهل ==================== */
     var LANG = "ar";
-    try { LANG = window.localStorage.getItem("tc_lang") === "en" ? "en" : "ar"; } catch (e) {}
+    try { window.localStorage.removeItem("tc_lang"); } catch (e) {}
     var CAT_LABELS_EN = { geography: "Geography", literature: "Literature", history: "History", science: "Science", general: "General knowledge", football: "Football", films: "Movies", egyptian: "Light Egyptian", weird: "Weird questions", pics: "Picture questions", cartoon: "Cartoons", food: "Egyptian food", proverbs: "Egyptian proverbs", stars: "Egyptian stars", chemistry: "Chemistry 🧪", music: "Music 🎵", series: "Egyptian series 📺", ahlyzamalek: "Ahly & Zamalek ⚽", riddles: "Riddles 🧩", tech: "Tech & phones 📱", animals: "Animals & nature 🦁", cars: "Cars 🚗", egypt: "Egypt & landmarks 🏛️", truefalse: "True or false ✅❌", inventions: "Inventions 💡", space: "Space 🚀", body: "Human body & health 🫀", islamic: "Islamic 🕌", arabic: "Arabic language 📖", gaming: "Video games 🎮", worldfood: "World food 🍕", sports: "Sports & Olympics 🏅", ramadan: "Ramadan 🌙", sounds: "Audio questions 🔊", number: "Closest number" };
     var MODE_LABELS_EN = { classic: "Multiple choice", kalak: "Kalak (bluff) 🎭", number: "Closest number 🔢", speed: "Speed mode ⚡ (5s)", mixed: "Full mix", elimination: "Elimination 💥", madness: "Madness Minute ⏱️ (60s rapid fire)" };
     function catLabel(c) { return (LANG === "en" && CAT_LABELS_EN[c]) || CAT_LABELS[c] || c; }
@@ -6604,26 +6801,18 @@
     };
     function i18nLeafTextNode(el) { for (var i = 0; i < el.childNodes.length; i++) { var n = el.childNodes[i]; if (n.nodeType === 3 && n.nodeValue.trim()) return n; } return null; }
     function applyLang() {
-      var en = LANG === "en";
-      document.documentElement.lang = en ? "en" : "ar";
-      document.documentElement.dir = en ? "ltr" : "rtl";
-      var btn = $("btn-lang"); if (btn) btn.textContent = en ? "عربي" : "EN";
+      /* وضع الإنجليزية اتشال: الواجهة عربية دايمًا. الدالة دي بقت تثبيت للعربي بس، ومفيش أي تحكم يقدر يشغّل الترجمة. */
+      LANG = "ar";
+      document.documentElement.lang = "ar";
+      document.documentElement.dir = "rtl";
       var els = document.querySelectorAll("#screen-home h1, #screen-home h2, #screen-home h3, #screen-home .f-label, #screen-home .btn, #screen-home .chip, #screen-play h2, #screen-play h3, #screen-play .f-label, #screen-play .btn, #screen-play .chip, #screen-account h2, #screen-account h3, #screen-account .f-label, #screen-account .btn, #screen-friends h2, #screen-friends h3, #screen-friends .f-label, #screen-friends .btn, #screen-character h2, #screen-character h3, #screen-character .f-label, #screen-character .btn, #screen-settings h2, #screen-settings h3, #screen-settings .f-label, #screen-settings .btn, #screen-lobby h2, #screen-lobby .btn, #screen-results .btn, #screen-results h3, #screen-game .btn, #screen-game h3");
       Array.prototype.forEach.call(els, function (el) {
         var kids = el.children, onlySvg = kids.length > 0;
         for (var k = 0; k < kids.length; k++) if (String(kids[k].tagName).toLowerCase() !== "svg") onlySvg = false;
         if (kids.length && !onlySvg) return;
         var node = onlySvg ? i18nLeafTextNode(el) : null;
-        var cur = (onlySvg ? (node ? node.nodeValue : "") : el.textContent).trim();
-        if (!cur) return;
-        if (en) {
-          if (!el.getAttribute("data-ar")) el.setAttribute("data-ar", cur);
-          var orig = el.getAttribute("data-ar") || cur;
-          var out = null;
-          if (el.hasAttribute("data-cat")) out = CAT_LABELS_EN[el.getAttribute("data-cat")] || null;
-          else if (el.hasAttribute("data-mode")) out = MODE_LABELS_EN[el.getAttribute("data-mode")] || null;
-          else out = I18N_MAP[orig] || null;
-          if (out) { if (onlySvg && node) node.nodeValue = out; else el.textContent = out; }
+        if (false) {
+          /* مسار الترجمة معطّل نهائيًا */
         } else {
           var ar = el.getAttribute("data-ar");
           if (ar) { if (onlySvg && node) node.nodeValue = ar; else el.textContent = ar; }
@@ -6639,12 +6828,11 @@
     renderCrewBox();
     startHomeLobby();
     applyLang();
-    if ($("btn-lang")) $("btn-lang").addEventListener("click", function () { LANG = LANG === "en" ? "ar" : "en"; try { window.localStorage.setItem("tc_lang", LANG); } catch (e) {} applyLang(); toast(LANG === "en" ? "Language switched to English — questions that have a translation will appear in English" : "اللغة بقت العربية"); });
     /* ==================== ⚙️ الإعدادات: لوحة تفضيلات عامة واحدة ====================
        القاعدة: مفيش حالة موازية — كل مفتاح هنا بيحرّك نفس التحكم الأصلي بتاع اللعبة:
-       الصوت والموسيقى واللغة بنضغط زرارهم الأصلي نفسه (btn-sound / btn-music / btn-lang)،
+       الصوت والموسيقى بنضغط زرارهم الأصلي نفسه (btn-sound / btn-music)،
        والمعلّق بنضغط شريحة #commentator-chips الأصلية، فالقراءة والكتابة بيحصلوا في نفس
-       التخزين الأصلي (tc_muted / tc_music / tc_lang / SET.commentator) وأي تغيير من بره
+       التخزين الأصلي (tc_muted / tc_music / tc_commentator) وأي تغيير من بره
        اللوحة بيتعكس جواها والعكس. الاهتزاز تفضيله tc_shake وبيقراه مؤقّت الأسئلة نفسه. */
     function shakeEnabled() { try { return window.localStorage.getItem("tc_shake") !== "0"; } catch (e) { return true; } }
     function setSwState(btn, on, onTxt, offTxt) { if (!btn) return; btn.classList.toggle("on", !!on); btn.textContent = on ? (onTxt || "شغال") : (offTxt || "مقفول"); }
@@ -6655,7 +6843,6 @@
         if (k === "sound") setSwState(b, !AUDIO.muted, "شغالة 🔊", "مكتومة 🔇");
         else if (k === "music") setSwState(b, AUDIO.musicOn && !AUDIO.muted, "شغالة 🎵", "مقفولة");
         else if (k === "commentator") setSwState(b, !!SET.commentator, "شغال 🎙️", "مقفول");
-        else if (k === "lang") { b.classList.toggle("on", LANG === "en"); b.textContent = LANG === "en" ? "English" : "العربية"; }
         else if (k === "shake") setSwState(b, shakeEnabled(), "شغال 📳", "مقفول");
       });
     }
@@ -6682,7 +6869,6 @@
           var k = b.getAttribute("data-appset");
           if (k === "sound") { var bs = $("btn-sound"); if (bs) bs.click(); }
           else if (k === "music") { var bm = $("btn-music"); if (bm) bm.click(); }
-          else if (k === "lang") { var bl = $("btn-lang"); if (bl) bl.click(); }
           else if (k === "commentator") {
             var want = SET.commentator ? "off" : "on";
             var chip = document.querySelector("#commentator-chips .chip[data-com=\"" + want + "\"]");
@@ -6701,7 +6887,7 @@
         b.addEventListener("click", function () { flashGoTo(b.getAttribute("data-goto")); });
       });
       /* انعكاس التغييرات اللي بتحصل من بره اللوحة (الزرارات السريعة فوق / شريحة المعلّق) جواها */
-      ["btn-sound", "btn-music", "btn-lang"].forEach(function (id) { var el = $(id); if (el) el.addEventListener("click", function () { setTimeout(refreshAppSettingsUI, 0); }); });
+      ["btn-sound", "btn-music"].forEach(function (id) { var el = $(id); if (el) el.addEventListener("click", function () { setTimeout(refreshAppSettingsUI, 0); }); });
       var cc = $("commentator-chips"); if (cc) cc.addEventListener("click", function () { setTimeout(refreshAppSettingsUI, 0); });
       refreshAppSettingsUI();
     })();
@@ -6710,12 +6896,21 @@
     if ($("dm-close")) $("dm-close").addEventListener("click", function () { $("dm-panel").classList.add("hidden"); DM_OPEN_WITH = null; });
     /* ==================== 🧭 تنقّل الواجهة المنظّمة ====================
        تنقّل بس: كل زرار هنا بيفتح شاشة فيها البطاقات الأصلية نفسها بمعرّفاتها ومعالجاتها زي ما هي. */
+    /* 🧭 التنقّل السريع في شاشة «العب»: أزرار أعلى الشاشة بتوصّل لأقسامها (مع صحابك/مع أي حد/لوحدك) من غير لفّ في الصفحة الطويلة */
+    document.querySelectorAll(".qn-btn").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var t = document.getElementById(b.getAttribute("data-target"));
+        if (t) { try { t.scrollIntoView({ behavior: "smooth", block: "start" }); } catch (e) { t.scrollIntoView(); } }
+      });
+    });
     document.querySelectorAll("[data-nav]").forEach(function (b) {
       b.addEventListener("click", function () {
         var navTarget = b.getAttribute("data-nav");
         show(navTarget);
         /* فتح شاشة الأصدقاء بيجيب أي طلبات صداقة وصلت واللاعب قافل اللعبة */
         if (navTarget === "screen-friends" && typeof window.fbCheckOfflineFriendRequests === "function") { try { window.fbCheckOfflineFriendRequests(); } catch (e) {} }
+        /* فتح شاشة الإعدادات بيحدّث حالة المفاتيح فورًا — اللوحة ظاهرة أصلًا من غير ضغطة تانية */
+        if (navTarget === "screen-settings") { try { refreshAppSettingsUI(); } catch (e) {} }
       });
     });
     /* ⏱️ «دقيقة الجنون» في قسم «لوحدك»: بيختار وضع الجنون من شرائح إعدادات الماتش الأصلية وبعدين بيضغط زرار اللعب الفردي الأصلي */
@@ -7278,6 +7473,37 @@
           fbDb.collection("friendRequests").doc(friendCodeFor(myPlayerId())).update(upd).catch(function () {});
         } catch (e) {}
       };
+      /* ===== سجل أكواد الصداقة (collection: codes — مستند لكل كود) =====
+         كل عميل بيسجل كوده + اسمه عند الفتح، فالبحث عن كود يقدر يفرّق بين «موجود» و«مش موجود»
+         بدل ما الطلبات الوهمية تتبعت لأكواد مش حقيقية. بيحتاج قاعدة Firestore:
+         match /codes/{code} { allow read, write: if true; } */
+      window.fbRegisterMyCode = function () {
+        try {
+          if (!fbDb || typeof myPlayerId !== "function" || typeof friendCodeFor !== "function") return;
+          var code = friendCodeFor(myPlayerId());
+          fbDb.collection("codes").doc(code).set({ name: (typeof myName === "function" ? myName() : "لاعب"), pid: myPlayerId(), ts: Date.now() }, { merge: true }).catch(function () {});
+        } catch (e) {}
+      };
+      window.fbLookupFriendCode = function (code, done) {
+        var finish = function (res) { try { if (typeof done === "function") done(res); } catch (e) {} };
+        try {
+          if (!fbDb || !code) { finish({ error: true }); return; }
+          fbDb.collection("codes").doc(code).get().then(function (snap) {
+            if (!snap.exists) { finish({ found: false }); return; }
+            var d = snap.data() || {};
+            finish({ found: true, name: d.name || null, pid: d.pid || null });
+          }).catch(function () { finish({ error: true }); });
+        } catch (e) { finish({ error: true }); }
+      };
+      window.fbCancelOfflineFriendRequest = function (targetCode) {
+        try {
+          if (!fbDb || !targetCode || typeof myPlayerId !== "function" || typeof friendCodeFor !== "function") return;
+          var upd = {};
+          upd["pending." + friendCodeFor(myPlayerId())] = firebase.firestore.FieldValue.delete();
+          fbDb.collection("friendRequests").doc(targetCode).update(upd).catch(function () {});
+        } catch (e) {}
+      };
+      setTimeout(function () { try { window.fbRegisterMyCode(); } catch (e) {} }, 2500);
       var fbFreqCheckAt = 0, fbFreqChecking = false;
       window.fbCheckOfflineFriendRequests = function () {
         try {
@@ -7311,6 +7537,7 @@
             fbUser = u || null;
             try { fbProbeOwner(); } catch (e) {}
             try { fbUpdateAuthUI(); } catch (e) {}
+            try { window.fbRegisterMyCode(); } catch (e) {}
             if (fbUser) { fbSetSyncStatus("بيزامن بياناتك…"); fbReconcile(); }
           });
         } catch (e) {}
