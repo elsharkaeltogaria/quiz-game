@@ -517,6 +517,10 @@
       /* ☁️ فايربيس: تقييم السؤال في شاشة الكشف + صفوف لوحة المالك */
       .mini-rate-btn { padding: 7px 14px; font-size: 13.5px; font-weight: 900; border-radius: 999px; cursor: pointer; border: 2px solid var(--teal); background: var(--card); color: var(--ink); min-height: 2.4rem; margin-inline-start: 6px; }
       .mini-rate-btn:active { transform: scale(.96); }
+      /* 🚩 زرار الإبلاغ عن سؤال «فيها غلط؟» — بيظهر تحت السؤال وهو بيتجاوب وفي شاشة الكشف */
+      .report-row { margin-top: 10px; text-align: center; }
+      .report-row .mini-rate-btn { margin-inline-start: 0; border-color: var(--ink-soft); }
+      .mini-rate-btn.reported { border-color: var(--teal); background: var(--teal-soft); cursor: default; opacity: .85; }
       .dash-item { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; font-weight: 700; font-size: 14.5px; line-height: 1.8; text-align: start; }
       .dash-item .dq { font-weight: 900; }
       .dash-item .dmeta { color: var(--ink-soft); font-size: 13px; font-weight: 800; }
@@ -791,6 +795,7 @@
           <h2>العب لوحدك</h2>
           <p class="hint">من غير أوض ولا أكواد — على طول من نفس الموبايل.</p>
           <button id="btn-solo" class="btn plain">لعب فردي — اختبر نفسك</button>
+          <button id="btn-weak" class="btn plain" type="button">راجع نقط ضعفك</button>
           <button id="btn-bot" class="btn plain">ضد الكمبيوتر</button>
           <button id="btn-million" class="btn plain">💰 من يربح المليون — فردي (١٥ سؤال لحد المليون!)</button>
           <p class="hint" style="margin-top:8px">في «من يربح المليون»: سلّم ١٥ سؤال بصعوبة بتزيد وجوائز وهمية لحد مليون جنيه، نقاط أمان عند السؤال ٥ و١٠، و٣ وسائل مساعدة (٥٠:٥٠، رأي الجمهور، اتصال بصديق) — وتقدر تنسحب في أي وقت وتاخد اللي وصلت له. غلطة واحدة والمشوار بيخلص!</p>
@@ -1136,6 +1141,7 @@
         <div class="reveal-stats hidden" id="reveal-stats"></div>
         <div class="fact-box hidden" id="fact-box"></div>
         <div class="reveal-stats hidden" id="fb-rate-box">قيّم السؤال ده:<button type="button" class="mini-rate-btn" id="fb-rate-up">👍 سؤال حلو</button><button type="button" class="mini-rate-btn" id="fb-rate-down">👎 سؤال ضعيف</button></div>
+        <div class="report-row hidden" id="q-report-box"><button type="button" class="mini-rate-btn" id="btn-q-report">فيها غلط؟</button></div>
         <div class="standings-box hidden" id="big-status">
           <h3>📺 حالة الإجابات</h3>
           <div id="big-status-rows"></div>
@@ -2376,7 +2382,106 @@
       } else {
         if (typeof fbOnQuestionShown === "function") { try { fbOnQuestionShown(qObj, opts.qIndex); } catch (e) {} }
       }
+      refreshReportBtn(qObj, opts);
     }
+    /* ==================== 🚩 الإبلاغ عن سؤال «فيها غلط؟» ====================
+       الزرار بيظهر على أي سؤال حقيقي من البنك (ليه معرّف ثابت) وهو بيتجاوب وكمان في شاشة الكشف،
+       في كل الأوضاع اللي بتستخدم renderQuestion (محلي/فردي/ضد الكمبيوتر/أونلاين/المليون/الدويل).
+       الأسئلة المصنوعة (اختيار فئة/رهان/صندوق حظ/اختيار خصم) مالهاش معرّف فالزرار بيختفي فيها.
+       البلاغ بيتبعت لمجموعة submissions في فايربيس عن طريق fbSubmitReport في سكربت فايربيس
+       (للمسجلين بس بنفس نمط كتابة qstats — اللي مش مسجل بيطلع له تنبيه يسجل الأول ومفيش حاجة بتتكتب).
+       بلاغ واحد لكل لاعب لكل سؤال في نفس الماتش: REPORTED_Q بتتصفر مع بداية كل ماتش جديد.
+       قاعدة صارمة: البلاغ مبيتكتبش أبدًا من غير ما الإجابة الصح تبقى معروفة على الجهاز —
+       ضيف الأونلاين وهو بيجاوب الصح مش بيبقى عنده لسه، فلو داس الزرار في اللحظة دي بنحفظ
+       «نية البلاغ» في PENDING_REPORT وبنكمل الكتابة عند الكشف لما الصح يتعرف، والزرار ساعتها
+       بيقلب «اتبلغ ✓». ولو السؤال مشي من الشاشة قبل ما الصح يتعرف، النية بتتلغي ومفيش حاجة
+       بتتكتب خالص — أحسن من بلاغ ناقص يعلّم الاختيار الصح على إنه غلط في لوحة المالك. */
+    var REPORTED_Q = {}, CUR_REPORT_Q = null, REPORT_BUSY = false, PENDING_REPORT = null;
+    function resetQuestionReports() { REPORTED_Q = {}; CUR_REPORT_Q = null; REPORT_BUSY = false; PENDING_REPORT = null; }
+    function hideReportBtn() { var b = $("q-report-box"); if (b) b.classList.add("hidden"); CUR_REPORT_Q = null; }
+    function refreshReportBtn(qObj, opts) {
+      var box = $("q-report-box"), btn = $("btn-q-report");
+      if (!box || !btn) return;
+      var rid = qObj ? (qObj.id || qObj.repId || null) : null;
+      var isReal = !!(rid && qObj.options && qObj.options.length >= 2);
+      /* سؤال تاني ظهر (أو الشاشة دي مش سؤال حقيقي) ولسه في نية بلاغ معلّقة على السؤال اللي فات
+         من غير ما الصح بتاعه يتعرف: النية بتتلغي ومفيش حاجة بتتكتب */
+      if (PENDING_REPORT && (!isReal || PENDING_REPORT.key !== String(rid))) PENDING_REPORT = null;
+      if (!isReal) { CUR_REPORT_Q = null; box.classList.add("hidden"); return; }
+      var key = String(rid);
+      var cat = catFromQuestion({ id: rid });
+      var correctText = "";
+      if (typeof qObj.correct === "number" && qObj.options[qObj.correct] !== undefined) correctText = qObj.options[qObj.correct];
+      else if (qObj.correctText) correctText = qObj.correctText;
+      else if (opts && opts.reveal && typeof opts.reveal.correct === "number" && qObj.options[opts.reveal.correct] !== undefined) correctText = qObj.options[opts.reveal.correct];
+      /* مضيف الأونلاين عنده السؤال الأصلي بالصح بتاعه حتى لو نسخة العرض مخبية الصح عن الضيوف */
+      if (!correctText && typeof O !== "undefined" && O && O.isHost && O.questions && O.questions[O.qIndex] && String(O.questions[O.qIndex].id || "") === String(rid)) {
+        var hq = O.questions[O.qIndex];
+        if (typeof hq.correct === "number" && hq.options && hq.options[hq.correct] !== undefined) correctText = hq.options[hq.correct];
+        else if (hq.correctText) correctText = hq.correctText;
+        else if (typeof O.correctIdx === "number" && O.pickOptions && O.pickOptions[O.correctIdx]) correctText = O.pickOptions[O.correctIdx].text || "";
+      }
+      var prev = CUR_REPORT_Q;
+      CUR_REPORT_Q = {
+        key: key, qid: rid, q: qObj.q || "",
+        category: cat || (prev && prev.key === key ? prev.category : null),
+        catLabel: cat ? (CAT_LABELS[cat] || qCatLabel(qObj)) : qCatLabel(qObj),
+        choices: qObj.options.slice(),
+        correct: correctText || (prev && prev.key === key ? prev.correct : "")
+      };
+      var doneRep = !!REPORTED_Q[key];
+      var pendRep = !!(PENDING_REPORT && PENDING_REPORT.key === key && !doneRep);
+      btn.disabled = doneRep || pendRep || REPORT_BUSY;
+      btn.classList.toggle("reported", doneRep);
+      var en = (typeof LANG !== "undefined" && LANG === "en");
+      btn.textContent = doneRep ? (en ? "Reported ✓" : "اتبلغ ✓") : pendRep ? (en ? "Sends at reveal…" : "هيتبعت عند الكشف…") : (en ? "Something wrong?" : "فيها غلط؟");
+      box.classList.remove("hidden");
+      /* لحظة الكشف: الصح بقى معروف وفي نية بلاغ معلّقة على نفس السؤال — بنكمل الكتابة دلوقتي
+         باللقطة المكتملة (الصح معروف فالـ wrongs هتطلع مظبوطة)، والزرار بيقلب «اتبلغ ✓» عند النجاح */
+      if (pendRep && CUR_REPORT_Q.correct && !REPORT_BUSY) {
+        PENDING_REPORT = null;
+        if (typeof window.fbSubmitReport === "function") sendQuestionReport(CUR_REPORT_Q);
+      }
+    }
+    function sendQuestionReport(snap) {
+      /* الكتابة الفعلية — بتتنادى بس والصح معروف أكيد (snap.correct مش فاضي)، فالـ wrongs
+         عمرها ما هتشمل الاختيار الصح */
+      REPORT_BUSY = true;
+      var btn = $("btn-q-report"); if (btn) btn.disabled = true;
+      var doc = {
+        type: "report", status: "pending",
+        qid: snap.qid || "", category: snap.category || "", catLabel: snap.catLabel || "",
+        q: snap.q, correct: snap.correct || "", choices: snap.choices.slice(),
+        wrongs: snap.choices.filter(function (c) { return c !== snap.correct; }),
+        summary: "🚩 بلاغ عن سؤال: " + snap.q,
+        byName: myName(), ts: Date.now()
+      };
+      window.fbSubmitReport(doc, function (ok) {
+        REPORT_BUSY = false;
+        if (ok) { REPORTED_Q[snap.key] = 1; toast("شكرًا! البلاغ وصل وهنراجع السؤال 🚩"); }
+        if (CUR_REPORT_Q && CUR_REPORT_Q.key === snap.key) refreshReportBtn({ id: snap.qid, q: snap.q, options: snap.choices }, null);
+        else if (!ok) { var b2 = $("btn-q-report"); if (b2) b2.disabled = false; }
+      });
+    }
+    function reportCurrentQuestion() {
+      if (REPORT_BUSY || !CUR_REPORT_Q) return;
+      var snap = CUR_REPORT_Q;
+      if (REPORTED_Q[snap.key]) return;
+      if (PENDING_REPORT && PENDING_REPORT.key === snap.key) return;
+      if (typeof window.fbSubmitReport !== "function") { toast("سجل الدخول الأول عشان تبلغ عن سؤال 🚩"); return; }
+      if (!snap.correct) {
+        /* الصح مش معروف على الجهاز ده لسه (ضيف أونلاين وهو بيجاوب مثلًا): ممنوع نكتب بلاغ
+           ناقص — بنحفظ نية البلاغ وبنكملها عند الكشف في refreshReportBtn لما الصح يتعرف.
+           اللي مش مسجل دخول بياخد نفس تنبيه التسجيل بتاع دلوقتي، ومفيش نية بتتحفظ ولا حاجة بتتكتب */
+        if (typeof window.fbReportSignedIn === "function" && !window.fbReportSignedIn()) { toast("سجل الدخول الأول عشان تبلغ عن سؤال 🚩"); return; }
+        PENDING_REPORT = { key: snap.key, qid: snap.qid, q: snap.q, category: snap.category || "", catLabel: snap.catLabel || "", choices: snap.choices.slice() };
+        toast("اتسجل طلبك — البلاغ هيتبعت أول ما الإجابة الصح تظهر 🚩");
+        refreshReportBtn({ id: snap.qid, q: snap.q, options: snap.choices }, null);
+        return;
+      }
+      sendQuestionReport(snap);
+    }
+    if ($("btn-q-report")) $("btn-q-report").addEventListener("click", reportCurrentQuestion);
     var timerRAF = null, timerInt = null, TIMER_DUR = 15000;
     function startTimerUI(deadline, durMs) {
       stopTimerUI();
@@ -2949,7 +3054,7 @@
         pls.push({ id: "bot2", name: "الكمبيوتر ٢", avatar: randomCharConfig(), score: 0, combo: 0, team: null, isBot: true, eliminated: false, elimWarned: false, stats: newStats() });
       }
       L = { mode: mode, settings: st, players: pls, questions: pickQuestions({ mode: "classic", cats: st.cats, totalQ: 60, qTime: st.qTime, teams: false, diffLevel: st.diffLevel }), blinkInfo: null, qIndex: 0, turn: 0, phase: "madness", fakes: {}, pickOptions: [], correctIdx: -1, picks: {}, guesses: {}, gains: {}, busy: false, timer: null, deadline: Date.now() + 60000, phaseDur: 60000, timeoutCb: null, statsRecorded: false, lifelines: {}, leagueRecorded: false, nextChooser: null, lastWrongId: null, standingsFor: -1, curDur: 60000, elimMsg: "", tiebreakCount: 0, duelFor: -1, lastFastest: null, duel: null, pickTimes: {}, pendingLuck: [], betDone: false, finalBluffs: {}, bluffStats: {}, mad: { endsAt: Date.now() + 60000, myIdx: 0, qStart: Date.now(), botTimers: [], timer: null, over: false } };
-      resetChat(); resetMistakes();
+      resetChat(); resetMistakes(); resetQuestionReports();
       show("screen-game");
       $("btn-quit-game").onclick = quitToHome;
       var mpM = $("mil-panel"); if (mpM) mpM.classList.add("hidden");
@@ -3054,7 +3159,7 @@
       pls.forEach(function (pl) { spInit(pl); L.lifelines[pl.id] = { fifty: false, extra: false, swap: false }; });
       if (!presetQuestions && LAST_PICK.reduced) setTimeout(function () { toast("الأسئلة الفريدة في الفئات المختارة خلصت — الماتش بقى " + arNum(TOTAL_Q) + " أسئلة بس، من غير أي تكرار 📉"); }, 400);
       if (SERIES && st.league) setTimeout(function () { toast("🏆 دوري الشلة — ماتش " + arNum(SERIES.matchNo) + " من " + arNum(SERIES_MATCHES)); }, 700);
-      resetChat(); resetMistakes();
+      resetChat(); resetMistakes(); resetQuestionReports();
       var xgL = $("xp-gain"); if (xgL) xgL.classList.add("hidden");
       show("screen-game");
       $("btn-quit-game").onclick = quitToHome;
@@ -3529,7 +3634,7 @@
       var p = L.players[L.turn], q = L.questions[L.qIndex];
       L.busy = false;
       $("q-count").textContent = "سؤال " + arNum(L.qIndex + 1) + " من " + arNum(TOTAL_Q) + " — اختار الصح";
-      var qObj = { q: q.q, img: q.img || null, golden: !!q.golden, options: L.pickOptions.map(function (o) { return o.text; }) };
+      var qObj = { q: q.q, img: q.img || null, golden: !!q.golden, repId: q.id || null, correctText: q.correctText || null, options: L.pickOptions.map(function (o) { return o.text; }) };
       localBanner(p.isBot ? p.name + " بيختار…" : L.mode === "local" || L.players.length > 1 ? "دور " + p.name + " — اختار الإجابة الصح من بين الكل" : "");
       setFeedback("");
       renderQuestion(qObj, { qIndex: L.qIndex, interactive: !p.isBot, pickedIdx: null, onPick: function (idx) {
@@ -3578,7 +3683,7 @@
       if (L.qIndex === TOTAL_Q - 1 && L.betDone) L.players.forEach(function (pl) { var bm = settleBet(pl, L.picks[pl.id] === L.correctIdx, L.gains); if (bm) betMsgsK.push(pl.name + bm); });
       if (isBluffFinal(L.questions, L.qIndex)) L.players.forEach(function (pl) { var bb = bluffBonusFor(L.bluffStats, pl.id); if (bb > 0) { pl.score += bb; L.gains[pl.id] += bb; betMsgsK.push("🎭 الخدعة الأخيرة نجحت لـ" + pl.name + "! كدبته اتاختارت في السؤالين فنقط خداعها اتضاعفت — بونص +" + arNum(bb)); } });
       if (!L.nextChooser) { var fw = L.players.filter(function (pl) { return L.picks[pl.id] !== L.correctIdx; })[0]; if (fw) L.nextChooser = fw.id; }
-      var qObj = { q: q.q, img: q.img || null, golden: !!q.golden, fact: q.fact || null, options: L.pickOptions.map(function (o) { return o.text; }) };
+      var qObj = { q: q.q, img: q.img || null, golden: !!q.golden, fact: q.fact || null, repId: q.id || null, correctText: q.correctText || null, options: L.pickOptions.map(function (o) { return o.text; }) };
       localBanner("");
       renderQuestion(qObj, { qIndex: L.qIndex, interactive: false, pickedIdx: -2, reveal: { correct: L.correctIdx, picks: L.picks, names: localNames() } });
       setFeedback("الصح: «" + q.correctText + "» — الصح بنقطتين (٢٠٠) وكل خدعة ناجحة بنقطة (١٠٠)" + (betMsgsK.length ? " • " + betMsgsK.join(" • ") : ""), "good");
@@ -3984,6 +4089,25 @@
         startLocal([{ id: "me", name: myName() }], "solo");
       });
     }
+    /* 🎯 «راجع نقط ضعفك»: ماتش فردي بيتبني من أضعف فئات اللاعب — نفس إحصائيات CATSTATS اللي
+       بتتعرض في «أقوى وأضعف فئاتك» (الفئة بتدخل الإحصائية بعد ٣ محاولات على الأقل فيها).
+       بناخد لحد ٣ فئات الأقل دقة (ولو اللي متاح أقل من ٣ بنستخدم اللي موجود)، وبنبني ماتش
+       فردي ١٠ أسئلة بصعوبة متوسطة ووقت قياسي بنفس مسار اللعب الفردي العادي — فذاكرة
+       الأسئلة اللي اتلعبت عبر الماتشات (من غير تكرار) بتتطبق عليه زي أي ماتش تاني بالظبط */
+    function weakestCats() {
+      return Object.keys(CATSTATS).filter(function (c) { return CATSTATS[c] && CATSTATS[c].t >= 3 && CAT_LABELS[c]; })
+        .map(function (c) { return { cat: c, pct: CATSTATS[c].c / CATSTATS[c].t, t: CATSTATS[c].t }; })
+        .sort(function (a, b) { return a.pct - b.pct || b.t - a.t; })
+        .slice(0, 3).map(function (r) { return r.cat; });
+    }
+    if ($("btn-weak")) $("btn-weak").addEventListener("click", function () {
+      if (!BANK_LOADED) { toast("الأسئلة لسه بتتحمّل… ثواني وتجهز ⏳"); return; }
+      var weak = weakestCats();
+      if (!weak.length) { toast("لسه بدري 🎯 العب كام ماتش الأول في فئات مختلفة عشان اللعبة تتعرف على نقط ضعفك وتراجعها معاك"); return; }
+      applySettingsToUI({ mode: "classic", cats: weak, totalQ: 10, qTime: 15, teams: false, botDiff: SET.botDiff, diffLevel: "medium", league: false });
+      toast("🎯 ماتش مراجعة من أضعف فئاتك: " + weak.map(function (c) { return CAT_LABELS[c] || c; }).join("، "));
+      startLocal([{ id: "me", name: myName() }], "solo");
+    });
 
     /* ==================== 💰 وضع «من يربح المليون» — فردي ====================
        سلّم ١٥ سؤال: أول ٥ سهلة، اللي بعدهم متوسطة، وآخر ٥ صعبة — والجوائز وهمية لحد مليون جنيه.
@@ -4017,7 +4141,7 @@
       M = { idx: 0, correct: 0, questions: qs, busy: false, done: false, walkedAway: false, timer: null, deadline: 0, dur: 30000,
             player: { id: "me", name: myName(), avatar: myAvatar(), score: 0, combo: 0, team: null, isBot: false, eliminated: false, elimWarned: false, stats: newStats() },
             used: { fifty: false, audience: false, phone: false } };
-      resetChat(); resetMistakes();
+      resetChat(); resetMistakes(); resetQuestionReports();
       LAST_MATCH = null; CURRENT_BLINK_LINK = "";
       var prM = $("predict-result"); if (prM) prM.classList.add("hidden");
       var xgM = $("xp-gain"); if (xgM) xgM.classList.add("hidden");
@@ -5278,7 +5402,7 @@
       O.pendingLuck = []; O.betDone = false; O.finalBluffs = {}; O.bluffStats = {}; O.bets = {}; O.luckCurrent = null; O.myBetChoice = null;
       if (O.settings.teams && O.players.length >= 4 && O.players.length % 2 === 0) O.players.forEach(function (pl, i) { pl.team = i % 2; });
       else if (O.settings.teams) toast("وضع الفرق محتاج عدد زوجي من اللاعبين (٤ أو ٦ أو ٨ أو ١٠) — هنلعب فردي");
-      O.llUsed = { fifty: false, extra: false, swap: false }; O.statsRecorded = false; O.qv = 0; O.leagueRecorded = false; O.tiebreakCount = 0; resetMistakes(); LAST_MATCH = null; CURRENT_BLINK_LINK = "";
+      O.llUsed = { fifty: false, extra: false, swap: false }; O.statsRecorded = false; O.qv = 0; O.leagueRecorded = false; O.tiebreakCount = 0; resetMistakes(); resetQuestionReports(); LAST_MATCH = null; CURRENT_BLINK_LINK = "";
       /* تنبؤات اللوبي بتفضل للماتش اللي هيبدأ — بس في الريماتش (الماتش اللي فات خلص) بنبدأ تنبؤات جديدة من الصفر */
       if (O.phase === "finished") { O.predictions = {}; O.predWinners = null; }
       var prH = $("predict-result"); if (prH) prH.classList.add("hidden");
@@ -5984,7 +6108,7 @@
         startTimerUI(msg.deadline, msg.phaseDur);
         renderScoreboard(msg.players, null, O.myId);
       } else if (msg.phase === "fake" || msg.phase === "number") {
-        hideGuesses(); hideLifelines();
+        hideGuesses(); hideLifelines(); hideReportBtn();
         $("options").innerHTML = "";
         $("q-count").textContent = qCountText(msg.qIndex, q, (msg.phase === "fake" ? " — مرحلة الخدعة" : " — أقرب رقم") + qSuffix(msg.qIndex, q));
         updateQBadges(msg.qIndex, q);
@@ -6023,7 +6147,7 @@
         renderScoreboard(msg.players, msg.gains || {}, O.myId);
         if (myPick2 === msg.correct && mePl && (mePl.combo || 0) >= 2) showComboBanner(mePl.combo, mePl.name, "OR:" + msg.qIndex + ":" + mePl.combo);
       } else if (msg.phase === "nreveal") {
-        hideInput(); hideLifelines(); stopTimerUI(); $("timer-fill").style.width = "0%"; $("timer-num").textContent = "٠";
+        hideInput(); hideLifelines(); hideReportBtn(); stopTimerUI(); $("timer-fill").style.width = "0%"; $("timer-num").textContent = "٠";
         $("options").innerHTML = "";
         $("q-count").textContent = qCountText(msg.qIndex, q, " — النتيجة" + qSuffix(msg.qIndex, q));
         updateQBadges(msg.qIndex, q);
@@ -6058,7 +6182,7 @@
       if (msg.settings) { O.settings = msg.settings; TOTAL_Q = msg.totalQ || msg.settings.totalQ; O.tiebreakCount = msg.tiebreaks || 0; Q_TIME = msg.settings.qTime * 1000; $("lobby-settings").textContent = "إعدادات الماتش: " + settingsSummary(msg.settings); }
       var me = msg.players.filter(function (pl) { return pl.id === O.myId; })[0];
       if (!O.isDisplay && !O.joined && me) {
-        O.joined = true; clearInterval(O.stateTimer);
+        O.joined = true; clearInterval(O.stateTimer); resetQuestionReports();
         if (msg.phase === "lobby") $("lobby-status").textContent = "انضميت للأوضة ✓";
         else { $("lobby-status").textContent = "انضميت والماتش شغال — دخلت كلاعب وهتلعب من السؤال الحالي ⚡"; toast("دخلت متأخر بس هتلعب عادي من السؤال الحالي ⚡"); }
       }
@@ -6084,7 +6208,7 @@
       if (prevKey !== newKey && msg.question && msg.question.id) markQuestionsSeen([msg.question.id]); /* الضيف كمان يفتكر السؤال ده على جهازه عشان ميقابلوش تاني لما يلعب أو يستضيف */
       if (prevKey !== newKey) { O.myPick = null; if (msg.phase !== "fake" && msg.phase !== "number") O.inputFor = ""; if (msg.voteCats) O.voteCats = msg.voteCats; }
       if (msg.qv !== undefined && O.qv !== msg.qv) { O.qv = msg.qv; O.myPick = null; O.inputFor = ""; O.mySubmitted = ""; }
-      if (msg.phase === "question" && msg.qIndex === 0 && prevKey.split(":")[0] === "finished") { O.llUsed = { fifty: false, extra: false, swap: false }; O.statsRecorded = false; O.hlRecorded = false; resetMistakes(); LAST_MATCH = null; CURRENT_BLINK_LINK = ""; }
+      if (msg.phase === "question" && msg.qIndex === 0 && prevKey.split(":")[0] === "finished") { O.llUsed = { fifty: false, extra: false, swap: false }; O.statsRecorded = false; O.hlRecorded = false; resetMistakes(); resetQuestionReports(); LAST_MATCH = null; CURRENT_BLINK_LINK = ""; }
       if (msg.phase === "lobby") {
         if (O.isDisplay) {
           if (!$("screen-game").classList.contains("active")) { show("screen-game"); $("btn-quit-game").onclick = quitToHome; }
@@ -6240,6 +6364,7 @@
       if (f) { f.classList.add("hidden"); f.textContent = ""; }
       if (st) { st.classList.add("hidden"); st.textContent = ""; }
       var rb = $("fb-rate-box"); if (rb) rb.classList.add("hidden");
+      hideReportBtn();
     }
     function showRevealFact(fact) {
       if (!fact) return;
@@ -6473,6 +6598,7 @@
       "تسجيل الدخول": "Log in",
       "💡 اقترح سؤال": "💡 Suggest a question",
       "العب لوحدك": "Play on your own",
+      "راجع نقط ضعفك": "Review your weaknesses",
       "اللعب على نفس الجهاز": "Play on the same device",
       "دقيقة الجنون ⏱️ (٦٠ ثانية أسئلة ورا بعض)": "Madness minute ⏱️ (60 seconds of rapid-fire questions)"
     };
@@ -6862,6 +6988,37 @@
         fbToast(kind === "up" ? "شكرًا! عجبك السؤال 👍" : "شكرًا! رأيك وصل 👎");
       }
 
+      /* ================= 🚩 بلاغات «فيها غلط؟» عن الأسئلة =================
+         البلاغ بيتبعت من زرار «فيها غلط؟» في شاشة اللعب (السكربت الأول) وبيتكتب هنا في نفس
+         مجموعة submissions بتاعة اقتراحات الأسئلة، بنفس نمط المسجلين بس اللي بيكتبوا qstats:
+         اللي مش مسجل دخول مفيش حاجة بتتكتب له وبيطلع له تنبيه يسجل الأول — مفيش نجاح وهمي.
+         المستند شايل type:"report" وحقل summary جاهز للعرض، ونفس الحقول اللي لوحة المالك
+         بتتوقعها في الاقتراحات (q/correct/wrongs/category/byName/status/ts) فبيظهر في قايمة
+         المراجعة من غير ما يكسرها، وبيبان بوضوح إنه بلاغ مش سؤال مقترح.
+         ولو اللاعب بلّغ وهو بيجاوب أونلاين والصح مش معروف عنده لسه، السكربت الأول بيأجل
+         النداء ده لحد الكشف — وهنا في حارس أخير بيرفض أي بلاغ صحّه فاضي وبيظبط wrongs. */
+      /* السكربت الأول بيستخدمها عشان يعرف حالة التسجيل قبل ما يحفظ نية بلاغ معلّقة على الكشف */
+      window.fbReportSignedIn = function () { return !!fbUser; };
+      window.fbSubmitReport = function (doc, done) {
+        var finish = function (ok) { try { if (typeof done === "function") done(ok); } catch (e) {} };
+        if (!fbUser || !fbDb) { fbToast("سجل الدخول الأول عشان تبلغ عن سؤال 🚩"); finish(false); return; }
+        try {
+          var d = doc || {};
+          /* حماية أخيرة عند نقطة الكتابة نفسها: بلاغ «فيها غلط؟» من غير إجابة صح معروفة
+             مبيتكتبش أبدًا، والـ wrongs بتتظبط هنا بحيث عمرها ما تشمل الاختيار الصح —
+             عشان لوحة المالك متعلّمش اختيار صح على إنه غلط */
+          if (d.type === "report") {
+            var rc = d.correct == null ? "" : String(d.correct);
+            if (!rc) { finish(false); return; }
+            d.wrongs = (d.choices || []).filter(function (c) { return c !== rc; });
+          }
+          d.byUid = fbUser.uid;
+          if (!d.byName) d.byName = fbUser.displayName || "";
+          fbDb.collection("submissions").add(d).then(function () { finish(true); })
+            .catch(function () { fbToast("معرفناش نبعت البلاغ — اتأكد من النت وجرّب تاني"); finish(false); });
+        } catch (e) { finish(false); }
+      };
+
       /* ================= الميزة ب+ج: لوحة المالك ومراجعة الاقتراحات ================= */
       var FB_SUBS = {}, FB_QMAP = null;
       function fbQMap() {
@@ -6929,6 +7086,15 @@
             FB_SUBS[d.id] = v;
             var catLbl = "";
             try { catLbl = (typeof CAT_LABELS !== "undefined" && CAT_LABELS[v.category]) || v.category || ""; } catch (e) { catLbl = v.category || ""; }
+            if (v.type === "report") {
+              /* 🚩 بلاغ عن سؤال فيه غلط — بيظهر بملخصه المميز وبياناته، وزرار واحد لإخفائه بعد المراجعة */
+              html += '<div class="dash-item"><div class="dq">' + fbEsc(v.summary || ("🚩 بلاغ عن سؤال: " + (v.q || ""))) + '</div>' +
+                '<div class="dmeta">🚩 بلاغ عن سؤال • الفئة: ' + fbEsc(v.catLabel || catLbl) + " • من: " + fbEsc(v.byName || "لاعب") + (v.qid ? " • " + fbEsc(v.qid) : "") + "</div>" +
+                '<div>الصح المسجل: <b>' + fbEsc(v.correct || "") + "</b></div>" +
+                '<div class="dmeta">الاختيارات: ' + fbEsc((v.choices || v.wrongs || []).join(" • ")) + "</div>" +
+                '<div class="dash-actions"><button type="button" class="btn ghost" data-sub-act="reject" data-sub-id="' + fbEsc(d.id) + '" style="flex:1;padding:8px">إخفاء البلاغ ✕</button></div></div>';
+              return;
+            }
             html += '<div class="dash-item"><div class="dq">' + fbEsc(v.q || "") + '</div>' +
               '<div class="dmeta">الفئة: ' + fbEsc(catLbl) + " • من: " + fbEsc(v.byName || "لاعب") + "</div>" +
               '<div>الصح: <b>' + fbEsc(v.correct || "") + "</b></div>" +
