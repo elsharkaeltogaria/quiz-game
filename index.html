@@ -612,6 +612,9 @@
           <h2 class="sub-title">العب</h2>
         </div>
 
+        <button id="btn-quick" class="btn btn-play" type="button" disabled>⚡ العب على طول</button>
+        <p class="hint" style="text-align:center;margin-top:6px">ماتش فردي جاهز بضغطة واحدة: ١٠ أسئلة من أشهر الفئات بصعوبة متوسطة — من غير ما تظبط أي حاجة.</p>
+
         <h3 class="play-sec">مع صحابك</h3>
 
         <div class="card">
@@ -3943,6 +3946,15 @@
     $("btn-solo").addEventListener("click", function () {
       startLocal([{ id: "me", name: myName() }], "solo");
     });
+    /* ⚡ العب على طول: ماتش فردي جاهز بإعدادات ثابتة — بيطبق الإعدادات على نفس واجهة الإعدادات و SET وبعدين يشغّل نفس مسار اللعب الفردي */
+    if ($("btn-quick")) {
+      whenBankReady(function () { var qb = $("btn-quick"); if (qb) qb.disabled = false; });
+      $("btn-quick").addEventListener("click", function () {
+        if (!BANK_LOADED) { toast("الأسئلة لسه بتتحمّل… ثواني وتجهز ⏳"); return; }
+        applySettingsToUI({ mode: "classic", cats: ["general", "geography", "history", "football", "food", "stars", "science"], totalQ: 10, qTime: 15, teams: false, botDiff: SET.botDiff, diffLevel: "medium", league: false });
+        startLocal([{ id: "me", name: myName() }], "solo");
+      });
+    }
 
     /* ==================== 💰 وضع «من يربح المليون» — فردي ====================
        سلّم ١٥ سؤال: أول ٥ سهلة، اللي بعدهم متوسطة، وآخر ٥ صعبة — والجوائز وهمية لحد مليون جنيه.
