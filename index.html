@@ -6,7 +6,7 @@
     <meta name="color-scheme" content="light dark" />
     <link rel="icon" href="icon-192.png" />
     <link rel="manifest" href="manifest.webmanifest" />
-    <meta name="theme-color" content="#0b7a5f" />
+    <meta name="theme-color" content="#0d1434" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -579,6 +579,147 @@
       .txt.shake { animation: shakeInput .35s ease; border-color: var(--red); }
       @media (prefers-reduced-motion: reduce) { .txt.shake { animation: none; } }
 
+
+      /* ============================================================
+         🎨 إعادة تصميم «العباقرة ستايل» — ثيم كحلي داكن عصري (بطلب المالك ٢٠٢٦-١٢-٠٤)
+         بيشتغل من نفس متغيرات اللعبة الأصلية فكل الشاشات القديمة بتتلون بيه على طول،
+         والكلاسات الجديدة (hero-stats / mode-tile / ab-*) خاصة بالإضافات الجديدة.
+         ============================================================ */
+      :root {
+        color-scheme: dark;
+        --bg: #0a0f26;
+        --card: #161e45;
+        --ink: #eef1ff;
+        --ink-soft: #a9b3dd;
+        --line: #2c376e;
+        --teal: #4f6df5;
+        --teal-dark: #8fa2ff;
+        --teal-soft: #1e295c;
+        --amber: #ffb52e;
+        --amber-soft: #3d2f10;
+        --red: #ff5d6c;
+        --red-soft: #40202f;
+        --green: #2fd67f;
+        --green-soft: #12362a;
+        --shadow: 0 14px 34px rgba(2, 6, 24, .55);
+      }
+      body {
+        background:
+          radial-gradient(1100px 520px at 85% -120px, rgba(122, 79, 240, .28), rgba(122, 79, 240, 0) 60%),
+          radial-gradient(900px 480px at 8% -80px, rgba(79, 109, 245, .30), rgba(79, 109, 245, 0) 60%),
+          linear-gradient(180deg, #0d1434 0%, #0a0f26 340px, #0a0f26 100%);
+        background-attachment: fixed;
+      }
+      .card {
+        background: linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,0) 42%), var(--card);
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        box-shadow: var(--shadow);
+      }
+      .hero .mark {
+        background: linear-gradient(135deg, #4f6df5, #7a4ff0);
+        border-radius: 24px;
+        box-shadow: 0 16px 34px rgba(79, 109, 245, .45);
+      }
+      h1 { letter-spacing: .2px; }
+      .btn:not(.amber):not(.plain):not(.ghost) {
+        background: linear-gradient(135deg, #4f6df5, #7a4ff0);
+        box-shadow: 0 10px 22px rgba(79, 109, 245, .35);
+      }
+      .btn.amber {
+        background: linear-gradient(135deg, #ffb52e, #ff8a3d);
+        color: #2a1802;
+        box-shadow: 0 10px 22px rgba(255, 160, 46, .30);
+      }
+      .btn.plain { background: var(--teal-soft); color: var(--ink); border: 1px solid var(--line); }
+      .btn.ghost { color: var(--ink-soft); }
+      .btn-play { font-size: 20px; padding: 16px; border-radius: 18px; }
+      .chip.sel { background: linear-gradient(135deg, #4f6df5, #7a4ff0); border-color: transparent; color: #fff; }
+      .xp-box { background: linear-gradient(135deg, rgba(79,109,245,.22), rgba(122,79,240,.16)); border: 1px solid var(--line); }
+      .xp-fill { background: linear-gradient(90deg, #4f6df5, #b46cff); }
+      .share-card { background: linear-gradient(150deg, #1b2560, #3a2a7a); }
+
+      /* شريط إحصائيات الرئيسية */
+      .hero-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 16px; }
+      .hs-item { background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,0)), var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 12px 6px; text-align: center; box-shadow: var(--shadow); }
+      .hs-item b { display: block; font-size: 21px; font-weight: 900; color: #fff; }
+      .hs-item span { font-size: 12px; font-weight: 700; color: var(--ink-soft); }
+
+      /* شبكة بلاطات الأوضاع */
+      .mode-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px; }
+      @media (max-width: 420px) { .mode-grid { grid-template-columns: repeat(2, 1fr); } }
+      .mode-tile { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 16px 8px 13px; border-radius: 18px; border: 1px solid var(--line); background: linear-gradient(180deg, rgba(255,255,255,.05), rgba(255,255,255,0)), var(--card); color: var(--ink); font-family: inherit; font-size: 14.5px; font-weight: 800; cursor: pointer; box-shadow: var(--shadow); min-height: 0; transition: transform .08s ease, border-color .15s ease; }
+      .mode-tile:active { transform: scale(.97); }
+      .mode-tile .mt-ico { font-size: 30px; line-height: 1.1; }
+      .mode-tile .mt-sub { font-size: 11.5px; font-weight: 700; color: var(--ink-soft); }
+      .mode-tile.new-tile { border-color: rgba(255, 181, 46, .55); }
+      .mode-tile .mt-new { font-size: 10.5px; font-weight: 900; background: var(--amber); color: #2a1802; border-radius: 999px; padding: 1px 8px; }
+
+      /* عناصر الشاشات الجديدة (ab-*) */
+      .ab-tabs { display: flex; gap: 8px; margin-top: 12px; }
+      .ab-tab { flex: 1; padding: 10px 6px; border-radius: 12px; border: 2px solid var(--line); background: var(--card); color: var(--ink-soft); font-family: inherit; font-weight: 800; font-size: 15px; cursor: pointer; min-height: 0; }
+      .ab-tab.sel { border-color: var(--teal); background: var(--teal-soft); color: var(--ink); }
+      .ab-row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 14px; margin-top: 8px; background: rgba(255,255,255,.03); }
+      .ab-row .rk { font-weight: 900; font-size: 17px; min-width: 34px; text-align: center; }
+      .ab-row .who { flex: 1; min-width: 0; }
+      .ab-row .who b { display: block; font-size: 15.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .ab-row .who small { color: var(--ink-soft); font-weight: 700; font-size: 12px; }
+      .ab-row .pts { font-weight: 900; color: var(--amber); white-space: nowrap; }
+      .ab-row.me { border-color: var(--amber); background: rgba(255, 181, 46, .08); }
+      .ab-bar { height: 10px; background: rgba(255,255,255,.10); border-radius: 999px; overflow: hidden; margin-top: 5px; }
+      .ab-bar > div { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #4f6df5, #b46cff); }
+      .ab-bar.gold > div { background: linear-gradient(90deg, #ffb52e, #ff8a3d); }
+      .mission-row { display: flex; gap: 10px; align-items: center; padding: 12px; border: 1px solid var(--line); border-radius: 14px; margin-top: 10px; background: rgba(255,255,255,.03); }
+      .mission-row .m-ico { font-size: 26px; }
+      .mission-row .m-body { flex: 1; min-width: 0; }
+      .mission-row .m-body b { font-size: 15.5px; }
+      .mission-row .m-body small { display: block; color: var(--ink-soft); font-weight: 700; margin-top: 2px; }
+      .mission-row .btn { width: auto; flex: none; padding: 9px 16px; font-size: 14.5px; }
+      .streak-flame { font-size: 44px; text-align: center; line-height: 1.1; }
+      .pass-tier { border: 1px solid var(--line); border-radius: 14px; padding: 12px; margin-top: 10px; background: rgba(255,255,255,.03); }
+      .pass-tier.reached { border-color: rgba(47, 214, 127, .5); }
+      .pass-tier .pt-head { display: flex; align-items: center; gap: 8px; font-weight: 900; }
+      .pass-tier .pt-rw { display: flex; align-items: center; gap: 8px; margin-top: 8px; padding: 8px 10px; border-radius: 10px; background: rgba(255,255,255,.04); font-weight: 700; font-size: 14px; }
+      .pass-tier .pt-rw .btn { width: auto; margin-inline-start: auto; padding: 6px 14px; font-size: 13.5px; min-height: 0; }
+      .pass-tier .pt-rw.locked { opacity: .62; }
+
+      /* شاشة الأركيد (بقاء/تدريب/يومي/حفلة) */
+      .arc-hud { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+      .arc-chip { background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; font-weight: 900; font-size: 14.5px; box-shadow: var(--shadow); }
+      .arc-chip.lives { color: #ff8fa0; letter-spacing: 2px; }
+      .arc-turn { margin-top: 12px; text-align: center; font-weight: 900; font-size: 19px; background: linear-gradient(135deg, rgba(79,109,245,.25), rgba(122,79,240,.20)); border: 1px solid var(--line); border-radius: 14px; padding: 10px; }
+      .arc-scores { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+      .arc-score { flex: 1; min-width: 92px; text-align: center; border: 2px solid var(--line); border-radius: 12px; padding: 7px 4px; font-weight: 800; font-size: 13.5px; background: var(--card); }
+      .arc-score.on { border-color: var(--amber); }
+      .arc-score b { display: block; font-size: 17px; }
+      .arc-q { font-size: 21px; font-weight: 900; line-height: 1.7; margin: 4px 0 6px; }
+      .arc-opt { display: block; width: 100%; text-align: start; padding: 14px 16px; margin-top: 10px; border-radius: 14px; border: 2px solid var(--line); background: var(--card); color: var(--ink); font-family: inherit; font-size: 17px; font-weight: 800; cursor: pointer; }
+      .arc-opt.good { border-color: var(--green); background: var(--green-soft); }
+      .arc-opt.bad { border-color: var(--red); background: var(--red-soft); }
+      .arc-opt:disabled { cursor: default; opacity: .92; }
+      .arc-fact { margin-top: 12px; background: var(--amber-soft); border: 1px solid rgba(255,181,46,.4); border-radius: 12px; padding: 10px 14px; font-weight: 700; font-size: 14.5px; line-height: 1.8; }
+      .arc-grid-txt { font-size: 21px; letter-spacing: 3px; text-align: center; line-height: 1.5; word-break: break-all; }
+      .stat-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-top: 12px; }
+      .stat-cell { border: 1px solid var(--line); border-radius: 14px; padding: 12px; background: rgba(255,255,255,.03); text-align: center; }
+      .stat-cell b { display: block; font-size: 22px; font-weight: 900; }
+      .stat-cell span { font-size: 12.5px; font-weight: 700; color: var(--ink-soft); }
+      .cat-bar-row { margin-top: 10px; }
+      .cat-bar-row .cb-head { display: flex; justify-content: space-between; font-weight: 800; font-size: 14px; }
+      .wk-act { display: flex; gap: 6px; align-items: flex-end; height: 92px; margin-top: 12px; }
+      .wk-day { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 5px; height: 100%; justify-content: flex-end; }
+      .wk-day .wk-col { width: 70%; border-radius: 8px 8px 3px 3px; background: linear-gradient(180deg, #7a4ff0, #4f6df5); min-height: 4px; }
+      .wk-day small { font-size: 11px; font-weight: 700; color: var(--ink-soft); }
+      .wk-day b { font-size: 12.5px; }
+
+      /* زرار واتساب في اللوبي — بروز مقصود (مشاركة كود الأوضة أسرع من أي طريقة) */
+      #btn-share-wa {
+        background: linear-gradient(135deg, #25d366, #128c7e) !important;
+        box-shadow: 0 10px 24px rgba(37, 211, 102, .40);
+        font-size: 18px;
+        animation: waPulse 2.2s ease-in-out infinite;
+      }
+      @keyframes waPulse { 0%, 100% { box-shadow: 0 10px 24px rgba(37, 211, 102, .35); } 50% { box-shadow: 0 10px 30px rgba(37, 211, 102, .65); } }
+      @media (prefers-reduced-motion: reduce) { #btn-share-wa { animation: none; } }
     </style>
   </head>
   <body>
@@ -594,6 +735,19 @@
           <div class="mark">؟</div>
           <h1>شغّل مخك</h1>
           <p>أسئلة وكَلَك وأقرب رقم — مين يجاوب صح، ومين يخدع الكل؟</p>
+        </div>
+
+        <div class="hero-stats">
+          <div class="hs-item"><b id="home-qcount">١٠,٠٠٠</b><span>سؤال في البنك</span></div>
+          <div class="hs-item"><b>٣٣</b><span>تصنيف وفئة</span></div>
+          <div class="hs-item"><b id="home-online">—</b><span>لاعبون متصلون</span></div>
+        </div>
+
+        <div class="mode-grid" style="margin-top:12px">
+          <button class="mode-tile" type="button" data-nav="screen-missions"><span class="mt-ico">🎯</span>المهام اليومية<span class="mt-sub" id="home-streak-sub">وسلسلة الأيام 🔥</span></button>
+          <button class="mode-tile" type="button" data-nav="screen-board"><span class="mt-ico">🏆</span>الترتيب العالمي<span class="mt-sub">والبطولة الأسبوعية</span></button>
+          <button class="mode-tile" type="button" data-nav="screen-clans"><span class="mt-ico">🛡️</span>الكلانات<span class="mt-sub">فريقك ضد الكل</span></button>
+          <button class="mode-tile" type="button" data-nav="screen-stats"><span class="mt-ico">📊</span>إحصائياتي<span class="mt-sub">نقاط قوتك وضعفك</span></button>
         </div>
 
         <div class="card home-profile">
@@ -645,6 +799,38 @@
           <button type="button" class="qn-btn" data-target="play-sec-friends">👥 مع صحابك</button>
           <button type="button" class="qn-btn" data-target="play-sec-anyone">🌍 مع أي حد</button>
           <button type="button" class="qn-btn" data-target="play-sec-solo">🎯 لوحدك</button>
+        </div>
+
+        <div class="card">
+          <h2>🎮 كل الأوضاع</h2>
+          <p class="hint">اختار وضعك وابدأ على طول — الأوضاع اللي عليها «جديد» وصلت في آخر تحديث.</p>
+          <div class="mode-grid">
+            <button class="mode-tile" type="button" data-act="tile-online"><span class="mt-ico">👥</span>أونلاين مع صحابك<span class="mt-sub">أوضة بكود — لحد ١٠ لاعبين</span></button>
+            <button class="mode-tile" type="button" data-act="tile-random"><span class="mt-ico">🌍</span>العب مع أي حد<span class="mt-sub">ناس عشوائية من غير كود</span></button>
+            <button class="mode-tile" type="button" data-act="tile-local"><span class="mt-ico">📱</span>على نفس الجهاز<span class="mt-sub">٢–١٠ لاعبين على موبايل واحد</span></button>
+            <button class="mode-tile" type="button" data-act="tile-solo"><span class="mt-ico">🎯</span>لعب فردي<span class="mt-sub">اختبر نفسك</span></button>
+            <button class="mode-tile" type="button" data-act="tile-bot"><span class="mt-ico">🤖</span>ضد الكمبيوتر<span class="mt-sub">٣ مستويات ذكاء</span></button>
+            <button class="mode-tile" type="button" data-act="tile-million"><span class="mt-ico">💰</span>من يربح المليون<span class="mt-sub">١٥ سؤال لحد المليون</span></button>
+            <button class="mode-tile" type="button" data-act="tile-madness"><span class="mt-ico">⏱️</span>دقيقة الجنون<span class="mt-sub">٦٠ ثانية أسئلة ورا بعض</span></button>
+            <button class="mode-tile" type="button" data-act="tile-blink"><span class="mt-ico">⚡</span>تحدي بلينك<span class="mt-sub">تحدّي صاحبك بلينك</span></button>
+            <button class="mode-tile new-tile" type="button" data-act="tile-survival"><span class="mt-new">جديد</span><span class="mt-ico">💀</span>وضع البقاء<span class="mt-sub">٥ أرواح — غلطة بتنقص روح</span></button>
+            <button class="mode-tile new-tile" type="button" data-act="tile-training"><span class="mt-new">جديد</span><span class="mt-ico">📚</span>وضع التدريب<span class="mt-sub">من غير وقت — واتعلّم من غلطك</span></button>
+            <button class="mode-tile new-tile" type="button" data-act="tile-daily"><span class="mt-new">جديد</span><span class="mt-ico">📅</span>التحدي اليومي<span class="mt-sub">١٠ أسئلة ثابتة للكل النهاردة</span></button>
+            <button class="mode-tile new-tile" type="button" data-act="tile-party"><span class="mt-new">جديد</span><span class="mt-ico">🎉</span>وضع الحفلة<span class="mt-sub">٢–٦ لاعبين — الدور بيتنقل لوحده</span></button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>🏆 المنافسات والتقدّم</h2>
+          <p class="hint">الحاجات اللي بتخليك ترجع كل يوم: مهام وسلسلة أيام ومسار موسم وترتيب عالمي وبطولة أسبوعية وكلانات.</p>
+          <div class="mode-grid">
+            <button class="mode-tile" type="button" data-nav="screen-missions"><span class="mt-ico">🎯</span>المهام اليومية<span class="mt-sub" id="play-streak-sub">🔥 سلسلة الأيام</span></button>
+            <button class="mode-tile" type="button" data-nav="screen-pass"><span class="mt-ico">🎫</span>مسار الموسم<span class="mt-sub">جوائز كل شهر</span></button>
+            <button class="mode-tile" type="button" data-nav="screen-board"><span class="mt-ico">🌍</span>الترتيب العالمي<span class="mt-sub">عالمي / أسبوعي / موسم</span></button>
+            <button class="mode-tile" type="button" data-nav="screen-board"><span class="mt-ico">👑</span>البطولة الأسبوعية<span class="mt-sub">أبطال الأسبوع اللي فات</span></button>
+            <button class="mode-tile" type="button" data-nav="screen-clans"><span class="mt-ico">🛡️</span>الكلانات<span class="mt-sub">اعمل كلان أو انضم بكود</span></button>
+            <button class="mode-tile" type="button" data-nav="screen-stats"><span class="mt-ico">📊</span>إحصائياتي<span class="mt-sub">دقة كل فئة ونشاطك</span></button>
+          </div>
         </div>
 
         <button id="btn-quick" class="btn btn-play" type="button" disabled>⚡ العب على طول</button>
@@ -1062,6 +1248,7 @@
               مشاركة الكود
             </button>
           </div>
+          <p class="hint" style="text-align:center;font-weight:800;margin-top:10px">👆 أسرع طريقة تجمّع الشلة: ابعت الكود على واتساب من الزرار الأخضر اللي فوق</p>
           <p id="lobby-status" class="status">جارٍ الاتصال…</p>
           <p id="lobby-settings" class="status"></p>
           <div class="conn-bar" id="conn-bar">
@@ -1258,6 +1445,206 @@
         <p style="text-align:center;font-weight:900;font-size:15px;margin:16px 0 2px;color:var(--ink-soft)">من صُنع سيف محمد 👑</p>
         <div style="text-align:center;margin-bottom:6px">
           <a class="btn plain" style="display:inline-block;text-decoration:none;padding:8px 18px" href="https://wa.me/201061388567?text=%D8%B3%D9%84%D8%A7%D9%85%D8%8C%20%D8%A3%D9%86%D8%A7%20%D8%A8%D9%84%D8%B9%D8%A8%20%D8%B4%D8%BA%D9%91%D9%84%20%D9%85%D8%AE%D9%83%20%D9%88%D8%B9%D8%A7%D9%88%D8%B2%20%D8%A3%D9%82%D9%88%D9%84%D9%83%E2%80%A6" target="_blank" rel="noopener">💬 تواصل مع المطوّر</a>
+        </div>
+      </section>
+
+      <!-- ===== 🕹️ الأركيد: البقاء / التدريب / التحدي اليومي / الحفلة ===== -->
+      <section id="screen-arcade" class="screen">
+        <div class="sub-head">
+          <button class="btn ghost back-btn" type="button" id="btn-arc-quit">إنهاء</button>
+          <h2 class="sub-title" id="arc-title">الوضع</h2>
+        </div>
+
+        <div id="arc-setup" class="hidden">
+          <div class="card hidden" id="arc-party-setup">
+            <h2>🎉 وضع الحفلة — مين هيلعب؟</h2>
+            <p class="hint">من ٢ لـ٦ لاعبين على نفس الجهاز. النقط ظاهرة على الشاشة طول الوقت، وبعد كل سؤال الدور بيتنقل لوحده للاعب اللي بعده — مفيش «ادّي الموبايل لصاحبك» يدوي. كل لاعب عليه ٥ أسئلة في دوره على مدار الماتش.</p>
+            <div id="arc-party-names"></div>
+            <div style="display:flex;gap:8px;margin-top:10px">
+              <button id="btn-party-add" class="btn plain" type="button" style="flex:1">+ ضيف لاعب</button>
+              <button id="btn-party-del" class="btn ghost" type="button" style="flex:1">شيل لاعب</button>
+            </div>
+            <div style="height:10px"></div>
+            <button id="btn-party-start" class="btn" type="button">ابدأ الحفلة 🎉</button>
+          </div>
+          <div class="card hidden" id="arc-train-setup">
+            <h2>📚 وضع التدريب</h2>
+            <p class="hint">١٠ أسئلة من غير أي مؤقّت — جاوب على مهلك، وبعد كل سؤال هتشوف الصح ومعلومة عنه، وفي الآخر مراجعة كاملة لأخطائك.</p>
+            <label class="f-label" for="arc-train-cat">اختار فئة التدريب</label>
+            <select id="arc-train-cat" class="txt"></select>
+            <div style="height:10px"></div>
+            <button id="btn-train-start" class="btn" type="button">ابدأ التدريب 📚</button>
+          </div>
+        </div>
+
+        <div id="arc-play" class="hidden">
+          <div class="arc-hud" id="arc-hud"></div>
+          <div class="arc-scores hidden" id="arc-scores"></div>
+          <div class="arc-turn hidden" id="arc-turn"></div>
+          <div class="card">
+            <p class="hint" id="arc-meta" style="margin:0 0 4px"></p>
+            <p class="arc-q" id="arc-q"></p>
+            <img id="arc-img" class="hidden" alt="" style="max-width:100%;border-radius:12px;margin:6px 0" />
+            <div id="arc-opts"></div>
+            <div class="arc-fact hidden" id="arc-fact"></div>
+            <div style="height:10px"></div>
+            <button id="btn-arc-next" class="btn hidden" type="button">السؤال اللي بعده ←</button>
+          </div>
+        </div>
+
+        <div id="arc-end" class="hidden">
+          <div class="card" style="text-align:center">
+            <p style="font-size:44px;margin:0" id="arc-end-ico">🏁</p>
+            <h2 id="arc-end-title" style="margin-top:6px">خلصت!</h2>
+            <p class="hint" id="arc-end-sub" style="margin-bottom:6px"></p>
+            <p class="xp-gain hidden" id="arc-xp"></p>
+            <div id="arc-end-rows"></div>
+          </div>
+          <div class="card hidden" id="arc-review-card">
+            <h2>🔍 مراجعة الأخطاء</h2>
+            <div id="arc-review"></div>
+          </div>
+          <div class="card">
+            <h2>📤 شارك نتيجتك</h2>
+            <p class="hint">شبكة نتيجتك: 🟩 صح و🟥 غلط — انسخها وابعتها في واتساب، أو نزّل كارت النتيجة كصورة.</p>
+            <p class="arc-grid-txt" id="arc-grid"></p>
+            <p class="hint" id="arc-share-txt" style="text-align:center"></p>
+            <button id="btn-arc-copy" class="btn plain" type="button">نسخ النتيجة كنص 📋</button>
+            <div style="height:8px"></div>
+            <button id="btn-arc-card" class="btn" type="button">اعمل كارت النتيجة كصورة 🖼️</button>
+            <div id="arc-card-box" class="hidden" style="margin-top:12px;text-align:center">
+              <img id="arc-card-img" alt="كارت النتيجة" style="max-width:100%;border-radius:14px" />
+              <div style="height:8px"></div>
+              <a id="arc-card-dl" class="btn amber" href="#" download="shaghel-mokhak-result.png" style="text-decoration:none">تنزيل الصورة ⬇️</a>
+            </div>
+          </div>
+          <button id="btn-arc-again" class="btn amber" type="button">العب تاني 🔁</button>
+          <button class="btn ghost" type="button" data-nav="screen-play">رجوع لشاشة اللعب</button>
+        </div>
+      </section>
+
+      <!-- ===== 🎯 المهام اليومية وسلسلة الأيام ===== -->
+      <section id="screen-missions" class="screen">
+        <div class="sub-head">
+          <button class="btn ghost back-btn" type="button" data-nav="screen-home">رجوع</button>
+          <h2 class="sub-title">المهام وسلسلة الأيام</h2>
+        </div>
+        <div class="card" style="text-align:center">
+          <div class="streak-flame">🔥</div>
+          <h2 style="margin-top:2px">سلسلة أيام اللعب: <span id="streak-count">٠</span> يوم</h2>
+          <p class="hint" id="streak-sub" style="margin-bottom:0"></p>
+        </div>
+        <div class="card">
+          <h2>📅 التحدي اليومي</h2>
+          <p class="hint">١٠ أسئلة ثابتة — نفس الأسئلة عند كل اللاعبين النهاردة. بيتلعب مرة واحدة في اليوم.</p>
+          <p class="status" id="daily-status" style="text-align:start"></p>
+          <button id="btn-daily-go" class="btn" type="button">ابدأ التحدي اليومي 📅</button>
+        </div>
+        <div class="card">
+          <h2>🎯 مهام النهاردة</h2>
+          <div id="missions-daily"></div>
+        </div>
+        <div class="card">
+          <h2>🗓️ مهام الأسبوع</h2>
+          <div id="missions-weekly"></div>
+        </div>
+        <div class="card">
+          <h2>🎫 مسار الموسم</h2>
+          <p class="hint">كل نقطة خبرة بتكسبها الشهر ده بتقرّبك من جوائز مسار الموسم.</p>
+          <button class="btn plain" type="button" data-nav="screen-pass">افتح مسار الموسم 🎫</button>
+        </div>
+      </section>
+
+      <!-- ===== 🎫 مسار الموسم ===== -->
+      <section id="screen-pass" class="screen">
+        <div class="sub-head">
+          <button class="btn ghost back-btn" type="button" data-nav="screen-home">رجوع</button>
+          <h2 class="sub-title">مسار الموسم</h2>
+        </div>
+        <div class="card">
+          <h2 id="pass-season-name">موسم الشهر ده</h2>
+          <p class="hint" id="pass-progress-txt"></p>
+          <div class="ab-bar gold"><div id="pass-progress-bar" style="width:0%"></div></div>
+          <p class="hint" id="pass-titles-txt" style="margin-top:10px"></p>
+        </div>
+        <div id="pass-tiers"></div>
+      </section>
+
+      <!-- ===== 🏆 الترتيب العالمي والبطولة الأسبوعية ===== -->
+      <section id="screen-board" class="screen">
+        <div class="sub-head">
+          <button class="btn ghost back-btn" type="button" data-nav="screen-home">رجوع</button>
+          <h2 class="sub-title">الترتيب العالمي</h2>
+        </div>
+        <div class="card">
+          <h2>👑 البطولة الأسبوعية</h2>
+          <p class="hint">ترتيب «الأسبوعي» هو البطولة: أعلى ٣ لاعبين في نقط الأسبوع بياخدوا ميدالية البطولة وبونص خبرة أول ما الأسبوع الجديد يبدأ.</p>
+          <p class="status" id="tourn-countdown" style="text-align:start;font-weight:900"></p>
+          <p class="status" id="tourn-mine" style="text-align:start"></p>
+          <h3 style="margin:14px 0 4px;font-size:16px;font-weight:900">🏆 أبطال الأسبوع الماضي</h3>
+          <div id="tourn-winners"><p class="hint" style="margin:0">جارٍ التحميل…</p></div>
+        </div>
+        <div class="ab-tabs">
+          <button class="ab-tab sel" type="button" data-btab="xp">🌍 العالمي</button>
+          <button class="ab-tab" type="button" data-btab="weeklyPts">🗓️ الأسبوعي</button>
+          <button class="ab-tab" type="button" data-btab="seasonPts">🎫 الموسم</button>
+          <button class="ab-tab" type="button" data-btab="friends">👥 ترتيب الأصحاب</button>
+        </div>
+        <p class="status" id="board-mine" style="text-align:start;margin-top:12px"></p>
+        <div id="board-list"><p class="hint" style="margin-top:12px">جارٍ تحميل الترتيب…</p></div>
+        <p class="hint" id="board-hint" style="margin-top:12px"></p>
+        <button id="btn-board-refresh" class="btn plain" type="button">تحديث الترتيب 🔄</button>
+      </section>
+
+      <!-- ===== 🛡️ الكلانات ===== -->
+      <section id="screen-clans" class="screen">
+        <div class="sub-head">
+          <button class="btn ghost back-btn" type="button" data-nav="screen-home">رجوع</button>
+          <h2 class="sub-title">الكلانات</h2>
+        </div>
+        <div id="clan-mine"></div>
+        <div class="card" id="clan-join-card">
+          <h2>🛡️ اعمل كلان أو انضم لواحد</h2>
+          <p class="hint">الكلان بيجمع نقط أعضائه الأسبوعية وبيتنافس مع باقي الكلانات. كل لاعب في كلان واحد بس.</p>
+          <label class="f-label" for="clan-name">اسم كلان جديد</label>
+          <input id="clan-name" class="txt" type="text" maxlength="24" placeholder="مثال: عباقرة الكيمياء" autocomplete="off" />
+          <div style="height:8px"></div>
+          <button id="btn-clan-create" class="btn" type="button">إنشاء كلان جديد 🛡️</button>
+          <label class="f-label" for="clan-code">عندك كود كلان؟</label>
+          <input id="clan-code" class="txt code-input" type="text" maxlength="7" placeholder="XXX-XXX" autocomplete="off" />
+          <div style="height:8px"></div>
+          <button id="btn-clan-join" class="btn amber" type="button">الانضمام بالكود</button>
+          <p class="status" id="clan-status" style="text-align:start"></p>
+        </div>
+        <div class="card">
+          <h2>🏆 ترتيب الكلانات (نقط الأسبوع)</h2>
+          <div id="clan-board"><p class="hint" style="margin:0">جارٍ التحميل…</p></div>
+        </div>
+      </section>
+
+      <!-- ===== 📊 إحصائياتي ===== -->
+      <section id="screen-stats" class="screen">
+        <div class="sub-head">
+          <button class="btn ghost back-btn" type="button" data-nav="screen-home">رجوع</button>
+          <h2 class="sub-title">إحصائياتي</h2>
+        </div>
+        <div class="card">
+          <h2>📊 أرقامك كلها</h2>
+          <div class="stat-grid" id="stats-totals"></div>
+          <p class="hint" id="stats-callouts" style="margin-top:12px"></p>
+        </div>
+        <div class="card">
+          <h2>🎯 دقتك في كل فئة</h2>
+          <div id="stats-cats"></div>
+        </div>
+        <div class="card">
+          <h2>📅 نشاطك الأسبوع ده (ماتشات كل يوم)</h2>
+          <div class="wk-act" id="stats-week"></div>
+        </div>
+        <div class="card">
+          <h2>💀 أحسن محاولة بقاء</h2>
+          <p class="hint" id="stats-survival" style="margin:0"></p>
+          <button class="btn plain" type="button" data-act="tile-survival" style="margin-top:10px">العب وضع البقاء 💀</button>
         </div>
       </section>
 
@@ -6958,6 +7345,723 @@
         toast("وصلك تحدي بلينك من " + (data.n || "صاحبك") + " ⚡");
       } catch (e) {}
     })();
+    
+    /* ============================================================
+       🆕 إضافات «العباقرة» — أنظمة الاحتفاظ والمنافسة (بطلب المالك ٢٠٢٦-١٢-٠٤):
+       بقاء • تدريب • تحدي يومي • مهام وسلسلة أيام • مسار موسم • ترتيب وبطولة وكلانات (واجهات)
+       كل الحالة هنا في مفتاح واحد tc_abakra_v1 وبيتزامن مع السحابة زي باقي مفاتيح اللعبة.
+       ============================================================ */
+    screens.push("screen-arcade", "screen-missions", "screen-pass", "screen-board", "screen-clans", "screen-stats");
+
+    var AB_KEY = "tc_abakra_v1";
+    var AB = null;
+    function abState() {
+      if (AB) return AB;
+      AB = { streak: { last: "", count: 0, saveWeek: "", saveUsed: false }, daily: { date: "", done: false, results: [], score: 0 },
+        ctr: { dkey: "", d: { play: 0, correct: 0, special: 0, claimed: {} }, wkey: "", w: { play: 0, correct: 0, wins: 0, claimed: {} } },
+        wk: { id: "", xp: 0 }, mo: { id: "", xp: 0 }, act: {}, survivalBest: 0, passClaimed: {}, titles: [], accs: [],
+        clan: "", tourn: { checkedWeek: "", lastRank: 0, medals: 0 }, shareGrid: [] };
+      try {
+        var p = JSON.parse(window.localStorage.getItem(AB_KEY) || "null");
+        if (p && typeof p === "object") { for (var k in AB) { if (p[k] !== undefined) AB[k] = p[k]; } }
+      } catch (e) {}
+      return AB;
+    }
+    function abSave() { try { window.localStorage.setItem(AB_KEY, JSON.stringify(abState())); } catch (e) {} }
+
+    function abDayKey(d) { d = d || new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+    function abWeekId(d) {
+      d = d || new Date();
+      var t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+      var day = (t.getUTCDay() + 6) % 7; t.setUTCDate(t.getUTCDate() - day + 3);
+      var first = new Date(Date.UTC(t.getUTCFullYear(), 0, 4)); var fd = (first.getUTCDay() + 6) % 7; first.setUTCDate(first.getUTCDate() - fd + 3);
+      var wk = 1 + Math.round((t - first) / (7 * 864e5));
+      return t.getUTCFullYear() + "-W" + String(wk).padStart(2, "0");
+    }
+    function abPrevWeekId() { return abWeekId(new Date(Date.now() - 7 * 864e5)); }
+    function abMonthKey(d) { d = d || new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); }
+    var AB_MONTH_NAMES = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
+
+    /* 🔥 سلسلة الأيام: يوم فائت واحد بيتنقذ بـ«حفظ السلسلة» مرة واحدة في الأسبوع */
+    function abTouchDay() {
+      var ab = abState(), today = abDayKey(), wk = abWeekId();
+      if (ab.streak.saveWeek !== wk) { ab.streak.saveWeek = wk; ab.streak.saveUsed = false; }
+      if (ab.streak.last === today) { abSave(); return; }
+      var yest = abDayKey(new Date(Date.now() - 864e5));
+      if (!ab.streak.last) ab.streak.count = 1;
+      else if (ab.streak.last === yest) ab.streak.count++;
+      else {
+        var diff = Math.round((new Date(today) - new Date(ab.streak.last)) / 864e5);
+        if (diff === 2 && !ab.streak.saveUsed) { ab.streak.saveUsed = true; ab.streak.count++; setTimeout(function () { toast("🛟 «حفظ السلسلة» أنقذ سلسلتك! فاتك يوم واحد بس والسلسلة كمّلت — فاضلك الحفظ ده لآخر الأسبوع"); }, 1200); }
+        else ab.streak.count = 1;
+      }
+      ab.streak.last = today; abSave();
+    }
+
+    /* تتبع خبرة الأسبوع والموسم (للبطولة والترتيب ومسار الموسم) */
+    function abTrackXP(n, skipSeason) {
+      if (!n) return;
+      var ab = abState(), wk = abWeekId(), mo = abMonthKey();
+      if (ab.wk.id !== wk) ab.wk = { id: wk, xp: 0 };
+      ab.wk.xp += n;
+      if (!skipSeason) { if (ab.mo.id !== mo) ab.mo = { id: mo, xp: 0 }; ab.mo.xp += n; }
+      abSave();
+    }
+    function awardXP(n, label, skipSeason) {
+      if (!n) return;
+      MYSTATS.xp = (MYSTATS.xp || 0) + n;
+      saveMyStats(); renderMyStats();
+      abTrackXP(n, skipSeason);
+      if (label) toast("⭐ +" + arNum(n) + " خبرة — " + label);
+    }
+
+    /* عدّادات المهام والنشاط اليومي */
+    function abCtr() {
+      var ab = abState(), dk = abDayKey(), wk = abWeekId();
+      if (ab.ctr.dkey !== dk) ab.ctr = { dkey: dk, d: { play: 0, correct: 0, special: 0, claimed: {} }, wkey: ab.ctr.wkey, w: ab.ctr.w };
+      if (ab.ctr.wkey !== wk) { ab.ctr.wkey = wk; ab.ctr.w = { play: 0, correct: 0, wins: 0, claimed: {} }; }
+      return ab.ctr;
+    }
+    function abOnPlay(kind) {
+      var c = abCtr(), ab = abState(), dk = abDayKey();
+      c.d.play++; c.w.play++;
+      ab.act[dk] = (ab.act[dk] || 0) + 1;
+      var keys = Object.keys(ab.act).sort(); while (keys.length > 14) { delete ab.act[keys.shift()]; }
+      if (kind === "survival" || kind === "daily") c.d.special++;
+      abSave();
+    }
+    function abOnCorrect(n) { if (!n) return; var c = abCtr(); c.d.correct += n; c.w.correct += n; abSave(); }
+    function abOnWin() { var c = abCtr(); c.w.wins++; abSave(); }
+
+    /* أجوبة اللاعب سؤال-سؤال (لشبكة المشاركة) + ربط الماتشات العادية بالمهام والترتيب */
+    var ABQ = [];
+    var _origRecordCatResult = recordCatResult;
+    recordCatResult = function (q, correct) { _origRecordCatResult(q, correct); try { ABQ.push(!!correct); } catch (e) {} };
+    var _origRecordMyMatch = recordMyMatch;
+    recordMyMatch = function (won, myStats) {
+      _origRecordMyMatch(won, myStats);
+      try {
+        abTrackXP((typeof LAST_XP_GAIN !== "undefined" && LAST_XP_GAIN) || 0);
+        abOnPlay("match");
+        if (myStats) abOnCorrect(myStats.correctPicks || 0);
+        if (won) abOnWin();
+        abState().shareGrid = ABQ.slice(-50); ABQ = [];
+        abSave();
+        if (window.__fbSocial) window.__fbSocial.pushMine();
+      } catch (e) {}
+    };
+
+    /* ================= 🎯 المهام اليومية والأسبوعية ================= */
+    var MISSIONS_D = [
+      { id: "play", ico: "🎮", name: "العب ماتشين", desc: "أي وضع — ماتشات عادية أو أوضاع الأركيد الجديدة", target: 2, reward: 40, get: function (c) { return c.play; } },
+      { id: "correct", ico: "✅", name: "١٥ إجابة صح", desc: "اجمع ١٥ إجابة صحيحة النهاردة في أي وضع", target: 15, reward: 50, get: function (c) { return c.correct; } },
+      { id: "special", ico: "🆕", name: "جرّب الجديد", desc: "العب وضع البقاء أو التحدي اليومي مرة واحدة", target: 1, reward: 40, get: function (c) { return c.special; } }
+    ];
+    var MISSIONS_W = [
+      { id: "play", ico: "🎮", name: "٨ ماتشات في الأسبوع", desc: "العب ٨ ماتشات أو جلسات أركيد الأسبوع ده", target: 8, reward: 150, get: function (c) { return c.play; } },
+      { id: "correct", ico: "✅", name: "٦٠ إجابة صح في الأسبوع", desc: "اجمع ٦٠ إجابة صحيحة الأسبوع ده", target: 60, reward: 150, get: function (c) { return c.correct; } },
+      { id: "wins", ico: "🏆", name: "٣ انتصارات في الأسبوع", desc: "اكسب ٣ ماتشات الأسبوع ده", target: 3, reward: 200, get: function (c) { return c.wins; } }
+    ];
+    function missionRow(m, ctr, scope) {
+      var cur = Math.min(m.get(ctr), m.target), done = cur >= m.target, claimed = !!ctr.claimed[m.id];
+      var pct = Math.round(cur / m.target * 100);
+      var btn = claimed ? '<button class="btn plain" disabled>اتاخدت ✓</button>'
+        : done ? '<button class="btn amber" type="button" data-claim="' + scope + ":" + m.id + '">خد +' + arNum(m.reward) + " خبرة</button>"
+        : '<button class="btn plain" disabled>' + arNum(cur) + " / " + arNum(m.target) + "</button>";
+      return '<div class="mission-row"><span class="m-ico">' + m.ico + '</span><div class="m-body"><b>' + m.name + '</b><small>' + m.desc + '</small><div class="ab-bar"><div style="width:' + pct + '%"></div></div></div>' + btn + "</div>";
+    }
+    function renderMissionsAll() {
+      var ab = abState(), c = abCtr();
+      var sc = $("streak-count"); if (sc) sc.textContent = arNum(ab.streak.count);
+      var ss = $("streak-sub");
+      if (ss) ss.textContent = ab.streak.count > 1
+        ? ("بتلعب " + arNum(ab.streak.count) + " يوم ورا بعض — كمّل! 🛟 حفظ السلسلة الأسبوعي: " + (ab.streak.saveUsed ? "اتستخدم الأسبوع ده" : "جاهز لو فاتك يوم واحد"))
+        : "العب أي حاجة كل يوم عشان سلسلتك تكبر. 🛟 لو فاتك يوم واحد، «حفظ السلسلة» بينقذها مرة واحدة كل أسبوع.";
+      var hs = $("home-streak-sub"); if (hs) hs.textContent = "🔥 سلسلة: " + arNum(ab.streak.count) + " يوم";
+      var ps = $("play-streak-sub"); if (ps) ps.textContent = "🔥 سلسلة: " + arNum(ab.streak.count) + " يوم";
+      var dd = $("missions-daily"); if (dd) dd.innerHTML = MISSIONS_D.map(function (m) { return missionRow(m, c.d, "d"); }).join("");
+      var ww = $("missions-weekly"); if (ww) ww.innerHTML = MISSIONS_W.map(function (m) { return missionRow(m, c.w, "w"); }).join("");
+      var ds = $("daily-status"), dg = $("btn-daily-go");
+      if (ds && dg) {
+        if (ab.daily.date === abDayKey() && ab.daily.done) {
+          ds.textContent = "لعبته النهاردة ✓ — جبت " + arNum(ab.daily.score) + " من ١٠ " + ab.daily.results.map(function (r) { return r ? "🟩" : "🟥"; }).join("");
+          dg.textContent = "شوف نتيجة التحدي اليومي 📅";
+        } else { ds.textContent = "لسه ملعبتش تحدي النهاردة — مستني إيه؟"; dg.textContent = "ابدأ التحدي اليومي 📅"; }
+      }
+    }
+    document.addEventListener("click", function (e) {
+      var b = e.target && e.target.closest ? e.target.closest("[data-claim]") : null;
+      if (!b) return;
+      var parts = String(b.getAttribute("data-claim")).split(":"), scope = parts[0], id = parts[1];
+      var c = abCtr(), ctr = scope === "d" ? c.d : c.w, defs = scope === "d" ? MISSIONS_D : MISSIONS_W;
+      var m = null; defs.forEach(function (x) { if (x.id === id) m = x; });
+      if (!m || ctr.claimed[id] || m.get(ctr) < m.target) return;
+      ctr.claimed[id] = true; abSave();
+      awardXP(m.reward, "مهمة «" + m.name + "» خلصت 🎯");
+      renderMissionsAll();
+    });
+
+    /* ================= 🎫 مسار الموسم ================= */
+    var PASS_TIERS = 24, PASS_TIER_XP = 100;
+    var PASS_TITLES = ["نجم الموسم ⭐", "صيّاد النقط 🎯", "عقل لا ينام 🧠", "ملك التحديات 👑", "أسطورة الموسم 🌟", "العقل المدبّر 🕵️", "بطل الشهر 🏆"];
+    var PASS_ACCS = ["نظارة العبقري 🕶️", "كاب البطل 🧢", "وشاح الأسطورة 🧣", "تاج الموسم 👑"];
+    function passReward(t) {
+      if (t % 5 === 0) return { kind: "acc", label: "إكسسوار شخصية: " + PASS_ACCS[(t / 5 - 1) % PASS_ACCS.length] };
+      if (t % 3 === 0) return { kind: "title", label: "لقب: " + PASS_TITLES[(Math.floor(t / 3) - 1) % PASS_TITLES.length] };
+      return { kind: "xp", label: "+٥٠ نقطة خبرة", xp: 50 };
+    }
+    function renderPass() {
+      var ab = abState(), mo = abMonthKey(), now = new Date();
+      var mxp = ab.mo.id === mo ? ab.mo.xp : 0;
+      var tier = Math.min(PASS_TIERS, Math.floor(mxp / PASS_TIER_XP));
+      var sn = $("pass-season-name"); if (sn) sn.textContent = "🎫 موسم " + AB_MONTH_NAMES[now.getMonth()] + " " + arNum(now.getFullYear());
+      var pt = $("pass-progress-txt"); if (pt) pt.textContent = "جمعت " + arNum(mxp) + " نقطة خبرة الشهر ده — وصلت للمستوى " + arNum(tier) + " من " + arNum(PASS_TIERS) + (tier < PASS_TIERS ? "، وفاضلك " + arNum((tier + 1) * PASS_TIER_XP - mxp) + " خبرة للمستوى اللي بعده." : " — خلّصت المسار كله يا وحش! 👑");
+      var pb = $("pass-progress-bar"); if (pb) pb.style.width = Math.round(tier / PASS_TIERS * 100) + "%";
+      var tt = $("pass-titles-txt");
+      if (tt) tt.innerHTML = (ab.titles.length ? "ألقابك: " + ab.titles.map(esc).join(" • ") + "<br>" : "") + (ab.accs.length ? "إكسسواراتك: " + ab.accs.map(esc).join(" • ") : "");
+      var box = $("pass-tiers"); if (!box) return;
+      var html = "";
+      for (var t = 1; t <= PASS_TIERS; t++) {
+        var r = passReward(t), reached = mxp >= t * PASS_TIER_XP, key = mo + ":" + t, claimed = !!ab.passClaimed[key];
+        var claimBtn = claimed ? '<button class="btn plain" disabled>اتاخدت ✓</button>'
+          : reached ? '<button class="btn amber" type="button" data-pass="' + t + '">استلم الجائزة</button>'
+          : '<button class="btn plain" disabled>🔒 ' + arNum(t * PASS_TIER_XP) + " خبرة</button>";
+        html += '<div class="pass-tier' + (reached ? " reached" : "") + '"><div class="pt-head">المستوى ' + arNum(t) + (reached ? " ✓" : "") + '</div>'
+          + '<div class="pt-rw"><span>🎁 ' + esc(r.label) + '</span>' + claimBtn + "</div>"
+          + '<div class="pt-rw locked"><span>💎 مميز: ' + esc(r.label) + " (نسخة ذهبية)</span><span style=\"margin-inline-start:auto;font-weight:900\">قريبًا 🔒</span></div></div>";
+      }
+      box.innerHTML = html;
+    }
+    document.addEventListener("click", function (e) {
+      var b = e.target && e.target.closest ? e.target.closest("[data-pass]") : null;
+      if (!b) return;
+      var t = +b.getAttribute("data-pass"), ab = abState(), mo = abMonthKey(), key = mo + ":" + t;
+      var mxp = ab.mo.id === mo ? ab.mo.xp : 0;
+      if (ab.passClaimed[key] || mxp < t * PASS_TIER_XP) return;
+      var r = passReward(t);
+      ab.passClaimed[key] = true;
+      if (r.kind === "title") { var lbl = r.label.replace(/^لقب: /, ""); if (ab.titles.indexOf(lbl) < 0) ab.titles.push(lbl); toast("🏅 لقب جديد: " + lbl); }
+      else if (r.kind === "acc") { var acc = r.label.replace(/^إكسسوار شخصية: /, ""); if (ab.accs.indexOf(acc) < 0) ab.accs.push(acc); toast("🎨 إكسسوار جديد: " + acc); }
+      abSave();
+      if (r.kind === "xp") awardXP(r.xp, "جائزة مسار الموسم 🎫", true);
+      renderPass();
+    });
+
+    /* ================= 🕹️ محرك الأركيد: بقاء / تدريب / يومي / حفلة ================= */
+    var A = null, A_TIMER = null;
+    function arcPoolItems() {
+      var pool = [], seen = {};
+      function push(it) { if (it && !it.sound && Array.isArray(it.a) && it.a.length >= 2 && it.id && !seen[it.id]) { seen[it.id] = 1; pool.push(it); } }
+      QUESTIONS.forEach(push);
+      Object.keys(CAT_BANK).forEach(function (c) { if (c === "sounds" || c === "general") return; (CAT_BANK[c] || []).forEach(push); });
+      return pool;
+    }
+    function abRng(seedStr) {
+      var h = 2166136261;
+      for (var i = 0; i < seedStr.length; i++) { h ^= seedStr.charCodeAt(i); h = Math.imul(h, 16777619); }
+      var a = h >>> 0;
+      return function () { a |= 0; a = (a + 0x6D2B79F5) | 0; var t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    }
+    function dailyItems() {
+      var pool = arcPoolItems(), rnd = abRng("daily-" + abDayKey()), idxs = pool.map(function (_, i) { return i; });
+      for (var i = idxs.length - 1; i > 0; i--) { var j = Math.floor(rnd() * (i + 1)); var t = idxs[i]; idxs[i] = idxs[j]; idxs[j] = t; }
+      return idxs.slice(0, 10).map(function (i) { return pool[i]; });
+    }
+    function arcShowPanels(which) {
+      ["arc-setup", "arc-play", "arc-end"].forEach(function (id) { var el = $(id); if (el) el.classList.toggle("hidden", id !== which); });
+    }
+    function arcTitle(kind) { return { survival: "💀 وضع البقاء", training: "📚 وضع التدريب", daily: "📅 التحدي اليومي", party: "🎉 وضع الحفلة" }[kind] || "الأركيد"; }
+
+    function arcStart(kind, opts) {
+      opts = opts || {};
+      if (!BANK_LOADED) { toast("الأسئلة لسه بتتحمّل… ثواني ⏳"); whenBankReady(function () { arcStart(kind, opts); }); return; }
+      if (A_TIMER) { clearTimeout(A_TIMER); A_TIMER = null; }
+      A = { kind: kind, qs: [], idx: 0, correct: 0, results: [], log: [], lives: 5, sudden: false, players: null, scores: null, turn: 0, locked: false, cat: opts.cat || "" };
+      if (kind === "survival") {
+        A.qs = pickQuestions({ mode: "classic", cats: SET.cats, totalQ: 30, qTime: 15, teams: false, persist: true, excludeIds: [] });
+        abOnPlay("survival");
+      } else if (kind === "training") {
+        var cats = opts.cat ? [opts.cat] : SET.cats;
+        A.qs = pickQuestions({ mode: "classic", cats: cats, totalQ: 10, qTime: 15, teams: false, persist: false, excludeIds: [] });
+        abOnPlay("training");
+      } else if (kind === "daily") {
+        var ab = abState();
+        if (ab.daily.date === abDayKey() && ab.daily.done) { A = null; arcShowDailyDone(); return; }
+        A.qs = dailyItems().map(function (it) { return toMcq(it); });
+        abOnPlay("daily");
+      } else if (kind === "party") {
+        A.players = opts.players || [];
+        A.scores = A.players.map(function () { return 0; });
+        A.qs = pickQuestions({ mode: "classic", cats: SET.cats, totalQ: A.players.length * 5, qTime: 15, teams: false, persist: true, excludeIds: [] });
+        abOnPlay("party");
+      }
+      if (!A.qs.length) { toast("ملقيناش أسئلة كفاية للوضع ده دلوقتي"); A = null; return; }
+      $("arc-title").textContent = arcTitle(kind);
+      arcShowPanels("arc-play");
+      show("screen-arcade");
+      arcRender();
+    }
+    function arcRefillSurvival() {
+      var more = pickQuestions({ mode: "classic", cats: SET.cats, totalQ: 30, qTime: 15, teams: false, persist: false, excludeIds: A.qs.map(function (q) { return q.id; }).filter(Boolean) });
+      A.qs = A.qs.concat(more);
+    }
+    function arcRender() {
+      if (!A) return;
+      if (A.idx >= A.qs.length) {
+        if (A.kind === "survival" && A.lives > 0) { arcRefillSurvival(); if (A.idx >= A.qs.length) { arcEnd(); return; } }
+        else { arcEnd(); return; }
+      }
+      var q = A.qs[A.idx];
+      if (A.kind === "survival" && A.idx >= 20 && !A.sudden) {
+        A.sudden = true; if (A.lives > 1) A.lives = 1;
+        toast("☠️ الموت المفاجئ! من هنا ورايح غلطة واحدة تخلّص عليك");
+      }
+      var hud = "";
+      if (A.kind === "survival") hud = '<span class="arc-chip lives">' + "❤️".repeat(Math.max(0, A.lives)) + '</span><span class="arc-chip">السؤال ' + arNum(A.idx + 1) + '</span><span class="arc-chip">صح: ' + arNum(A.correct) + '</span><span class="arc-chip">أحسن محاولة: ' + arNum(Math.max(abState().survivalBest, A.results.length)) + "</span>" + (A.sudden ? '<span class="arc-chip" style="color:var(--red)">☠️ موت مفاجئ</span>' : "");
+      else if (A.kind === "training") hud = '<span class="arc-chip">سؤال ' + arNum(A.idx + 1) + " من " + arNum(A.qs.length) + '</span><span class="arc-chip">صح: ' + arNum(A.correct) + '</span><span class="arc-chip">من غير مؤقّت — على مهلك 🌿</span>';
+      else if (A.kind === "daily") hud = '<span class="arc-chip">📅 تحدي ' + abDayKey() + '</span><span class="arc-chip">سؤال ' + arNum(A.idx + 1) + " من " + arNum(A.qs.length) + '</span><span class="arc-chip">صح: ' + arNum(A.correct) + "</span>";
+      else if (A.kind === "party") hud = '<span class="arc-chip">سؤال ' + arNum(A.idx + 1) + " من " + arNum(A.qs.length) + '</span><span class="arc-chip">الجولة ' + arNum(Math.floor(A.idx / A.players.length) + 1) + "</span>";
+      $("arc-hud").innerHTML = hud;
+      var scBox = $("arc-scores"), turnBox = $("arc-turn");
+      if (A.kind === "party") {
+        scBox.classList.remove("hidden"); turnBox.classList.remove("hidden");
+        A.turn = A.idx % A.players.length;
+        scBox.innerHTML = A.players.map(function (n, i) { return '<div class="arc-score' + (i === A.turn ? " on" : "") + '">' + esc(n) + "<b>" + arNum(A.scores[i]) + "</b></div>"; }).join("");
+        turnBox.textContent = "🎯 دور " + A.players[A.turn] + " — جاوب يا بطل!";
+      } else { scBox.classList.add("hidden"); turnBox.classList.add("hidden"); }
+      var meta = "";
+      try { meta = qCatLabel(q) || ""; } catch (e) {}
+      $("arc-meta").textContent = meta;
+      $("arc-q").textContent = q.q;
+      var img = $("arc-img");
+      if (q.img) { img.src = q.img; img.classList.remove("hidden"); } else { img.removeAttribute("src"); img.classList.add("hidden"); }
+      var fact = $("arc-fact"); fact.classList.add("hidden"); fact.textContent = "";
+      $("btn-arc-next").classList.add("hidden");
+      var letters = ["أ", "ب", "ج", "د", "هـ", "و"];
+      $("arc-opts").innerHTML = q.options.map(function (o, i) { return '<button class="arc-opt" type="button" data-arc="' + i + '">' + (letters[i] || "") + " — " + esc(o) + "</button>"; }).join("");
+      A.locked = false;
+    }
+    function arcAnswer(i) {
+      if (!A || A.locked) return;
+      A.locked = true;
+      var q = A.qs[A.idx], ok = i === q.correct;
+      A.results.push(ok); A.log.push({ q: q, picked: i });
+      if (ok) { A.correct++; if (A.kind === "party") A.scores[A.turn] += 100; }
+      try { recordCatResult(q, ok); } catch (e) {}
+      abOnCorrect(ok ? 1 : 0);
+      sfx(ok ? "correct" : "wrong");
+      Array.prototype.forEach.call(document.querySelectorAll("#arc-opts .arc-opt"), function (b, bi) {
+        b.disabled = true;
+        if (bi === q.correct) b.classList.add("good");
+        else if (bi === i) b.classList.add("bad");
+      });
+      if (q.fact) { var f = $("arc-fact"); f.textContent = "💡 " + q.fact; f.classList.remove("hidden"); }
+      if (A.kind === "survival" && !ok) {
+        A.lives--;
+        if (A.lives <= 0) { A_TIMER = setTimeout(arcEnd, 1500); return; }
+      }
+      if (A.kind === "training") { $("btn-arc-next").classList.remove("hidden"); return; }
+      A_TIMER = setTimeout(function () { if (A) { A.idx++; arcRender(); } }, A.kind === "party" ? 1700 : 1400);
+    }
+    function arcEnd() {
+      if (!A) return;
+      if (A_TIMER) { clearTimeout(A_TIMER); A_TIMER = null; }
+      var kind = A.kind, ab = abState(), xp = 0, ico = "🏁", title = "", sub = "", rows = "";
+      var grid = A.results.slice();
+      if (kind === "survival") {
+        var run = A.results.length;
+        if (run > ab.survivalBest) { ab.survivalBest = run; }
+        xp = A.correct * 10 + (run >= 20 ? 50 : 0);
+        ico = "💀"; title = "انتهت محاولة البقاء!";
+        sub = "فضلت عايش " + arNum(run) + " سؤال وجاوبت " + arNum(A.correct) + " صح" + (A.sudden ? " — ووصلت للموت المفاجئ ☠️" : "") + ". أحسن محاولة ليك: " + arNum(ab.survivalBest) + " سؤال.";
+        rows = '<div class="ab-row"><span class="rk">💀</span><div class="who"><b>أسئلة عدّيتها</b></div><span class="pts">' + arNum(run) + '</span></div><div class="ab-row"><span class="rk">✅</span><div class="who"><b>إجابات صح</b></div><span class="pts">' + arNum(A.correct) + "</span></div>";
+      } else if (kind === "training") {
+        xp = A.correct * 3;
+        ico = "📚"; title = "خلصت جلسة التدريب!";
+        sub = "جاوبت " + arNum(A.correct) + " من " + arNum(A.qs.length) + " صح — راجع أخطاءك تحت وارجع أقوى.";
+      } else if (kind === "daily") {
+        xp = A.correct * 15 + (A.correct === 10 ? 50 : 0);
+        ab.daily = { date: abDayKey(), done: true, results: grid, score: A.correct };
+        ico = "📅"; title = "خلصت التحدي اليومي!";
+        sub = "جبت " + arNum(A.correct) + " من ١٠ — دي نفس الأسئلة اللي كل اللاعبين لعبوها النهاردة. التحدي الجديد بيفتح بكرة.";
+      } else if (kind === "party") {
+        xp = 15;
+        var order = A.players.map(function (n, i) { return { n: n, s: A.scores[i] }; }).sort(function (a, b) { return b.s - a.s; });
+        ico = "🎉"; title = "🏆 بطل الحفلة: " + order[0].n;
+        sub = "النقط كانت ظاهرة على الشاشة طول الوقت والدور اتنقل لوحده — كده الحفلة بتتلعب!";
+        rows = order.map(function (p, i) { return '<div class="ab-row' + (i === 0 ? " me" : "") + '"><span class="rk">' + arNum(i + 1) + '</span><div class="who"><b>' + esc(p.n) + '</b></div><span class="pts">' + arNum(p.s) + " نقطة</span></div>"; }).join("");
+      }
+      ab.shareGrid = grid; abSave();
+      if (xp > 0) awardXP(xp, null);
+      $("arc-end-ico").textContent = ico;
+      $("arc-end-title").textContent = title;
+      $("arc-end-sub").textContent = sub;
+      var xg = $("arc-xp");
+      if (xp > 0) { xg.textContent = "⭐ كسبت " + arNum(xp) + " نقطة خبرة من الجلسة دي"; xg.classList.remove("hidden"); } else xg.classList.add("hidden");
+      $("arc-end-rows").innerHTML = rows;
+      var wrong = A.log.filter(function (e) { return e.picked !== e.q.correct; });
+      var rc = $("arc-review-card");
+      if (wrong.length) {
+        rc.classList.remove("hidden");
+        $("arc-review").innerHTML = wrong.map(function (e) {
+          return '<div class="ab-row" style="display:block"><b>' + esc(e.q.q) + '</b><div style="margin-top:4px;font-weight:700;color:var(--red)">إجابتك: ' + esc(e.q.options[e.picked] || "—") + '</div><div style="font-weight:700;color:var(--green)">الصح: ' + esc(e.q.options[e.q.correct]) + "</div>" + (e.q.fact ? '<div style="margin-top:4px;color:var(--ink-soft);font-weight:700">💡 ' + esc(e.q.fact) + "</div>" : "") + "</div>";
+        }).join("");
+      } else rc.classList.add("hidden");
+      arcFillShare(arcTitle(kind), grid);
+      arcShowPanels("arc-end");
+      if (kind !== "party" && A.correct >= Math.ceil(A.qs.length / 2)) sfx("win");
+      A = null;
+      if (window.__fbSocial) window.__fbSocial.pushMine();
+    }
+    function arcShowDailyDone() {
+      var ab = abState();
+      $("arc-title").textContent = arcTitle("daily");
+      $("arc-end-ico").textContent = "📅";
+      $("arc-end-title").textContent = "لعبت التحدي اليومي النهاردة خلاص ✓";
+      $("arc-end-sub").textContent = "جبت " + arNum(ab.daily.score) + " من ١٠ النهاردة — التحدي الجديد بيفتح بكرة بنفس التوقيت.";
+      $("arc-xp").classList.add("hidden");
+      $("arc-end-rows").innerHTML = "";
+      $("arc-review-card").classList.add("hidden");
+      arcFillShare(arcTitle("daily"), ab.daily.results || []);
+      A_SHARE.kind = "daily";
+      arcShowPanels("arc-end");
+      show("screen-arcade");
+    }
+    function shareGridTxt(results) { return (results || []).map(function (r) { return r ? "🟩" : "🟥"; }).join(""); }
+    function shareTextFor(title, results) {
+      var c = (results || []).filter(Boolean).length;
+      return "🧠 " + title + " — شغّل مخك\n" + shareGridTxt(results) + "\n" + "جبت " + c + " من " + (results || []).length + " صح ✅\nالعبها من هنا: https://shaghelmokhak.github.io/quiz-game/";
+    }
+    function arcFillShare(title, results) {
+      $("arc-grid").textContent = shareGridTxt(results) || "—";
+      $("arc-share-txt").textContent = "جبت " + arNum((results || []).filter(Boolean).length) + " من " + arNum((results || []).length) + " صح";
+      var cb = $("arc-card-box"); if (cb) cb.classList.add("hidden");
+      A_SHARE = { title: title, results: (results || []).slice() };
+    }
+    var A_SHARE = { title: "", results: [] };
+    function drawShareCard(title, results) {
+      var cv = document.createElement("canvas"); cv.width = 840; cv.height = 1000;
+      var g = cv.getContext("2d");
+      var grad = g.createLinearGradient(0, 0, 840, 1000); grad.addColorStop(0, "#141c4d"); grad.addColorStop(1, "#3a2a7a");
+      g.fillStyle = grad; g.fillRect(0, 0, 840, 1000);
+      g.fillStyle = "#ffb52e"; g.font = "900 64px Cairo, sans-serif"; g.textAlign = "center";
+      g.fillText("شغّل مخك 🧠", 420, 130);
+      g.fillStyle = "#eef1ff"; g.font = "800 44px Cairo, sans-serif";
+      g.fillText(title, 420, 215);
+      g.font = "700 38px Cairo, sans-serif"; g.fillStyle = "#a9b3dd";
+      g.fillText(myName(), 420, 285);
+      var n = results.length, cell = Math.min(96, Math.floor(720 / Math.max(1, n))), x0 = 420 - (n * cell) / 2, y = 380;
+      results.forEach(function (r, i) {
+        g.fillStyle = r ? "#2fd67f" : "#ff5d6c";
+        var x = x0 + i * cell;
+        g.beginPath();
+        if (g.roundRect) g.roundRect(x + 5, y, cell - 10, cell - 10, 14); else g.rect(x + 5, y, cell - 10, cell - 10);
+        g.fill();
+        g.fillStyle = "#0a0f26"; g.font = "900 " + Math.round(cell * 0.5) + "px Cairo, sans-serif";
+        g.fillText(r ? "✓" : "✗", x + cell / 2, y + cell * 0.68);
+      });
+      var c = results.filter(Boolean).length;
+      g.fillStyle = "#eef1ff"; g.font = "900 52px Cairo, sans-serif";
+      g.fillText("جبت " + c + " من " + n + " صح ✅", 420, y + cell + 130);
+      g.fillStyle = "#a9b3dd"; g.font = "700 34px Cairo, sans-serif";
+      g.fillText("من صُنع سيف محمد 👑", 420, 920);
+      return cv.toDataURL("image/png");
+    }
+    if ($("btn-arc-next")) $("btn-arc-next").addEventListener("click", function () { if (A) { A.idx++; arcRender(); } });
+    if ($("arc-opts")) $("arc-opts").addEventListener("click", function (e) { var b = e.target.closest("[data-arc]"); if (b) arcAnswer(+b.getAttribute("data-arc")); });
+    if ($("btn-arc-quit")) $("btn-arc-quit").addEventListener("click", function () { if (A_TIMER) clearTimeout(A_TIMER); A = null; show("screen-play"); });
+    if ($("btn-arc-again")) $("btn-arc-again").addEventListener("click", function () { var k = A_SHARE.kind || "survival"; if (k === "party") { arcOpenSetup("party"); } else arcStart(k); });
+    if ($("btn-arc-copy")) $("btn-arc-copy").addEventListener("click", function () { copyText(shareTextFor(A_SHARE.title, A_SHARE.results), "اتنسخت نتيجتك ✓ — ابعتها لصحابك"); });
+    if ($("btn-arc-card")) $("btn-arc-card").addEventListener("click", function () {
+      try { var url = drawShareCard(A_SHARE.title, A_SHARE.results); $("arc-card-img").src = url; $("arc-card-dl").href = url; $("arc-card-box").classList.remove("hidden"); }
+      catch (e) { toast("معرفناش نعمل الصورة على الجهاز ده"); }
+    });
+    var _arcEndOrig = arcEnd;
+    arcEnd = function () { var k = A ? A.kind : "survival"; _arcEndOrig(); A_SHARE.kind = k; };
+
+    /* ================= 🧭 ربط البلاطات وشاشات الإعداد ================= */
+    function arcOpenSetup(kind) {
+      $("arc-title").textContent = arcTitle(kind);
+      $("arc-party-setup").classList.toggle("hidden", kind !== "party");
+      $("arc-train-setup").classList.toggle("hidden", kind !== "training");
+      arcShowPanels("arc-setup");
+      show("screen-arcade");
+    }
+    function partyNamesRender(n) {
+      var box = $("arc-party-names"); if (!box) return;
+      var cur = Array.prototype.map.call(box.querySelectorAll("input"), function (i) { return i.value; });
+      var html = "";
+      for (var i = 0; i < n; i++) {
+        var v = cur[i] !== undefined ? cur[i] : (i === 0 ? myName() : "");
+        html += '<label class="f-label">اللاعب ' + arNum(i + 1) + '</label><input class="txt arc-pname" type="text" maxlength="16" placeholder="اسم اللاعب ' + arNum(i + 1) + '" value="' + esc(v) + '" autocomplete="off" />';
+      }
+      box.innerHTML = html;
+    }
+    if ($("btn-party-add")) $("btn-party-add").addEventListener("click", function () { var n = document.querySelectorAll(".arc-pname").length; if (n < 6) partyNamesRender(n + 1); });
+    if ($("btn-party-del")) $("btn-party-del").addEventListener("click", function () { var n = document.querySelectorAll(".arc-pname").length; if (n > 2) partyNamesRender(n - 1); });
+    if ($("btn-party-start")) $("btn-party-start").addEventListener("click", function () {
+      var names = Array.prototype.map.call(document.querySelectorAll(".arc-pname"), function (inp, i) { return cleanName(inp.value) || ("لاعب " + (i + 1)); });
+      if (names.length < 2) { toast("الحفلة محتاجة لاعبين على الأقل"); return; }
+      arcStart("party", { players: names });
+    });
+    if ($("btn-train-start")) $("btn-train-start").addEventListener("click", function () { arcStart("training", { cat: $("arc-train-cat").value || "" }); });
+    if ($("btn-daily-go")) $("btn-daily-go").addEventListener("click", function () { arcStart("daily"); });
+    (function fillTrainCats() {
+      var sel = $("arc-train-cat"); if (!sel) return;
+      var html = '<option value="">🌟 كل الفئات (ميكس)</option>';
+      Object.keys(CAT_LABELS).forEach(function (c) { if (c === "sounds" || c === "number") return; html += '<option value="' + c + '">' + esc(CAT_LABELS[c]) + "</option>"; });
+      sel.innerHTML = html;
+    })();
+    document.querySelectorAll("[data-act]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var act = b.getAttribute("data-act");
+        function click(id) { var el = $(id); if (el) el.click(); }
+        if (act === "tile-survival") arcStart("survival");
+        else if (act === "tile-training") arcOpenSetup("training");
+        else if (act === "tile-daily") arcStart("daily");
+        else if (act === "tile-party") { partyNamesRender(4); arcOpenSetup("party"); }
+        else if (act === "tile-online") { show("screen-play"); setTimeout(function () { var t = $("play-sec-friends"); if (t) t.scrollIntoView({ behavior: "smooth" }); }, 60); }
+        else if (act === "tile-random") click("btn-random");
+        else if (act === "tile-local") click("btn-local");
+        else if (act === "tile-solo") click("btn-solo");
+        else if (act === "tile-bot") click("btn-bot");
+        else if (act === "tile-million") click("btn-million");
+        else if (act === "tile-madness") click("btn-madness");
+        else if (act === "tile-blink") click("btn-blink-create");
+      });
+    });
+    /* زرار مشاركة الشبكة في شاشة النتائج الأصلية */
+    (function addMainShareBtn() {
+      var anchor = $("btn-copy-result"); if (!anchor || $("btn-share-grid")) return;
+      var b = document.createElement("button");
+      b.id = "btn-share-grid"; b.className = "btn plain"; b.type = "button";
+      b.textContent = "📤 شارك نتيجتك (شبكة + صورة)";
+      anchor.parentNode.insertBefore(b, anchor.nextSibling);
+      var box = document.createElement("div");
+      box.id = "main-card-box"; box.className = "hidden"; box.style.cssText = "margin-top:12px;text-align:center";
+      box.innerHTML = '<img id="main-card-img" alt="كارت النتيجة" style="max-width:100%;border-radius:14px" /><div style="height:8px"></div><a id="main-card-dl" class="btn amber" href="#" download="shaghel-mokhak-result.png" style="text-decoration:none">تنزيل الصورة ⬇️</a>';
+      b.parentNode.insertBefore(box, b.nextSibling);
+      b.addEventListener("click", function () {
+        var grid = (abState().shareGrid && abState().shareGrid.length) ? abState().shareGrid : ABQ;
+        if (!grid || !grid.length) { toast("العب ماتش الأول وبعدين شارك نتيجتك"); return; }
+        copyText(shareTextFor("نتيجتي في ماتش", grid), "اتنسخت نتيجتك ✓ — ابعتها لصحابك");
+        try { var url = drawShareCard("نتيجة الماتش", grid); $("main-card-img").src = url; $("main-card-dl").href = url; box.classList.remove("hidden"); } catch (e) {}
+      });
+    })();
+
+    /* ================= 🏆 الترتيب العالمي والبطولة ================= */
+    var BTAB = "xp";
+    function boardPtsLabel(tab) { return tab === "xp" ? "خبرة" : tab === "weeklyPts" ? "نقطة أسبوع" : "نقطة موسم"; }
+    function renderFriendsBoard() {
+      var list = $("board-list"), mine = $("board-mine"), hint = $("board-hint");
+      if (!list) return;
+      var friends = [];
+      try { friends = loadFriends() || []; } catch (e) {}
+      var rows = [{ name: myName() + " (أنت)", xp: (typeof MYSTATS !== "undefined" && MYSTATS.xp) || 0, me: true, on: true }];
+      friends.forEach(function (f) {
+        var prof = null;
+        try { var pres = (typeof HLC !== "undefined" && HLC && HLC.pres) ? HLC.pres[f.id] : null; if (pres && pres.prof) prof = pres.prof; } catch (e) {}
+        rows.push({ name: f.name || "لاعب", xp: prof ? (prof.xp || 0) : null, me: false, on: !!prof, lvl: prof ? prof.lvl : null });
+      });
+      rows.sort(function (a, b) { if (a.xp === null && b.xp === null) return 0; if (a.xp === null) return 1; if (b.xp === null) return -1; return b.xp - a.xp; });
+      if (rows.length <= 1 && !friends.length) {
+        list.innerHTML = '<p class="hint" style="margin-top:12px">قايمة أصحابك فاضية — ضيف أصحابك من شاشة «الأصدقاء» وهيظهروا هنا في ترتيب بينكم 👥</p>';
+      } else {
+        list.innerHTML = rows.map(function (r, i) {
+          return '<div class="ab-row' + (r.me ? " me" : "") + '"><span class="rk">' + (r.xp === null ? "📴" : i === 0 ? "👑" : arNum(i + 1)) + '</span><div class="who"><b>' + esc(r.name) + "</b>" + (r.lvl ? "<small>" + esc(r.lvl) + "</small>" : "") + '</div><span class="pts">' + (r.xp === null ? "مش فاتح اللعبة دلوقتي" : arNum(r.xp) + " خبرة") + "</span></div>";
+        }).join("");
+      }
+      if (mine) mine.textContent = "👥 ده ترتيبك بين أصحابك — خبرة الأصحاب بتتحدث لما يكونوا فاتحين اللعبة (بيانات الحضور).";
+      if (hint) hint.textContent = "";
+    }
+    function renderBoard() {
+      var list = $("board-list"), mine = $("board-mine"), hint = $("board-hint");
+      if (!list) return;
+      renderTournament();
+      if (BTAB === "friends") { renderFriendsBoard(); return; }
+      if (!window.__fbSocial) { list.innerHTML = '<p class="hint" style="margin-top:12px">خدمة الترتيب مش متاحة على الجهاز ده دلوقتي.</p>'; return; }
+      list.innerHTML = '<p class="hint" style="margin-top:12px">جارٍ تحميل الترتيب…</p>';
+      window.__fbSocial.fetchBoard(BTAB, function (rows) {
+        if (!rows || !rows.length) { list.innerHTML = '<p class="hint" style="margin-top:12px">لسه مفيش لاعبين مسجلين في الترتيب — سجّل دخولك والعب ماتش وابقى أول اسم هنا 👑</p>'; }
+        else {
+          var myUid = window.__fbSocial.myUid();
+          list.innerHTML = rows.map(function (r, i) {
+            return '<div class="ab-row' + (myUid && r.uid === myUid ? " me" : "") + '"><span class="rk">' + (i === 0 ? "👑" : i === 1 ? "🥈" : i === 2 ? "🥉" : arNum(i + 1)) + '</span><div class="who"><b>' + esc(r.name || "لاعب") + "</b></div><span class=\"pts\">" + arNum(r.pts || 0) + " " + boardPtsLabel(BTAB) + "</span></div>";
+          }).join("");
+        }
+      });
+      window.__fbSocial.myRank(BTAB, function (rank, pts) {
+        if (mine) mine.textContent = rank ? ("⭐ ترتيبك: المركز " + arNum(rank) + " — نقطك: " + arNum(pts) + " " + boardPtsLabel(BTAB)) : "";
+      });
+      if (hint) hint.textContent = window.__fbSocial.signedIn() ? "نقطك بتتحدث تلقائيًا بعد كل ماتش وانت مسجل دخول." : "👀 بتشوف الترتيب كزائر — سجّل دخولك من «حسابي» عشان اسمك ونقطك يظهروا هنا وتنافس على البطولة.";
+    }
+    function renderTournament() {
+      var cd = $("tourn-countdown");
+      if (cd) {
+        var now = new Date(), end = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        var add = (8 - end.getDay()) % 7; if (add === 0) add = 7;
+        end.setDate(end.getDate() + add);
+        var ms = end - now, d = Math.floor(ms / 864e5), h = Math.floor(ms % 864e5 / 36e5), m = Math.floor(ms % 36e5 / 6e4);
+        cd.textContent = "⏳ البطولة الحالية بتخلص بعد: " + arNum(d) + " يوم و" + arNum(h) + " ساعة و" + arNum(m) + " دقيقة";
+      }
+      var tm = $("tourn-mine"), ab = abState();
+      if (tm) tm.textContent = (ab.tourn.lastRank && ab.tourn.checkedWeek === abPrevWeekId()) ? ("نتيجتك في بطولة الأسبوع اللي فات: المركز " + arNum(ab.tourn.lastRank) + (ab.tourn.lastRank <= 3 ? " 🏅 — مبروك، الميدالية والبونص اتضافوا لحسابك!" : "")) : "";
+      var box = $("tourn-winners");
+      if (box && window.__fbSocial) window.__fbSocial.fetchWinners(abPrevWeekId(), function (w) {
+        if (!w || !w.top || !w.top.length) { box.innerHTML = '<p class="hint" style="margin:0">لسه مفيش أبطال مسجلين للأسبوع اللي فات.</p>'; return; }
+        box.innerHTML = w.top.map(function (p, i) { return '<div class="ab-row"><span class="rk">' + (i === 0 ? "👑" : i === 1 ? "🥈" : "🥉") + '</span><div class="who"><b>' + esc(p.name || "لاعب") + '</b></div><span class="pts">' + arNum(p.pts || 0) + " نقطة</span></div>"; }).join("");
+      });
+    }
+    document.querySelectorAll("[data-btab]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        BTAB = b.getAttribute("data-btab");
+        document.querySelectorAll("[data-btab]").forEach(function (x) { x.classList.toggle("sel", x === b); });
+        renderBoard();
+      });
+    });
+    if ($("btn-board-refresh")) $("btn-board-refresh").addEventListener("click", renderBoard);
+
+    /* ================= 🛡️ الكلانات ================= */
+    function clanStatus(msg) { var s = $("clan-status"); if (s) s.textContent = msg || ""; }
+    function renderClans() {
+      var mine = $("clan-mine"), board = $("clan-board");
+      if (!mine) return;
+      var ab = abState();
+      if (!window.__fbSocial) { mine.innerHTML = '<div class="card"><p class="hint" style="margin:0">خدمة الكلانات مش متاحة دلوقتي.</p></div>'; return; }
+      if (ab.clan) {
+        mine.innerHTML = '<div class="card"><p class="hint" style="margin:0">جارٍ تحميل كلانك…</p></div>';
+        window.__fbSocial.fetchClan(ab.clan, function (clan) {
+          if (!clan) { mine.innerHTML = '<div class="card"><p class="hint" style="margin:0">الكلان ده مش موجود — ممكن يكون اتحذف.</p></div>'; return; }
+          var mem = Object.keys(clan.members || {}).map(function (u) { return clan.members[u]; }).sort(function (a, b) { return (b.weeklyPts || 0) - (a.weeklyPts || 0); });
+          var total = mem.reduce(function (s, m) { return s + (m.weeklyPts || 0); }, 0);
+          mine.innerHTML = '<div class="card"><h2>🛡️ كلانك: ' + esc(clan.name) + '</h2><p class="hint">كود الكلان: <b>' + esc(ab.clan) + "</b> — ابعته لصحابك ينضموا بيه. مجموع نقط الأسبوع: <b>" + arNum(total) + "</b></p>"
+            + mem.map(function (m, i) { return '<div class="ab-row"><span class="rk">' + arNum(i + 1) + '</span><div class="who"><b>' + esc(m.name || "لاعب") + '</b></div><span class="pts">' + arNum(m.weeklyPts || 0) + " نقطة أسبوع</span></div>"; }).join("")
+            + '<button id="btn-clan-leave" class="btn ghost" type="button" style="margin-top:10px">مغادرة الكلان</button></div>';
+          var lv = $("btn-clan-leave");
+          if (lv) lv.addEventListener("click", function () {
+            window.__fbSocial.leaveClan(function (err) {
+              if (err) { clanStatus(err); return; }
+              abState().clan = ""; abSave(); renderClans(); toast("طلعت من الكلان");
+            });
+          });
+        });
+      } else {
+        mine.innerHTML = '<div class="card"><p class="hint" style="margin:0">' + (window.__fbSocial.signedIn() ? "انت مش في كلان دلوقتي — اعمل كلان جديد أو انضم بكود من تحت." : "👀 سجّل دخولك من «حسابي» عشان تعمل كلان أو تنضم لواحد.") + "</p></div>";
+      }
+      if (board) window.__fbSocial.fetchClans(function (rows) {
+        if (!rows || !rows.length) { board.innerHTML = '<p class="hint" style="margin:0">لسه مفيش كلانات — كون أول واحد يعمل كلان 👑</p>'; return; }
+        board.innerHTML = rows.map(function (c, i) { return '<div class="ab-row"><span class="rk">' + arNum(i + 1) + '</span><div class="who"><b>' + esc(c.name) + "</b><small>" + arNum(c.count) + ' أعضاء • الكود ' + esc(c.code) + '</small></div><span class="pts">' + arNum(c.total) + " نقطة</span></div>"; }).join("");
+      });
+    }
+    if ($("btn-clan-create")) $("btn-clan-create").addEventListener("click", function () {
+      var name = cleanName($("clan-name").value);
+      if (!name) { clanStatus("اكتب اسم للكلان الأول"); return; }
+      if (!window.__fbSocial) return;
+      clanStatus("بنعمل الكلان…");
+      window.__fbSocial.createClan(name, function (err, code) {
+        if (err) { clanStatus(err); return; }
+        abState().clan = code; abSave(); clanStatus(""); renderClans();
+        toast("🛡️ اتعمل كلانك! الكود: " + code);
+      });
+    });
+    if ($("btn-clan-join")) $("btn-clan-join").addEventListener("click", function () {
+      var code = String($("clan-code").value || "").trim().toUpperCase();
+      if (!code) { clanStatus("اكتب كود الكلان الأول"); return; }
+      if (!window.__fbSocial) return;
+      clanStatus("بندور على الكلان…");
+      window.__fbSocial.joinClan(code, function (err, name) {
+        if (err) { clanStatus(err); return; }
+        abState().clan = code; abSave(); clanStatus(""); renderClans();
+        toast("🛡️ انضميت لكلان «" + name + "»!");
+      });
+    });
+
+    /* ================= 📊 إحصائياتي ================= */
+    function renderStats() {
+      var tot = $("stats-totals"); if (!tot) return;
+      var tc = 0, ta = 0;
+      Object.keys(CATSTATS).forEach(function (c) { tc += CATSTATS[c].c || 0; ta += CATSTATS[c].t || 0; });
+      var acc = ta ? Math.round(tc / ta * 100) : 0;
+      var lv = levelForXP(MYSTATS.xp || 0);
+      var fast = null;
+      try { fast = achState().bests.fastestMs; } catch (e) {}
+      tot.innerHTML =
+        '<div class="stat-cell"><b>' + arNum(MYSTATS.matches || 0) + "</b><span>ماتشات</span></div>"
+        + '<div class="stat-cell"><b>' + arNum(MYSTATS.wins || 0) + "</b><span>انتصارات</span></div>"
+        + '<div class="stat-cell"><b>' + arNum(ta) + "</b><span>أسئلة جاوبتها</span></div>"
+        + '<div class="stat-cell"><b>' + arNum(acc) + "٪</b><span>دقة إجاباتك</span></div>"
+        + '<div class="stat-cell"><b>' + arNum(MYSTATS.bestCombo || 0) + "</b><span>أعلى كومبو 🔥</span></div>"
+        + '<div class="stat-cell"><b>' + (fast ? arNum(Math.round(fast / 100) / 10) + " ث" : "—") + "</b><span>أسرع إجابة صح ⚡</span></div>"
+        + '<div class="stat-cell"><b>' + arNum(MYSTATS.xp || 0) + "</b><span>نقطة خبرة — " + esc(lv.cur.name) + "</span></div>"
+        + '<div class="stat-cell"><b>🔥 ' + arNum(abState().streak.count) + "</b><span>يوم سلسلة لعب</span></div>";
+      var rows = Object.keys(CATSTATS).filter(function (c) { return CATSTATS[c] && CATSTATS[c].t > 0 && CAT_LABELS[c]; })
+        .map(function (c) { return { cat: c, c: CATSTATS[c].c, t: CATSTATS[c].t, pct: Math.round(CATSTATS[c].c / CATSTATS[c].t * 100) }; })
+        .sort(function (a, b) { return b.pct - a.pct || b.t - a.t; });
+      var cb = $("stats-cats");
+      if (cb) cb.innerHTML = rows.length ? rows.map(function (r) {
+        return '<div class="cat-bar-row"><div class="cb-head"><span>' + esc(CAT_LABELS[r.cat]) + "</span><span>" + arNum(r.pct) + "٪ (" + arNum(r.c) + " من " + arNum(r.t) + ')</span></div><div class="ab-bar"><div style="width:' + r.pct + '%"></div></div></div>';
+      }).join("") : '<p class="hint" style="margin:0">لسه مفيش بيانات — العب ماتشات في فئات مختلفة وهتظهر دقتك هنا.</p>';
+      var co = $("stats-callouts");
+      if (co) {
+        var strong = rows.filter(function (r) { return r.t >= 3; });
+        co.textContent = strong.length ? ("💪 أقوى فئة: " + (CAT_LABELS[strong[0].cat] || "") + " (" + arNum(strong[0].pct) + "٪) • 🎯 أضعف فئة: " + (CAT_LABELS[strong[strong.length - 1].cat] || "") + " (" + arNum(strong[strong.length - 1].pct) + "٪) — درّبها في «راجع نقط ضعفك» أو وضع التدريب.") : "العب ٣ أسئلة على الأقل في فئات مختلفة عشان نحدد أقوى وأضعف فئاتك.";
+      }
+      var wk = $("stats-week");
+      if (wk) {
+        var names = ["الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت"], ab = abState(), max = 1, days = [];
+        for (var i = 6; i >= 0; i--) { var d = new Date(Date.now() - i * 864e5), v = ab.act[abDayKey(d)] || 0; if (v > max) max = v; days.push({ n: names[d.getDay()], v: v, today: i === 0 }); }
+        wk.innerHTML = days.map(function (d) { return '<div class="wk-day"><b>' + arNum(d.v) + '</b><div class="wk-col" style="height:' + Math.max(6, Math.round(d.v / max * 56)) + 'px"></div><small>' + (d.today ? "اليوم" : d.n) + "</small></div>"; }).join("");
+      }
+      var sv = $("stats-survival");
+      if (sv) sv.textContent = abState().survivalBest ? ("أحسن محاولة بقاء ليك: فضلت عايش " + arNum(abState().survivalBest) + " سؤال 💀") : "لسه ملعبتش وضع البقاء — جرّبه وشوف هتعيش كام سؤال.";
+    }
+
+    /* ربط فتح الشاشات الجديدة بعرض بياناتها */
+    var _origShow = show;
+    show = function (id) {
+      _origShow(id);
+      try {
+        if (id === "screen-board") renderBoard();
+        else if (id === "screen-clans") renderClans();
+        else if (id === "screen-missions") renderMissionsAll();
+        else if (id === "screen-pass") renderPass();
+        else if (id === "screen-stats") renderStats();
+      } catch (e) {}
+    };
+
+    /* ميداليات جديدة بتتفتح من الأنظمة الجديدة */
+    try {
+      ACH_DEFS.push(
+        { id: "ab-survivor", ico: "💀", name: "الناجي", desc: "اوصل ١٥ سؤال في وضع البقاء من غير ما أرواحك تخلص", met: function () { return abState().survivalBest >= 15; }, prog: function () { return "أحسن محاولة: " + arNum(abState().survivalBest) + " / " + arNum(15); } },
+        { id: "ab-streak7", ico: "🔥", name: "أسبوع كامل", desc: "حافظ على سلسلة لعب ٧ أيام ورا بعض", met: function () { return abState().streak.count >= 7; }, prog: function () { return "سلسلتك: " + arNum(abState().streak.count) + " / " + arNum(7) + " يوم"; } },
+        { id: "ab-tourn", ico: "👑", name: "بطل الأسبوع", desc: "اخلص في أول ٣ في بطولة أسبوعية", met: function () { return (abState().tourn.medals || 0) >= 1; }, prog: function () { return "ميداليات بطولة: " + arNum(abState().tourn.medals || 0); } }
+      );
+      renderAchievements();
+    } catch (e) {}
+
+    /* تهيئة */
+    abTouchDay();
+    abCtr();
+    renderMissionsAll();
+    if (window.whenBankReady) window.whenBankReady(function () {
+      try {
+        var total = QUESTIONS.length + NUMBER_QUESTIONS.length;
+        Object.keys(CAT_BANK).forEach(function (c) { if (c !== "general") total += (CAT_BANK[c] || []).length; });
+        var el = $("home-qcount"); if (el) el.textContent = arNum(total.toLocaleString("en-US"));
+      } catch (e) {}
+    });
+    setInterval(function () {
+      var el = $("home-online"); if (!el) return;
+      try {
+        if (typeof HLC !== "undefined" && HLC && HLC.pres) {
+          var now = Date.now(), n = 0;
+          Object.keys(HLC.pres).forEach(function (pid) { if (now - HLC.pres[pid].ts < 30000) n++; });
+          el.textContent = n ? arNum(Math.max(n, 1)) : "—";
+        }
+      } catch (e) {}
+    }, 3000);
+    setTimeout(function () { if (window.__fbSocial) { try { window.__fbSocial.rolloverCheck(); } catch (e) {} } }, 5000);
+
     </script>
     <script>
     /* ============================================================
@@ -7002,7 +8106,7 @@
 
       /* ================= الميزة أ: الحساب والمزامنة السحابية ================= */
       /* مفاتيح الحالة المحلية اللي بتتزامن (نفس اللي اللعبة بتحفظه أصلًا على الجهاز) */
-      var FB_SYNC_KEYS = ["tc_stats_v1", "tc_achievements_v1", "tc_catstats_v1", "tc_h2h_v1", "tc_friends_v1", "tc_freq_out_v1", "tc_seen_q_v2", "tc_settings_tpl_v1", "tc_crew_v1", "tc_custom_char_v1", "tc_character_v1", "tc_league_v1", "tc_blocked_v1", "tc_qratings_v1", "tc_name_v1"];
+      var FB_SYNC_KEYS = ["tc_stats_v1", "tc_achievements_v1", "tc_catstats_v1", "tc_h2h_v1", "tc_friends_v1", "tc_freq_out_v1", "tc_seen_q_v2", "tc_settings_tpl_v1", "tc_crew_v1", "tc_custom_char_v1", "tc_character_v1", "tc_league_v1", "tc_blocked_v1", "tc_qratings_v1", "tc_name_v1", "tc_abakra_v1"];
       var FB_META_KEY = "tc_cloud_meta_v1";
       var FB_APPLYING = false, fbPushTimer = null;
       var origSetItem = null;
@@ -7549,6 +8653,165 @@
           });
         } catch (e) {}
       }
+
+      /* ============================================================
+         🆕 طبقة «العباقرة» الاجتماعية: ترتيب عالمي + بطولة أسبوعية + كلانات.
+         بتشتغل فوق نفس مشروع فايربيس. كل النداءات محمية: لو مفيش حساب أو نت،
+         الواجهات بتعرض رسالة لطيفة واللعب نفسه مش بيتأثر خالص.
+         ============================================================ */
+      function socAb() { try { return JSON.parse(window.localStorage.getItem("tc_abakra_v1") || "null") || {}; } catch (e) { return {}; } }
+      function socSaveAb(ab) { try { window.localStorage.setItem("tc_abakra_v1", JSON.stringify(ab)); } catch (e) {} }
+      function socWeekId(d) {
+        d = d || new Date();
+        var t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+        var day = (t.getUTCDay() + 6) % 7; t.setUTCDate(t.getUTCDate() - day + 3);
+        var first = new Date(Date.UTC(t.getUTCFullYear(), 0, 4)); var fd = (first.getUTCDay() + 6) % 7; first.setUTCDate(first.getUTCDate() - fd + 3);
+        var wk = 1 + Math.round((t - first) / (7 * 864e5));
+        return t.getUTCFullYear() + "-W" + String(wk).padStart(2, "0");
+      }
+      function socMonthKey(d) { d = d || new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); }
+      function socMyName() { try { return (typeof myName === "function" ? myName() : "لاعب").slice(0, 24); } catch (e) { return "لاعب"; } }
+      var socPushLast = 0;
+      window.__fbSocial = {
+        signedIn: function () { return !!(FB_OK && fbUser); },
+        myUid: function () { return fbUser ? fbUser.uid : null; },
+        pushMine: function () {
+          if (!FB_OK || !fbDb || !fbUser) return;
+          var now = Date.now();
+          if (now - socPushLast < 4000) return;
+          socPushLast = now;
+          try {
+            var ab = socAb(), wk = socWeekId(), mo = socMonthKey();
+            var weekly = (ab.wk && ab.wk.id === wk) ? (ab.wk.xp || 0) : 0;
+            var season = (ab.mo && ab.mo.id === mo) ? (ab.mo.xp || 0) : 0;
+            var xp = (typeof MYSTATS !== "undefined" && MYSTATS.xp) || 0;
+            var ref = fbDb.collection("leaderboard").doc(fbUser.uid);
+            ref.get().then(function (snap) {
+              var patch = { name: socMyName(), xp: xp, weeklyPts: weekly, seasonPts: season, weekId: wk, monthId: mo, updatedAt: firebase.firestore.FieldValue.serverTimestamp() };
+              var old = snap.exists ? snap.data() : null;
+              if (old && old.weekId && old.weekId !== wk) { patch.prevWeek = old.weekId; patch.prevWeekPts = old.weeklyPts || 0; }
+              return ref.set(patch, { merge: true });
+            }).then(function () {
+              var clan = ab.clan;
+              if (clan) {
+                var m = {}; m["members." + fbUser.uid] = { name: socMyName(), weeklyPts: weekly };
+                fbDb.collection("clans").doc(clan).update(m).catch(function () {});
+              }
+            }).catch(function () {});
+          } catch (e) {}
+        },
+        fetchBoard: function (tab, cb) {
+          if (!FB_OK || !fbDb) { cb([]); return; }
+          var field = tab === "weeklyPts" ? "weeklyPts" : tab === "seasonPts" ? "seasonPts" : "xp";
+          fbDb.collection("leaderboard").orderBy(field, "desc").limit(50).get().then(function (qs) {
+            var rows = [];
+            qs.forEach(function (d) { var v = d.data(); rows.push({ uid: d.id, name: v.name || "لاعب", pts: v[field] || 0 }); });
+            cb(rows);
+          }).catch(function () { cb([]); });
+        },
+        myRank: function (tab, cb) {
+          if (!FB_OK || !fbDb || !fbUser) { cb(0, 0); return; }
+          var field = tab === "weeklyPts" ? "weeklyPts" : tab === "seasonPts" ? "seasonPts" : "xp";
+          fbDb.collection("leaderboard").doc(fbUser.uid).get().then(function (snap) {
+            if (!snap.exists) { cb(0, 0); return; }
+            var mine = snap.data()[field] || 0;
+            fbDb.collection("leaderboard").where(field, ">", mine).get().then(function (qs) { cb(qs.size + 1, mine); }).catch(function () { cb(0, mine); });
+          }).catch(function () { cb(0, 0); });
+        },
+        fetchWinners: function (weekId, cb) {
+          if (!FB_OK || !fbDb) { cb(null); return; }
+          fbDb.collection("tournamentWinners").doc(weekId).get().then(function (s) { cb(s.exists ? s.data() : null); }).catch(function () { cb(null); });
+        },
+        rolloverCheck: function () {
+          if (!FB_OK || !fbDb || !fbUser) return;
+          try {
+            var ab = socAb(), lastWk = socWeekId(new Date(Date.now() - 7 * 864e5));
+            if (ab.tourn && ab.tourn.checkedWeek === lastWk) return;
+            fbDb.collection("leaderboard").where("prevWeek", "==", lastWk).orderBy("prevWeekPts", "desc").limit(100).get().then(function (qs) {
+              var rows = [];
+              qs.forEach(function (d) { var v = d.data(); rows.push({ uid: d.id, name: v.name || "لاعب", pts: v.prevWeekPts || 0 }); });
+              var rank = 0;
+              rows.forEach(function (r, i) { if (r.uid === fbUser.uid) rank = i + 1; });
+              var ab2 = socAb();
+              ab2.tourn = ab2.tourn || { checkedWeek: "", lastRank: 0, medals: 0 };
+              ab2.tourn.checkedWeek = lastWk; ab2.tourn.lastRank = rank;
+              if (rank >= 1 && rank <= 3) {
+                ab2.tourn.medals = (ab2.tourn.medals || 0) + 1;
+                socSaveAb(ab2);
+                try {
+                  MYSTATS.xp = (MYSTATS.xp || 0) + 300;
+                  if (typeof saveMyStats === "function") saveMyStats();
+                  if (typeof renderMyStats === "function") renderMyStats();
+                } catch (e) {}
+                fbToast("👑 مبروك! خلصت المركز " + rank + " في بطولة الأسبوع اللي فات — ميدالية البطولة +٣٠٠ خبرة اتضافوا ليك!");
+              } else socSaveAb(ab2);
+              if (rows.length) {
+                var wref = fbDb.collection("tournamentWinners").doc(lastWk);
+                wref.get().then(function (s) {
+                  if (!s.exists) wref.set({ week: lastWk, top: rows.slice(0, 3), updatedAt: firebase.firestore.FieldValue.serverTimestamp() }).catch(function () {});
+                }).catch(function () {});
+              }
+              try { if (typeof renderAchievements === "function") renderAchievements(); } catch (e) {}
+            }).catch(function () {});
+          } catch (e) {}
+        },
+        fetchClan: function (code, cb) {
+          if (!FB_OK || !fbDb) { cb(null); return; }
+          fbDb.collection("clans").doc(code).get().then(function (s) { cb(s.exists ? s.data() : null); }).catch(function () { cb(null); });
+        },
+        fetchClans: function (cb) {
+          if (!FB_OK || !fbDb) { cb([]); return; }
+          fbDb.collection("clans").limit(50).get().then(function (qs) {
+            var rows = [];
+            qs.forEach(function (d) {
+              var v = d.data(), mem = v.members || {}, total = 0, count = 0;
+              Object.keys(mem).forEach(function (u) { total += mem[u].weeklyPts || 0; count++; });
+              rows.push({ code: d.id, name: v.name || "كلان", total: total, count: count });
+            });
+            rows.sort(function (a, b) { return b.total - a.total; });
+            cb(rows.slice(0, 20));
+          }).catch(function () { cb([]); });
+        },
+        createClan: function (name, cb) {
+          if (!FB_OK || !fbDb || !fbUser) { cb("سجّل دخولك الأول من «حسابي» عشان تعمل كلان."); return; }
+          try {
+            var chars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", code = "";
+            for (var i = 0; i < 6; i++) code += chars[Math.floor(Math.random() * chars.length)];
+            code = code.slice(0, 3) + "-" + code.slice(3);
+            var ab = socAb(), wk = socWeekId();
+            var weekly = (ab.wk && ab.wk.id === wk) ? (ab.wk.xp || 0) : 0;
+            var data = { name: String(name).slice(0, 24), createdBy: fbUser.uid, createdAt: firebase.firestore.FieldValue.serverTimestamp(), members: {} };
+            data.members[fbUser.uid] = { name: socMyName(), weeklyPts: weekly };
+            fbDb.collection("clans").doc(code).set(data).then(function () { cb(null, code); }).catch(function () { cb("معرفناش نعمل الكلان — جرّب تاني"); });
+          } catch (e) { cb("حصلت مشكلة — جرّب تاني"); }
+        },
+        joinClan: function (code, cb) {
+          if (!FB_OK || !fbDb || !fbUser) { cb("سجّل دخولك الأول من «حسابي» عشان تنضم لكلان."); return; }
+          var ref = fbDb.collection("clans").doc(code);
+          ref.get().then(function (s) {
+            if (!s.exists) { cb("الكود ده مش موجود — اتأكد منه وجرّب تاني"); return; }
+            var ab = socAb(), wk = socWeekId();
+            var weekly = (ab.wk && ab.wk.id === wk) ? (ab.wk.xp || 0) : 0;
+            var m = {}; m["members." + fbUser.uid] = { name: socMyName(), weeklyPts: weekly };
+            ref.update(m).then(function () { cb(null, s.data().name || "الكلان"); }).catch(function () { cb("معرفناش نضمّك — جرّب تاني"); });
+          }).catch(function () { cb("حصلت مشكلة — جرّب تاني"); });
+        },
+        leaveClan: function (cb) {
+          var ab = socAb();
+          if (!ab.clan) { cb(null); return; }
+          if (!FB_OK || !fbDb || !fbUser) { cb(null); return; }
+          var m = {}; m["members." + fbUser.uid] = firebase.firestore.FieldValue.delete();
+          fbDb.collection("clans").doc(ab.clan).update(m).then(function () { cb(null); }).catch(function () { cb(null); });
+        }
+      };
+      if (FB_OK && fbAuth) {
+        try {
+          fbAuth.onAuthStateChanged(function (u) {
+            if (u) setTimeout(function () { try { window.__fbSocial.pushMine(); window.__fbSocial.rolloverCheck(); } catch (e) {} }, 2000);
+          });
+        } catch (e) {}
+      }
+
     })();
     </script>
   </body>
