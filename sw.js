@@ -1,8 +1,8 @@
 /* Service worker للعبة الشركة التجارية — ملف sw.js لازم يتحط جنب index.html في جذر الريبو عشان يشتغل بنطاق الموقع كله.
    الشغل: تخزين مؤقت لصفحة اللعبة والأصول المحلية عشان اللعبة تفتح بسرعة وتشتغل لو النت فصل،
    وأي طلب خارجي (خوادم اللعب MQTT وخطوط جوجل) بيعدي على الشبكة على طول من غير تخزين. */
-var CACHE = "shaghel-mokhak-v2";
-var CORE = ["./", "./index.html", "./assets/manifest.webmanifest", "./assets/icon-192.png", "./assets/icon-512.png"];
+var CACHE = "shaghel-mokhak-v3";
+var CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./icon-maskable-512.png"];
 
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(CORE); }).then(function () { return self.skipWaiting(); }));
