@@ -6977,10 +6977,17 @@
         appId: "1:91757442317:web:a568fa53b67dcb0b402c44"
       };
       var fbAuth = null, fbDb = null, fbUser = null, FB_OK = false;
+      var IN_FRAME = (function () { try { return window.self !== window.top; } catch (e) { return true; } })();
+      function fbFramePersistence() {
+        if (!IN_FRAME || !fbAuth) return Promise.resolve();
+        try { return fbAuth.setPersistence(firebase.auth.Auth.Persistence.NONE).catch(function () {}); }
+        catch (e) { return Promise.resolve(); }
+      }
       try {
         if (window.firebase && typeof firebase.initializeApp === "function") {
           firebase.initializeApp(FB_CFG);
           fbAuth = firebase.auth();
+          if (IN_FRAME) { try { fbAuth.setPersistence(firebase.auth.Auth.Persistence.NONE).catch(function () {}); } catch (e) {} }
           fbDb = firebase.firestore();
           FB_OK = !!(fbAuth && fbDb);
         }
@@ -7342,12 +7349,14 @@
         if (gBtn) gBtn.addEventListener("click", function () {
           if (!FB_OK || !fbAuth) { fbAuthStatus("خدمة الحسابات مش متاحة دلوقتي.", true); return; }
           fbAuthStatus("بنفتح دخول جوجل…");
-          try {
-            var prov = new firebase.auth.GoogleAuthProvider();
-            fbAuth.signInWithPopup(prov).then(function () { fbAuthStatus(""); }).catch(function () {
-              try { fbAuth.signInWithRedirect(prov); } catch (e) { fbAuthStatus("معرفناش نفتح دخول جوجل — جرّب الإيميل وكلمة السر.", true); }
-            });
-          } catch (e) { fbAuthStatus("معرفناش نفتح دخول جوجل — جرّب الإيميل وكلمة السر.", true); }
+          fbFramePersistence().then(function () {
+            try {
+              var prov = new firebase.auth.GoogleAuthProvider();
+              fbAuth.signInWithPopup(prov).then(function () { fbAuthStatus(""); }).catch(function () {
+                try { fbAuth.signInWithRedirect(prov); } catch (e) { fbAuthStatus("معرفناش نفتح دخول جوجل — جرّب الإيميل وكلمة السر.", true); }
+              });
+            } catch (e) { fbAuthStatus("معرفناش نفتح دخول جوجل — جرّب الإيميل وكلمة السر.", true); }
+          });
         });
         function fbEmailVals() {
           var em = ($("fb-email") && $("fb-email").value || "").trim();
@@ -7360,8 +7369,7 @@
           if (!FB_OK || !fbAuth) { fbAuthStatus("خدمة الحسابات مش متاحة دلوقتي.", true); return; }
           var v = fbEmailVals(); if (!v) return;
           fbAuthStatus("بندخل…");
-          fbAuth.signInWithEmailAndPassword(v.em, v.pw).then(function () { fbAuthStatus(""); })
-            .catch(function () { fbAuthStatus("معرفناش ندخل — اتأكد من الإيميل وكلمة السر وجرّب تاني.", true); });
+          fbFramePersistence().then(function () { fbAuth.signInWithEmailAndPassword(v.em, v.pw).then(function () { fbAuthStatus(""); }).catch(function () { fbAuthStatus("معرفناش ندخل — اتأكد من الإيميل وكلمة السر وجرّب تاني.", true); }); });
         });
         var upBtn = $("btn-fb-email-up");
         if (upBtn) upBtn.addEventListener("click", function () {
@@ -7369,8 +7377,7 @@
           var v = fbEmailVals(); if (!v) return;
           if (v.pw.length < 6) { fbAuthStatus("كلمة السر لازم تكون ٦ حروف أو أرقام على الأقل.", true); return; }
           fbAuthStatus("بنعمل الحساب…");
-          fbAuth.createUserWithEmailAndPassword(v.em, v.pw).then(function () { fbAuthStatus(""); })
-            .catch(function () { fbAuthStatus("معرفناش نعمل الحساب — ممكن الإيميل مستخدم قبل كده أو كلمة السر ضعيفة.", true); });
+          fbFramePersistence().then(function () { fbAuth.createUserWithEmailAndPassword(v.em, v.pw).then(function () { fbAuthStatus(""); }).catch(function () { fbAuthStatus("معرفناش نعمل الحساب — ممكن الإيميل مستخدم قبل كده أو كلمة السر ضعيفة.", true); }); });
         });
         var outBtn = $("btn-fb-logout");
         if (outBtn) outBtn.addEventListener("click", function () {
