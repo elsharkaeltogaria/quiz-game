@@ -728,7 +728,16 @@
       .help-q { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--teal); background: var(--card); color: var(--teal); font-size: 15px; font-weight: 900; line-height: 1; cursor: pointer; padding: 0; margin: 6px 0 2px; }
       .cat-group-head { flex: 0 0 100%; font-weight: 900; font-size: 14.5px; color: var(--ink); background: var(--amber-soft); border-radius: 10px; padding: 5px 10px; margin-top: 6px; }
       .players-list .report-btn { border-color: var(--amber); background: var(--amber-soft); }
-    </style>
+    
+      /* ===== 🔧 دفعة إصلاحات مراجعة اللعب الكاملة (موبايل) ===== */
+      .hero .mark { width: 64px; height: 64px; border-radius: 20px; overflow: hidden; padding: 0; }
+      .hero .mark img { width: 100%; height: 100%; object-fit: cover; display: block; }
+      #screen-board, #screen-missions, #screen-clans, #screen-pass, #screen-stats, #screen-arcade { padding-top: 16px; }
+      .sub-title { line-height: 1.6; }
+      .score-chip { font-weight: 900; background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 4px 14px; font-size: 15.5px; white-space: nowrap; }
+      .btn.linklike { width: auto; display: inline-block; background: none !important; box-shadow: none !important; border: none !important; color: var(--ink-soft); font-size: 14.5px; font-weight: 800; text-decoration: underline; padding: 8px 10px; margin-top: 6px; min-height: 0; }
+      .pass-tier .pt-rw.locked { opacity: .45; }
+</style>
   </head>
   <body>
     <div class="top-controls">
@@ -740,7 +749,7 @@
       <!-- ===== Home ===== -->
       <section id="screen-home" class="screen active">
         <div class="hero">
-          <div class="mark">؟</div>
+          <div class="mark"><img id="hero-logo" src="icon-512.png" alt="شغّل مخك" onerror="this.onerror=null;this.parentNode.textContent='🧠';" /></div>
           <h1>شغّل مخك</h1>
           <p>أسئلة وكَلَك وأقرب رقم — مين يجاوب صح، ومين يخدع الكل؟</p>
         </div>
@@ -748,7 +757,7 @@
         <div class="hero-stats">
           <div class="hs-item"><b id="home-qcount">١٠,٠٠٠</b><span>سؤال في البنك</span></div>
           <div class="hs-item"><b>٣٣</b><span>تصنيف وفئة</span></div>
-          <div class="hs-item"><b id="home-online">—</b><span>لاعبون متصلون</span></div>
+          <div class="hs-item"><b id="home-online">—</b><span id="home-online-label">لاعبون متصلون</span></div>
         </div>
 
         <div class="hero-actions">
@@ -1339,6 +1348,7 @@
       <section id="screen-game" class="screen">
         <div class="game-top">
           <span class="q-count" id="q-count">سؤال ١ من ١٠</span>
+          <span class="score-chip" id="score-chip">🏆 ٠</span>
           <span class="timer-num" id="timer-num">١٥</span>
         </div>
         <div class="timer-bar"><div class="timer-fill" id="timer-fill"></div></div>
@@ -1463,11 +1473,11 @@
           <div class="sc-titles" id="sc-titles"></div>
         </div>
         <div style="height:12px"></div>
-        <button id="btn-share-result" class="btn">مشاركة كارت النتيجة</button>
-        <button id="btn-copy-result" class="btn plain">نسخ النتيجة كنص</button>
+        <button id="btn-share-result" class="btn">شارك النتيجة 📤</button>
+        <button id="btn-copy-result" class="btn plain linklike">نسخ النتيجة كنص</button>
         <button id="btn-review-mistakes" class="btn plain">🔍 شوف اللي غلطت فيه</button>
-        <button id="btn-blink-challenge" class="btn hidden">⚡ تحدي صاحبك بنفس الأسئلة (بلينك)</button>
-        <button id="btn-blink-wa" class="btn hidden">ابعت تحدي بلينك على واتساب</button>
+        <button id="btn-blink-challenge" class="btn linklike hidden">⚡ تحدي صاحبك بنفس الأسئلة (بلينك)</button>
+        <button id="btn-blink-wa" class="btn linklike hidden">ابعت تحدي بلينك على واتساب</button>
         <div class="hall hidden" id="blink-link-box">
           <h3>لينك تحدي بلينك جاهز ⚡</h3>
           <p class="hint">انسخ اللينك وابعه لصاحبك — هيلعب نفس الأسئلة لوحده في أي وقت، ويشوف نتيجته قصاد نتيجتك.</p>
@@ -1476,8 +1486,8 @@
         </div>
         <div style="height:16px"></div>
         <button id="btn-again" class="btn amber hidden">🔁 ريماتش — نفس الإعدادات على طول</button>
-        <button id="btn-rematch-alt" class="btn plain hidden">ريماتش سريع (نفس اللاعبين والإعدادات)</button>
-        <button id="btn-same-group" class="btn hidden" type="button">👥 ماتش تاني مع نفس الناس</button>
+        <button id="btn-rematch-alt" class="btn plain linklike hidden">ريماتش سريع (نفس اللاعبين والإعدادات)</button>
+        <button id="btn-same-group" class="btn linklike hidden" type="button">👥 ماتش تاني مع نفس الناس</button>
         <p id="same-group-wait" class="status hidden"></p>
         <p id="again-wait" class="status hidden">في انتظار المضيف يبدأ جولة جديدة…</p>
         <button id="btn-home" class="btn ghost">الرجوع للرئيسية</button>
@@ -1603,6 +1613,7 @@
         <div class="card">
           <h2 id="pass-season-name">موسم الشهر ده</h2>
           <p class="hint" id="pass-progress-txt"></p>
+          <p class="hint" style="margin-top:6px">نقاط الموسم هي اللي بتجمعها الشهر ده بس، وبتحدد مستواك في المسار</p>
           <div class="ab-bar gold"><div id="pass-progress-bar" style="width:0%"></div></div>
           <p class="hint" id="pass-titles-txt" style="margin-top:10px"></p>
         </div>
@@ -1620,8 +1631,10 @@
           <p class="hint">ترتيب «الأسبوعي» هو البطولة: أعلى ٣ لاعبين في نقط الأسبوع بياخدوا ميدالية البطولة وبونص خبرة أول ما الأسبوع الجديد يبدأ.</p>
           <p class="status" id="tourn-countdown" style="text-align:start;font-weight:900"></p>
           <p class="status" id="tourn-mine" style="text-align:start"></p>
+          <div id="tourn-winners-wrap" class="hidden">
           <h3 style="margin:14px 0 4px;font-size:16px;font-weight:900">🏆 أبطال الأسبوع الماضي</h3>
           <div id="tourn-winners"><p class="hint" style="margin:0">جارٍ التحميل…</p></div>
+          </div>
         </div>
         <div class="ab-tabs">
           <button class="ab-tab sel" type="button" data-btab="xp">🌍 العالمي</button>
@@ -1642,6 +1655,11 @@
           <h2 class="sub-title">الكلانات</h2>
         </div>
         <div id="clan-mine"></div>
+        <div class="card hidden" id="clan-guest-cta" style="text-align:center">
+          <h2>🛡️ الكلانات للأعضاء</h2>
+          <p class="hint">سجّل دخولك عشان تعمل كلان أو تنضم لواحد</p>
+          <button class="btn" type="button" data-nav="screen-account">تسجيل الدخول</button>
+        </div>
         <div class="card" id="clan-join-card">
           <h2>🛡️ اعمل كلان أو انضم لواحد</h2>
           <p class="hint">الكلان بيجمع نقط أعضائه الأسبوعية وبيتنافس مع باقي الكلانات. كل لاعب في كلان واحد بس.</p>
@@ -2755,6 +2773,9 @@
     function renderScoreboard(players, gains, myId) {
       var box = $("sb-rows"); if (!box) return;
       trackComeback(players);
+      /* 🏆 شارة نقطي في الشريط العلوي: بتتحدث مع كل تحديث للوحة النتيجة، فالنقط بتزيد قدام اللاعب على طول من غير ما يحتاج ينزّل للوحة تحت */
+      var scChip = $("score-chip");
+      if (scChip) { for (var sci = 0; sci < players.length; sci++) { if (players[sci].id === myId) { scChip.textContent = "🏆 " + arNum(players[sci].score || 0); break; } } }
       /* اللاعب المحظور على جهازي مش بيظهرلي في لوحة النتيجة (وأنا ضيف — المضيف شايف الكل عادي) */
       if (typeof O !== "undefined" && O && !O.isHost && !O.isDisplay && typeof isBlocked === "function") players = players.filter(function (p) { return p.id === myId || !isBlocked(p.id); });
       var oldTops = {};
@@ -4565,6 +4586,7 @@
       }).join("");
     }
     function quitToHomeNow() {
+      try {
       var hm = $("host-manage"); if (hm) hm.classList.add("hidden");
       if (typeof M !== "undefined" && M) { clearTimeout(M.timer); M = null; }
       var mpQ = $("mil-panel"); if (mpQ) mpQ.classList.add("hidden");
@@ -4584,6 +4606,7 @@
       stopTimerUI(); hideInput(); hideGuesses(); hideLifelines();
       disconnectOnline();
       updateChatFab();
+      } catch (e) { /* أي خطأ في تنضيف حالة الماتش (محلي/أونلاين/مليونير) مش لازم يمنع الرجوع للرئيسية أبدًا */ }
       show("screen-home");
     }
     /* «إنهاء اللعبة والرجوع» مبيخرجش على طول وانت في نص ماتش: بيطلب تأكيد الأول بنفس ستايل نوافذ اللعبة.
@@ -5337,13 +5360,21 @@
         return;
       }
     }
+    /* صياغة عدد اللاعبين المتصلين بصيغة عربية سليمة لكل عدد (واحد/اتنين/جمع/تمييز) */
+    function onlineCountPhrase(n) {
+      if (!n || n < 1) return "مفيش لاعبين متصلين دلوقتي";
+      if (n === 1) return "لاعب واحد متصل";
+      if (n === 2) return "لاعبان متصلان";
+      if (n <= 10) return arNum(n) + " لاعبين متصلين";
+      return arNum(n) + " لاعب متصل";
+    }
     function renderOnlineCount() {
       var el = $("online-count"); if (!el) return;
       if (!HLC || !HLC.client || !HLC.client.connected) { el.textContent = ""; return; }
       var now = Date.now(), n = 0;
       Object.keys(HLC.pres).forEach(function (pid) { if (now - HLC.pres[pid].ts < 30000) n++; });
       var rooms = Object.keys(HLC.rooms).filter(function (c) { return now - HLC.rooms[c].ts < 20000 && !isBlocked(HLC.rooms[c].hid); }).length;
-      el.textContent = "🟢 أونلاين دلوقتي: " + arNum(Math.max(n, 1)) + " لاعب فاتحين اللعبة" + (rooms ? " • أوض عامة مفتوحة: " + arNum(rooms) : "");
+      el.textContent = "🟢 " + onlineCountPhrase(Math.max(n, 1)) + (rooms ? " • أوض عامة مفتوحة: " + arNum(rooms) : "");
     }
     function renderPubRooms() {
       var box = $("pub-rooms-list"); if (!box) return;
@@ -7684,7 +7715,7 @@
       var mxp = ab.mo.id === mo ? ab.mo.xp : 0;
       var tier = Math.min(PASS_TIERS, Math.floor(mxp / PASS_TIER_XP));
       var sn = $("pass-season-name"); if (sn) sn.textContent = "🎫 موسم " + AB_MONTH_NAMES[now.getMonth()] + " " + arNum(now.getFullYear());
-      var pt = $("pass-progress-txt"); if (pt) pt.textContent = "جمعت " + arNum(mxp) + " نقطة خبرة الشهر ده — وصلت للمستوى " + arNum(tier) + " من " + arNum(PASS_TIERS) + (tier < PASS_TIERS ? "، وفاضلك " + arNum((tier + 1) * PASS_TIER_XP - mxp) + " خبرة للمستوى اللي بعده." : " — خلّصت المسار كله يا وحش! 👑");
+      var pt = $("pass-progress-txt"); if (pt) pt.textContent = "جمعت " + arNum(mxp) + " نقطة خبرة الشهر ده — وصلت للمستوى " + arNum(Math.min(PASS_TIERS, tier + 1)) + " من " + arNum(PASS_TIERS) + (tier < PASS_TIERS ? "، وفاضلك " + arNum((tier + 1) * PASS_TIER_XP - mxp) + " خبرة للمستوى اللي بعده." : " — خلّصت المسار كله يا وحش! 👑");
       var pb = $("pass-progress-bar"); if (pb) pb.style.width = Math.round(tier / PASS_TIERS * 100) + "%";
       var tt = $("pass-titles-txt");
       if (tt) tt.innerHTML = (ab.titles.length ? "ألقابك: " + ab.titles.map(esc).join(" • ") + "<br>" : "") + (ab.accs.length ? "إكسسواراتك: " + ab.accs.map(esc).join(" • ") : "");
@@ -8009,7 +8040,7 @@
     (function addMainShareBtn() {
       var anchor = $("btn-copy-result"); if (!anchor || $("btn-share-grid")) return;
       var b = document.createElement("button");
-      b.id = "btn-share-grid"; b.className = "btn plain"; b.type = "button";
+      b.id = "btn-share-grid"; b.className = "btn plain linklike"; b.type = "button";
       b.textContent = "📤 شارك نتيجتك (شبكة + صورة)";
       anchor.parentNode.insertBefore(b, anchor.nextSibling);
       var box = document.createElement("div");
@@ -8081,9 +8112,10 @@
       }
       var tm = $("tourn-mine"), ab = abState();
       if (tm) tm.textContent = (ab.tourn.lastRank && ab.tourn.checkedWeek === abPrevWeekId()) ? ("نتيجتك في بطولة الأسبوع اللي فات: المركز " + arNum(ab.tourn.lastRank) + (ab.tourn.lastRank <= 3 ? " 🏅 — مبروك، الميدالية والبونص اتضافوا لحسابك!" : "")) : "";
-      var box = $("tourn-winners");
+      var box = $("tourn-winners"), wrap = $("tourn-winners-wrap");
       if (box && window.__fbSocial) window.__fbSocial.fetchWinners(abPrevWeekId(), function (w) {
-        if (!w || !w.top || !w.top.length) { box.innerHTML = '<p class="hint" style="margin:0">لسه مفيش أبطال مسجلين للأسبوع اللي فات.</p>'; return; }
+        if (!w || !w.top || !w.top.length) { if (wrap) wrap.classList.add("hidden"); return; }
+        if (wrap) wrap.classList.remove("hidden");
         box.innerHTML = w.top.map(function (p, i) { return '<div class="ab-row"><span class="rk">' + (i === 0 ? "👑" : i === 1 ? "🥈" : "🥉") + '</span><div class="who"><b>' + esc(p.name || "لاعب") + '</b></div><span class="pts">' + arNum(p.pts || 0) + " نقطة</span></div>"; }).join("");
       });
     }
@@ -8102,6 +8134,11 @@
       var mine = $("clan-mine"), board = $("clan-board");
       if (!mine) return;
       var ab = abState();
+      /* زائر مش مسجل دخول: الفورم بيختفي وبيظهر مكانه زرار تسجيل دخول — بدل ما يملا الفورم ويتصدم عند الإرسال */
+      var jcT = $("clan-join-card"), gcT = $("clan-guest-cta");
+      var isGuest = !window.__fbSocial || !window.__fbSocial.signedIn();
+      if (jcT) jcT.classList.toggle("hidden", isGuest);
+      if (gcT) gcT.classList.toggle("hidden", !isGuest);
       if (!window.__fbSocial) { mine.innerHTML = '<div class="card"><p class="hint" style="margin:0">خدمة الكلانات مش متاحة دلوقتي.</p></div>'; return; }
       if (ab.clan) {
         mine.innerHTML = '<div class="card"><p class="hint" style="margin:0">جارٍ تحميل كلانك…</p></div>';
@@ -8124,7 +8161,7 @@
         mine.innerHTML = '<div class="card"><p class="hint" style="margin:0">' + (window.__fbSocial.signedIn() ? "انت مش في كلان دلوقتي — اعمل كلان جديد أو انضم بكود من تحت." : "👀 سجّل دخولك من «حسابي» عشان تعمل كلان أو تنضم لواحد.") + "</p></div>";
       }
       if (board) window.__fbSocial.fetchClans(function (rows) {
-        if (!rows || !rows.length) { board.innerHTML = '<p class="hint" style="margin:0">لسه مفيش كلانات — كون أول واحد يعمل كلان 👑</p>'; return; }
+        if (!rows || !rows.length) { board.innerHTML = '<p class="hint" style="margin:0">لسه مفيش كلانات — اعمل أول كلان وادعو صحابك</p>'; return; }
         board.innerHTML = rows.map(function (c, i) { return '<div class="ab-row"><span class="rk">' + arNum(i + 1) + '</span><div class="who"><b>' + esc(c.name) + "</b><small>" + arNum(c.count) + ' أعضاء • الكود ' + esc(c.code) + '</small></div><span class="pts">' + arNum(c.total) + " نقطة</span></div>"; }).join("");
       });
     }
@@ -8232,6 +8269,8 @@
           var now = Date.now(), n = 0;
           Object.keys(HLC.pres).forEach(function (pid) { if (now - HLC.pres[pid].ts < 30000) n++; });
           el.textContent = n ? arNum(Math.max(n, 1)) : "—";
+          var hol = $("home-online-label");
+          if (hol) hol.textContent = !n ? "مفيش لاعبين متصلين دلوقتي" : n === 1 ? "لاعب واحد متصل" : n === 2 ? "لاعبان متصلان" : n <= 10 ? "لاعبين متصلين" : "لاعب متصل";
         }
       } catch (e) {}
     }, 3000);
