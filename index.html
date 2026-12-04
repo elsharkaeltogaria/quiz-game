@@ -720,6 +720,14 @@
       }
       @keyframes waPulse { 0%, 100% { box-shadow: 0 10px 24px rgba(37, 211, 102, .35); } 50% { box-shadow: 0 10px 30px rgba(37, 211, 102, .65); } }
       @media (prefers-reduced-motion: reduce) { #btn-share-wa { animation: none; } }
+      /* ===== 🧭 تبسيط الواجهة (دفعة تجربة الاستخدام): بطلان في أول شاشة + طيّات + شرح ورا «؟» + مجموعات فئات ===== */
+      .collapse-toggle { width: 100%; margin-top: 12px; }
+      .collapse-box { margin-top: 4px; }
+      .hero-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+      .hero-actions .btn { margin-top: 0; }
+      .help-q { display: inline-flex; align-items: center; justify-content: center; width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--teal); background: var(--card); color: var(--teal); font-size: 15px; font-weight: 900; line-height: 1; cursor: pointer; padding: 0; margin: 6px 0 2px; }
+      .cat-group-head { flex: 0 0 100%; font-weight: 900; font-size: 14.5px; color: var(--ink); background: var(--amber-soft); border-radius: 10px; padding: 5px 10px; margin-top: 6px; }
+      .players-list .report-btn { border-color: var(--amber); background: var(--amber-soft); }
     </style>
   </head>
   <body>
@@ -743,6 +751,29 @@
           <div class="hs-item"><b id="home-online">—</b><span>لاعبون متصلون</span></div>
         </div>
 
+        <div class="hero-actions">
+          <button id="btn-home-quick" class="btn btn-play" type="button" disabled>⚡ العب على طول</button>
+          <button id="btn-home-friends" class="btn btn-play" type="button" data-nav="screen-play">👥 العب مع صحابك</button>
+        </div>
+
+        <div class="card hidden" id="onboard-card" style="border:2px solid var(--amber)">
+          <h2>👋 أول مرة هنا؟</h2>
+          <p class="hint" style="margin:0 0 10px">جرّب ٣ أسئلة على السريع عشان تتعرف على اللعبة — من غير إعدادات ولا تسجيل دخول.</p>
+          <button id="btn-onboard-start" class="btn" type="button">ابدأ التجربة — ٣ أسئلة ⚡</button>
+          <button id="btn-onboard-skip" class="btn ghost" type="button">تخطي</button>
+        </div>
+
+        <div class="card" id="bank-loading">
+          <p style="margin:0;font-weight:800">⏳ جارٍ تحميل الأسئلة…</p>
+        </div>
+
+        <div class="card hidden" id="bank-error">
+          <p style="margin:0 0 10px;font-weight:800">تعذّر تحميل الأسئلة — تحقق من اتصالك بالإنترنت وحاول مرة تانية</p>
+          <button id="btn-bank-retry" class="btn" type="button">إعادة المحاولة</button>
+        </div>
+
+        <button id="btn-home-more" class="btn plain collapse-toggle" type="button" data-collapse="home-more">أوضاع أكتر ▾</button>
+        <div id="home-more" class="collapse-box hidden">
         <div class="mode-grid" style="margin-top:12px">
           <button class="mode-tile" type="button" data-nav="screen-missions"><span class="mt-ico">🎯</span>المهام اليومية<span class="mt-sub" id="home-streak-sub">وسلسلة الأيام 🔥</span></button>
           <button class="mode-tile" type="button" data-nav="screen-board"><span class="mt-ico">🏆</span>الترتيب العالمي<span class="mt-sub">والبطولة الأسبوعية</span></button>
@@ -762,15 +793,6 @@
           </div>
         </div>
 
-        <div class="card" id="bank-loading">
-          <p style="margin:0;font-weight:800">⏳ جارٍ تحميل الأسئلة…</p>
-        </div>
-
-        <div class="card hidden" id="bank-error">
-          <p style="margin:0 0 10px;font-weight:800">تعذّر تحميل الأسئلة — تحقق من اتصالك بالإنترنت وحاول مرة تانية</p>
-          <button id="btn-bank-retry" class="btn" type="button">إعادة المحاولة</button>
-        </div>
-
         <button id="btn-nav-play" class="btn btn-play" type="button" data-nav="screen-play" disabled>العب</button>
 
         <div class="home-trio">
@@ -785,6 +807,7 @@
           <a class="btn plain" style="display:inline-block;text-decoration:none;padding:9px 20px" href="https://wa.me/201061388567?text=%D8%B3%D9%84%D8%A7%D9%85%D8%8C%20%D8%A3%D9%86%D8%A7%20%D8%A8%D9%84%D8%B9%D8%A8%20%D8%B4%D8%BA%D9%91%D9%84%20%D9%85%D8%AE%D9%83%20%D9%88%D8%B9%D8%A7%D9%88%D8%B2%20%D8%A3%D9%82%D9%88%D9%84%D9%83%E2%80%A6" target="_blank" rel="noopener">💬 تواصل مع المطوّر</a>
         </div>
         </div>
+                </div>
         <p style="text-align:center;font-weight:900;font-size:17px;margin:22px 0 6px;color:var(--ink)">من صُنع سيف محمد 👑</p>
       </section>
 
@@ -870,6 +893,8 @@
         <div class="card">
           <h2>إعدادات الماتش</h2>
           <p class="hint">الإعدادات دي بيختارها صاحب الأوضة وبتتطبق على الماتش كله — أونلاين وعلى نفس الجهاز.</p>
+          <button class="btn plain collapse-toggle" type="button" data-collapse="adv-settings">⚙️ إعدادات متقدمة ▾</button>
+          <div id="adv-settings" class="collapse-box hidden">
           <label class="f-label">💾 قوالب إعدادات محفوظة على جهازك</label>
           <div class="chips" id="tpl-list"></div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -935,41 +960,55 @@
             <button class="chip" type="button" data-preset="fun">خفيف ومسلّي 🎉</button>
             <button class="chip" type="button" data-preset="all">الكل 🌟</button>
           </div>
+          <label class="f-label">وقت كل سؤال (ثواني)</label>
+          <div class="chips" id="qtime-chips">
+            <button class="chip" data-t="10">١٠</button>
+            <button class="chip sel" data-t="15">١٥</button>
+            <button class="chip" data-t="20">٢٠</button>
+            <button class="chip" data-t="30">٣٠</button>
+          </div>
+          </div>
           <label class="f-label">الفئات (اختار واحدة أو أكتر)</label>
           <div class="chips" id="cat-chips">
-            <button class="chip sel" data-cat="geography">جغرافيا</button>
-            <button class="chip sel" data-cat="literature">أدب</button>
-            <button class="chip sel" data-cat="history">تاريخ</button>
-            <button class="chip sel" data-cat="science">علوم</button>
-            <button class="chip sel" data-cat="general">معلومات عامة</button>
+            <div class="cat-group-head">⚽ رياضة وكورة</div>
             <button class="chip sel" data-cat="football">كورة</button>
-            <button class="chip sel" data-cat="films">أفلام</button>
-            <button class="chip sel" data-cat="egyptian">مصري خفيف (أمثال وأكلات وأغاني)</button>
-            <button class="chip sel" data-cat="cartoon">كرتون 📺</button>
-            <button class="chip sel" data-cat="food">أكل مصري 🍲</button>
-            <button class="chip sel" data-cat="proverbs">أمثال مصرية 🗣️</button>
-            <button class="chip sel" data-cat="stars">نجوم مصر ⭐</button>
-            <button class="chip sel" data-cat="chemistry">كيمياء 🧪 (لطلبة الكلية)</button>
-            <button class="chip sel" data-cat="music">أغاني وموسيقى 🎵</button>
-            <button class="chip sel" data-cat="series">مسلسلات مصرية 📺</button>
             <button class="chip sel" data-cat="ahlyzamalek">أهلي وزمالك ⚽</button>
-            <button class="chip sel" data-cat="riddles">ألغاز وتفكير 🧩</button>
+            <button class="chip sel" data-cat="sports">رياضات وأولمبياد 🏅</button>
+            <div class="cat-group-head">🎬 فن وترفيه</div>
+            <button class="chip sel" data-cat="films">أفلام</button>
+            <button class="chip sel" data-cat="series">مسلسلات مصرية 📺</button>
+            <button class="chip sel" data-cat="music">أغاني وموسيقى 🎵</button>
+            <button class="chip sel" data-cat="stars">نجوم مصر ⭐</button>
+            <button class="chip sel" data-cat="cartoon">كرتون 📺</button>
+            <div class="cat-group-head">🔬 علوم ومعرفة</div>
+            <button class="chip sel" data-cat="science">علوم</button>
+            <button class="chip sel" data-cat="chemistry">كيمياء 🧪 (لطلبة الكلية)</button>
             <button class="chip sel" data-cat="tech">تكنولوجيا وموبايلات 📱</button>
             <button class="chip sel" data-cat="animals">حيوانات وطبيعة 🦁</button>
             <button class="chip sel" data-cat="cars">سيارات 🚗</button>
-            <button class="chip sel" data-cat="egypt">مصر ومعالمها 🏛️</button>
-            <button class="chip sel" data-cat="truefalse">صح ولا غلط ✅❌</button>
             <button class="chip sel" data-cat="inventions">اختراعات واكتشافات 💡</button>
             <button class="chip sel" data-cat="space">فضاء وفلك 🚀</button>
             <button class="chip sel" data-cat="body">جسم الإنسان وصحة 🫀</button>
-            <button class="chip sel" data-cat="islamic">إسلاميات 🕌</button>
-            <button class="chip sel" data-cat="arabic">لغة عربية وكلمات 📖</button>
-            <button class="chip sel" data-cat="gaming">ألعاب إلكترونية 🎮</button>
+            <div class="cat-group-head">🏛️ تاريخ وجغرافيا</div>
+            <button class="chip sel" data-cat="history">تاريخ</button>
+            <button class="chip sel" data-cat="geography">جغرافيا</button>
+            <button class="chip sel" data-cat="egypt">مصر ومعالمها 🏛️</button>
+            <button class="chip sel" data-cat="food">أكل مصري 🍲</button>
             <button class="chip sel" data-cat="worldfood">أكلات عالمية 🍕</button>
-            <button class="chip sel" data-cat="sports">رياضات وأولمبياد 🏅</button>
+            <div class="cat-group-head">🕌 دين وثقافة</div>
+            <button class="chip sel" data-cat="islamic">إسلاميات 🕌</button>
             <button class="chip sel" data-cat="ramadan">فوازير ورمضان 🌙</button>
-            <button class="chip sel" data-cat="weird">أسئلة غريبة 🤪</button>
+            <button class="chip sel" data-cat="arabic">لغة عربية وكلمات 📖</button>
+            <button class="chip sel" data-cat="literature">أدب</button>
+            <button class="chip sel" data-cat="proverbs">أمثال مصرية 🗣️</button>
+            <div class="cat-group-head">🎲 تسالي وألغاز</div>
+            <button class="chip sel" data-cat="general">معلومات عامة</button>
+            <button class="chip sel" data-cat="egyptian">مصري خفيف (أمثال وأكلات وأغاني)</button>
+            <button class="chip sel" data-cat="riddles">ألغاز وتفكير 🧩</button>
+            <button class="chip sel" data-cat="truefalse">صح ولا غلط ✅❌</button>
+            <button class="chip sel" data-cat="gaming">ألعاب إلكترونية 🎮</button>
             <button class="chip sel" data-cat="pics">أسئلة بالصور 🖼️ (أعلام ومعالم)</button>
+            <button class="chip sel" data-cat="weird">أسئلة غريبة 🤪</button>
             <button class="chip" data-cat="sounds">أسئلة صوتية 🔊 (اسمع وخمن)</button>
           </div>
           <label class="f-label">عدد الأسئلة</label>
@@ -977,13 +1016,6 @@
             <button class="chip" data-n="5">٥</button>
             <button class="chip sel" data-n="10">١٠</button>
             <button class="chip" data-n="15">١٥</button>
-          </div>
-          <label class="f-label">وقت كل سؤال (ثواني)</label>
-          <div class="chips" id="qtime-chips">
-            <button class="chip" data-t="10">١٠</button>
-            <button class="chip sel" data-t="15">١٥</button>
-            <button class="chip" data-t="20">٢٠</button>
-            <button class="chip" data-t="30">٣٠</button>
           </div>
         </div>
 
@@ -1160,6 +1192,7 @@
         <div class="card">
           <label class="f-label" for="player-name">اسمك في اللعبة</label>
           <input id="player-name" class="txt" type="text" maxlength="16" placeholder="اكتب اسمك" autocomplete="off" />
+          <p class="hint hidden" id="room-invite-note" style="margin:8px 0 0;font-weight:800"></p>
           <label class="f-label">اصنع شخصيتك بنفسك</label>
           <p class="hint" style="margin:0">انت اللي بتعمل شخصيتك: اختار الشعر ولونه، ملامحك وعيونك، إكسسواراتك ولون الخلفية — المعاينة الحية بتتحدث وانت بتختار، وشخصيتك هتظهر جنب اسمك في الأوضة ولوحة النتائج والدردشة وكارت النتيجة.</p>
           <div class="creator-preview" id="creator-preview"></div>
@@ -1248,6 +1281,7 @@
               مشاركة الكود
             </button>
           </div>
+          <button id="btn-copy-invite" class="btn plain" type="button" style="width:100%;margin-top:10px">🔗 نسخ لينك الدعوة — صاحبك يدخل الأوضة على طول من غير كود</button>
           <p class="hint" style="text-align:center;font-weight:800;margin-top:10px">👆 أسرع طريقة تجمّع الشلة: ابعت الكود على واتساب من الزرار الأخضر اللي فوق</p>
           <p id="lobby-status" class="status">جارٍ الاتصال…</p>
           <p id="lobby-settings" class="status"></p>
@@ -1379,6 +1413,11 @@
       <section id="screen-results" class="screen">
         <p class="winner-title" id="winner-title"></p>
         <p class="winner-sub" id="winner-sub"></p>
+        <div class="card hidden" id="trial-done" style="border:2px solid var(--amber);text-align:center">
+          <h2 style="margin-top:0">🎉 دي كانت التجربة السريعة!</h2>
+          <p class="hint">عرفت اللعبة بتتلعب إزاي — كمّل واستكشف الأوضاع والأوض مع صحابك.</p>
+          <button id="btn-trial-explore" class="btn" type="button">كمّل واستكشف اللعبة 🏠</button>
+        </div>
         <p class="xp-gain hidden" id="xp-gain"></p>
         <div class="tie-banner hidden" id="tie-banner"></div>
         <div class="hall hidden" id="series-box">
@@ -1765,6 +1804,14 @@
     (function () { var rb = document.getElementById("btn-bank-retry"); if (rb) rb.addEventListener("click", function () { loadQuestionBank(); }); })();
 
     var CAT_LABELS = { geography: "جغرافيا", literature: "أدب", history: "تاريخ", science: "علوم", general: "معلومات عامة", football: "كورة", films: "أفلام", egyptian: "مصري خفيف", weird: "أسئلة غريبة", pics: "أسئلة بالصور", cartoon: "كرتون", food: "أكل مصري", proverbs: "أمثال مصرية", stars: "نجوم مصر", chemistry: "كيمياء 🧪", music: "أغاني وموسيقى 🎵", series: "مسلسلات مصرية 📺", ahlyzamalek: "أهلي وزمالك ⚽", riddles: "ألغاز وتفكير 🧩", tech: "تكنولوجيا وموبايلات 📱", animals: "حيوانات وطبيعة 🦁", cars: "سيارات 🚗", egypt: "مصر ومعالمها 🏛️", truefalse: "صح ولا غلط ✅❌", inventions: "اختراعات واكتشافات 💡", space: "فضاء وفلك 🚀", body: "جسم الإنسان وصحة 🫀", islamic: "إسلاميات 🕌", arabic: "لغة عربية وكلمات 📖", gaming: "ألعاب إلكترونية 🎮", worldfood: "أكلات عالمية 🍕", sports: "رياضات وأولمبياد 🏅", ramadan: "فوازير ورمضان 🌙", sounds: "أسئلة صوتية 🔊", number: "أقرب رقم" };
+    var CAT_GROUPS = [
+      { name: "⚽ رياضة وكورة", cats: ["football", "ahlyzamalek", "sports"] },
+      { name: "🎬 فن وترفيه", cats: ["films", "series", "music", "stars", "cartoon"] },
+      { name: "🔬 علوم ومعرفة", cats: ["science", "chemistry", "tech", "animals", "cars", "inventions", "space", "body"] },
+      { name: "🏛️ تاريخ وجغرافيا", cats: ["history", "geography", "egypt", "food", "worldfood"] },
+      { name: "🕌 دين وثقافة", cats: ["islamic", "ramadan", "arabic", "literature", "proverbs"] },
+      { name: "🎲 تسالي وألغاز", cats: ["general", "egyptian", "riddles", "truefalse", "gaming", "pics", "weird", "sounds"] }
+    ];
 
     /* ===== معرّف ثابت لكل سؤال (id) — بيفرّق أسئلة الأعلام والمعالم اللي نصها واحد وفرقها الصورة، وبيمنع التكرار وبيبني عليه الإحصائيات ومراجعة الغلطات وتحدي بلينك ===== */
     function assignQuestionIds() {
@@ -3128,7 +3175,7 @@
       var hall = $("hall");
       var titles = (hall && hall._rows) ? hall._rows.map(function (r) { return r.t + ": " + r.who; }) : [];
       $("sc-titles").innerHTML = titles.map(function (t) { return "<div>" + esc(t) + "</div>"; }).join("");
-      LAST_RESULT_TEXT = "شغّل مخك — " + winnerText + "\n" + sorted.map(function (pl, i) { return (i + 1) + ". " + pl.name + " (" + charName(pl.avatar) + "): " + pl.score + " نقطة"; }).join("\n") + (titles.length ? "\n" + titles.join("\n") : "");
+      LAST_RESULT_TEXT = "شغّل مخك — " + winnerText + "\n" + sorted.map(function (pl, i) { return (i + 1) + ". " + pl.name + " (" + charName(pl.avatar) + "): " + pl.score + " نقطة"; }).join("\n") + (titles.length ? "\n" + titles.join("\n") : "") + "\nالعبها من هنا: https://shaghelmokhak.github.io/quiz-game/";
     }
 
     /* ==================== Chat (online via room topics, local on-device) ==================== */
@@ -3669,6 +3716,7 @@
       if (!presetQuestions && LAST_PICK.reduced) setTimeout(function () { toast("الأسئلة الفريدة في الفئات المختارة خلصت — الماتش بقى " + arNum(TOTAL_Q) + " أسئلة بس، من غير أي تكرار 📉"); }, 400);
       if (SERIES && st.league) setTimeout(function () { toast("🏆 دوري الشلة — ماتش " + arNum(SERIES.matchNo) + " من " + arNum(SERIES_MATCHES)); }, 700);
       resetChat(); resetMistakes(); resetQuestionReports();
+      var tdHide = $("trial-done"); if (tdHide) tdHide.classList.add("hidden");
       var xgL = $("xp-gain"); if (xgL) xgL.classList.add("hidden");
       show("screen-game");
       $("btn-quit-game").onclick = quitToHome;
@@ -4418,6 +4466,7 @@
         $("blink-link-box").classList.remove("hidden");
         toast("لينك تحدي بلينك جاهز تحت ⚡");
       }
+      if (typeof TRIAL_ON !== "undefined" && TRIAL_ON) { TRIAL_ON = false; var tdF = $("trial-done"); if (tdF) tdF.classList.remove("hidden"); }
       show("screen-results");
     }
     /* ==================== ⭐ أبرز لحظات الماتش + 🎉 احتفال الفوز + ⚔️ رأس برأس ==================== */
@@ -4527,6 +4576,8 @@
       var sgQ = $("btn-same-group"); if (sgQ) sgQ.classList.add("hidden");
       var icQ = $("invite-card"); if (icQ) icQ.classList.add("hidden");
       SERIES = null;
+      if (typeof TRIAL_ON !== "undefined") TRIAL_ON = false;
+      var tdQ = $("trial-done"); if (tdQ) tdQ.classList.add("hidden");
       document.body.classList.remove("bigscreen");
       var bs = $("big-status"); if (bs) bs.classList.add("hidden");
       hideStandingsBox(); hideComboBanner(); hideRatingBox();
@@ -5045,6 +5096,21 @@
       renderBlockedBox();
       toast("🚫 اتحظر " + (name || "اللاعب") + " — مش هيظهرلك تاني في الأوض العامة ولا يقدر يدخل أوضتك العامة");
     }
+    /* ===== ⚠️ إبلاغ عن لاعب: بيتكتب في submissions عند المالك (للمسجلين بس) — واللي مش مسجل بنوجّهه لزرار الحظر ===== */
+    function reportPlayerById(pid) {
+      if (!pid || !O) return;
+      var pl = null;
+      (O.players || []).forEach(function (x) { if (x.id === pid) pl = x; });
+      if (!pl) return;
+      if (typeof window.fbReportSignedIn !== "function" || !window.fbReportSignedIn()) {
+        toast("الإبلاغ محتاج تسجيل دخول ⚠️ — أو استخدم زرار «حظر 🚫» اللي جنب اسم اللاعب وهيختفي من عندك على طول");
+        return;
+      }
+      if (typeof window.fbSubmitPlayerReport !== "function") { toast("الإبلاغ مش متاح على الجهاز ده دلوقتي"); return; }
+      window.fbSubmitPlayerReport({ targetName: pl.name || "لاعب", targetCode: pl.id, roomCode: O.code || "" }, function (ok) {
+        toast(ok ? "اتسجل البلاغ ✓ — شكرًا، هنبص على اللاعب ده" : "معرفناش نبعت البلاغ — اتأكد من النت وجرّب تاني");
+      });
+    }
     function unblockPlayer(pid) { saveBlocks(loadBlocks().filter(function (b) { return b.id !== pid; })); renderBlockedBox(); toast("اتشال الحظر ✓"); }
     function renderBlockedBox() {
       var box = $("blocked-box"), list = $("blocked-list"); if (!box || !list) return;
@@ -5474,6 +5540,7 @@
         if (typeof O !== "undefined" && O) { if (O.isHost && typeof hostKickPlayer === "function") hostKickPlayer(pid); else if (typeof renderLobbyPlayers === "function") renderLobbyPlayers(); if (typeof renderScoreboard === "function" && O.players) renderScoreboard(O.players, null, O.myId); }
         return;
       }
+      var rp = t.closest("[data-report-player]"); if (rp) { reportPlayerById(rp.getAttribute("data-report-player")); return; }
       var fr = t.closest("[data-friend]"); if (fr) {
         var fpid = fr.getAttribute("data-friend"), fname = fr.getAttribute("data-fname") || "لاعب";
         if (isFriend(fpid)) { toast("انتوا أصدقاء بالفعل ✓"); return; }
@@ -5681,7 +5748,8 @@
           if (isFriend(pl.id)) social += '<span class="tag">صديق ✓</span>';
           else if (isPendingOut(pl.id)) social += '<span class="tag">اتطلبت ⏳</span>';
           else social += '<button type="button" class="kick-btn" style="border-color:var(--teal);background:var(--card)" data-friend="' + esc(pl.id) + '" data-fname="' + esc(pl.name) + '" title="إضافة صديق — بيوصله طلب صداقة يقبله">➕ صديق</button>';
-          if (O.isPublic) social += '<button type="button" class="kick-btn block-btn" data-block="' + esc(pl.id) + '" data-bname="' + esc(pl.name) + '" title="حظر اللاعب — مش هيظهرلك ولا يدخل أوضتك العامة تاني">حظر 🚫</button>';
+          social += '<button type="button" class="kick-btn block-btn" data-block="' + esc(pl.id) + '" data-bname="' + esc(pl.name) + '" title="حظر اللاعب — مش هيظهرلك ولا يدخل أوضتك العامة تاني">حظر 🚫</button>';
+          social += '<button type="button" class="kick-btn report-btn" data-report-player="' + esc(pl.id) + '" title="إبلاغ المالك عن سلوك اللاعب ده">إبلاغ ⚠️</button>';
         }
         var offTag = on ? "" : '<span class="off-tag">فاصل 📴</span>';
         return "<li" + (on ? "" : ' class="is-off"') + "><span class=\"dot " + (on ? "on" : "off") + "\" title=\"" + (on ? "متصل" : "غير متصل") + "\"></span>" + charAvatarHTML(pl.avatar, "lg") + "<span>" + esc(pl.name) + (pl.id === O.myId ? " (أنت)" : "") + '<small style="display:block;font-size:12px;font-weight:700;color:var(--ink-soft)">' + esc(charName(pl.avatar)) + "</small></span>" + tb + (pl.id === hostId ? '<span class="tag">المضيف</span>' : "") + offTag + kb + social + "</li>";
@@ -6935,10 +7003,10 @@
     $("btn-leave").addEventListener("click", function () { disconnectOnline(); show("screen-home"); });
     $("btn-reconnect").addEventListener("click", manualReconnect);
     $("room-code").addEventListener("click", function () { if (O) copyText(O.code, "اتنسخ كود الأوضة ✓"); });
-    var GAME_LINK = "https://elsharkaeltogaria.github.io/quiz-game/";
+    var GAME_LINK = "https://shaghelmokhak.github.io/quiz-game/";
     $("btn-share-wa").addEventListener("click", function () {
       if (!O) return;
-      var text = "تعالى العب معايا «شغّل مخك» 🧠🏆\nافتح اللينك ده: " + GAME_LINK + "\nوادخل كود الأوضة: " + O.code + "\nالإعدادات: " + settingsSummary(O.settings) + "\nمستنيك في الأوضة!";
+      var text = "تعالى العب معايا «شغّل مخك» 🧠🏆\nافتح اللينك ده وهتدخل أوضتي على طول من غير ما تكتب كود:\n" + roomInviteLink(O.code) + "\nالإعدادات: " + settingsSummary(O.settings) + "\nمستنيك في الأوضة!";
       window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
     });
     $("btn-share").addEventListener("click", function () {
@@ -7326,6 +7394,8 @@
       pnInit.addEventListener("input", function () {
         /* الاسم بيتسجل مع كل حرف وهو بيتكتب — مش لازم اللاعب يطلع من الخانة (blur) عشان اسمه يثبت */
         storeName(this.value.trim());
+        /* دعوة أوضة معلّقة من لينك: أول ما الاسم يبقى حقيقي بنودّي اللاعب الأوضة على طول */
+        if (typeof PENDING_ROOM !== "undefined" && PENDING_ROOM && hasRealName()) { var rc2 = PENDING_ROOM; PENDING_ROOM = ""; var rn = $("room-invite-note"); if (rn) rn.classList.add("hidden"); toast("🎉 أهلًا بيك يا " + myName() + "! بنودّيك أوضة صاحبك " + rc2 + " على طول"); joinRoom(rc2); }
         var hn = $("hdr-name"); if (hn) hn.textContent = myName();
         if (typeof publishPresence === "function") publishPresence();
       });
@@ -7352,6 +7422,99 @@
       } catch (e) {}
     })();
     
+    /* ============================================================
+       🧭 دفعة تبسيط تجربة الاستخدام (مراجعة ٢٠٢٦-١٢-٠٤):
+       بطلان بس في أول شاشة والباقي في «أوضاع أكتر» • الشرح الطويل ورا «؟» •
+       إعدادات الماتش الأساسية بره والباقي في «إعدادات متقدمة» •
+       لينك دعوة أوضة بيدخّل صاحبك على طول • تجربة ٣ أسئلة لأول زيارة
+       ============================================================ */
+    var GAME_URL = "https://shaghelmokhak.github.io/quiz-game/";
+    function roomInviteLink(code) { return GAME_URL + "?room=" + code; }
+
+    /* ----- 🔗 دعوة أوضة من اللينك: ?room=XXXX أو #room=XXXX (نفس نمط تحليل blink=) ----- */
+    var PENDING_ROOM = "";
+    (function initRoomFromLink() {
+      try {
+        var raw = "";
+        var h = window.location.hash || "";
+        var m = h.match(/room=([A-Za-z0-9]{4})/);
+        if (m) raw = m[1];
+        if (!raw && window.location.search) { var m2 = window.location.search.match(/[?&]room=([A-Za-z0-9]{4})/); if (m2) raw = m2[1]; }
+        if (!raw) return;
+        PENDING_ROOM = raw.toUpperCase();
+        /* بنستهلك الباراميتر من العنوان عشان تحديث الصفحة ميعيدش الانضمام */
+        try { history.replaceState(null, "", window.location.pathname); } catch (e) {}
+      } catch (e) {}
+    })();
+    whenBankReady(function () {
+      if (!PENDING_ROOM) return;
+      var code = PENDING_ROOM;
+      if (hasRealName()) {
+        PENDING_ROOM = "";
+        toast("🎉 صاحبك دعاك لأوضة " + code + " — بندخّلك على طول");
+        joinRoom(code);
+      } else {
+        var note = $("room-invite-note");
+        if (note) { note.textContent = "🎉 صاحبك دعاك لأوضة " + code + " — اكتب اسمك هنا وهنودّيك الأوضة على طول من غير ما تكتب أي كود."; note.classList.remove("hidden"); }
+        toast("🎉 وصلك دعوة لأوضة " + code + " — اكتب اسمك الأول");
+        requirePlayerName();
+      }
+    });
+    if ($("btn-copy-invite")) $("btn-copy-invite").addEventListener("click", function () {
+      if (!O) return;
+      /* اللينك دايمًا على نطاق github.io حتى لو اللعبة شغالة جوه itch — لأن إطار itch
+         مبيوصلوش باراميترات الصفحة الخارجية أصلًا، فده اللينك اللي بيشتغل في كل حتة */
+      copyText(roomInviteLink(O.code), "اتنسخ لينك الدعوة ✓ — ابعته لصاحبك يدخل الأوضة على طول");
+    });
+
+    /* ----- 🧭 طيّات «أوضاع أكتر» و«إعدادات متقدمة» ----- */
+    document.querySelectorAll("[data-collapse]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var box = $(b.getAttribute("data-collapse")); if (!box) return;
+        var nowOpen = box.classList.toggle("hidden") === false;
+        b.textContent = b.textContent.replace(nowOpen ? "▾" : "▴", nowOpen ? "▴" : "▾");
+      });
+    });
+
+    /* ----- ❓ الشروحات الطويلة بتتخبى ورا زرار «؟» جنب مكانها — النص نفسه موجود وبيتفتح بضغطة ----- */
+    document.querySelectorAll("p.hint").forEach(function (h) {
+      if (h.dataset.helpQ) return;
+      if ((h.textContent || "").trim().length < 150) return;
+      h.dataset.helpQ = "1";
+      var qb = document.createElement("button");
+      qb.type = "button"; qb.className = "help-q"; qb.textContent = "؟"; qb.title = "إظهار الشرح / إخفاؤه"; qb.setAttribute("aria-label", "شرح");
+      qb.addEventListener("click", function () { h.classList.toggle("hidden"); });
+      h.classList.add("hidden");
+      if (h.parentNode) h.parentNode.insertBefore(qb, h);
+    });
+
+    /* ----- 🏠 بطلان أول شاشة ----- */
+    if ($("btn-home-quick")) {
+      whenBankReady(function () { var bq = $("btn-home-quick"); if (bq) bq.disabled = false; });
+      $("btn-home-quick").addEventListener("click", function () { var q = $("btn-quick"); if (q) q.click(); });
+    }
+    if ($("btn-home-friends")) $("btn-home-friends").addEventListener("click", function () {
+      setTimeout(function () { var t = $("play-sec-friends"); if (t) t.scrollIntoView({ behavior: "smooth" }); }, 80);
+    });
+
+    /* ----- 👋 تجربة أول زيارة: ٣ أسئلة تجريبية بدل قراية شرح (مرة واحدة بس) ----- */
+    var ONBOARD_KEY = "tc_onboarded_v1", TRIAL_ON = false;
+    function onboarded() { try { return !!window.localStorage.getItem(ONBOARD_KEY); } catch (e) { return true; } }
+    function markOnboarded() { try { window.localStorage.setItem(ONBOARD_KEY, "1"); } catch (e) {} }
+    whenBankReady(function () { if (!onboarded()) { var c = $("onboard-card"); if (c) c.classList.remove("hidden"); } });
+    if ($("btn-onboard-skip")) $("btn-onboard-skip").addEventListener("click", function () { markOnboarded(); var c = $("onboard-card"); if (c) c.classList.add("hidden"); });
+    if ($("btn-onboard-start")) $("btn-onboard-start").addEventListener("click", function () {
+      markOnboarded();
+      var c = $("onboard-card"); if (c) c.classList.add("hidden");
+      if (!BANK_LOADED) { toast("الأسئلة لسه بتتحمّل… ثواني وتجهز ⏳"); return; }
+      var qs = pickQuestions({ mode: "classic", cats: ["general", "geography", "history", "football", "food", "stars", "science"], totalQ: 3, qTime: 30, teams: false, botDiff: SET.botDiff, vote: false, diffLevel: "medium" });
+      if (!qs || !qs.length) { toast("الأسئلة لسه بتتحمّل… جرّب تاني"); return; }
+      TRIAL_ON = true;
+      startLocal([{ id: "me", name: myName() }], "solo", qs);
+      setTimeout(function () { if (TRIAL_ON) toast("👆 دوس على الإجابة اللي شايفها صح — دي تجربة سريعة من ٣ أسئلة"); }, 700);
+    });
+    if ($("btn-trial-explore")) $("btn-trial-explore").addEventListener("click", function () { var td = $("trial-done"); if (td) td.classList.add("hidden"); show("screen-home"); });
+
     /* ============================================================
        🆕 إضافات «العباقرة» — أنظمة الاحتفاظ والمنافسة (بطلب المالك ٢٠٢٦-١٢-٠٤):
        بقاء • تدريب • تحدي يومي • مهام وسلسلة أيام • مسار موسم • ترتيب وبطولة وكلانات (واجهات)
@@ -7770,7 +7933,9 @@
       g.fillStyle = "#eef1ff"; g.font = "900 52px Cairo, sans-serif";
       g.fillText("جبت " + c + " من " + n + " صح ✅", 420, y + cell + 130);
       g.fillStyle = "#a9b3dd"; g.font = "700 34px Cairo, sans-serif";
-      g.fillText("من صُنع سيف محمد 👑", 420, 920);
+      g.fillText("من صُنع سيف محمد 👑", 420, 912);
+      g.fillStyle = "#8fa0e8"; g.font = "700 30px Cairo, sans-serif";
+      g.fillText("shaghelmokhak.github.io/quiz-game", 420, 962);
       return cv.toDataURL("image/png");
     }
     if ($("btn-arc-next")) $("btn-arc-next").addEventListener("click", function () { if (A) { A.idx++; arcRender(); } });
@@ -7815,7 +7980,11 @@
     (function fillTrainCats() {
       var sel = $("arc-train-cat"); if (!sel) return;
       var html = '<option value="">🌟 كل الفئات (ميكس)</option>';
-      Object.keys(CAT_LABELS).forEach(function (c) { if (c === "sounds" || c === "number") return; html += '<option value="' + c + '">' + esc(CAT_LABELS[c]) + "</option>"; });
+      CAT_GROUPS.forEach(function (g) {
+        var opts = "";
+        g.cats.forEach(function (c) { if (c === "sounds" || c === "number" || !CAT_LABELS[c]) return; opts += '<option value="' + c + '">' + esc(CAT_LABELS[c]) + "</option>"; });
+        if (opts) html += '<optgroup label="' + esc(g.name) + '">' + opts + "</optgroup>";
+      });
       sel.innerHTML = html;
     })();
     document.querySelectorAll("[data-act]").forEach(function (b) {
@@ -8330,6 +8499,20 @@
             .catch(function () { fbToast("معرفناش نبعت البلاغ — اتأكد من النت وجرّب تاني"); finish(false); });
         } catch (e) { finish(false); }
       };
+      /* ⚠️ بلاغ عن لاعب (من زرار «إبلاغ» في قايمة لاعبي الأوضة): نفس مجموعة submissions ونفس
+         نمط بلاغات الأسئلة — للمسجلين بس، وبيظهر في لوحة المالك بفرع مميز type:"report-player" */
+      window.fbSubmitPlayerReport = function (doc, done) {
+        var finish = function (ok) { try { if (typeof done === "function") done(ok); } catch (e) {} };
+        if (!fbUser || !fbDb) { finish(false); return; }
+        try {
+          var d = { type: "report-player", status: "pending", ts: Date.now(), createdAt: new Date().toISOString(),
+            targetName: String((doc && doc.targetName) || "لاعب").slice(0, 40),
+            targetCode: String((doc && doc.targetCode) || "").slice(0, 64),
+            roomCode: String((doc && doc.roomCode) || "").slice(0, 16),
+            byUid: fbUser.uid, byName: fbUser.displayName || "" };
+          fbDb.collection("submissions").add(d).then(function () { finish(true); }).catch(function () { finish(false); });
+        } catch (e) { finish(false); }
+      };
 
       /* ================= الميزة ب+ج: لوحة المالك ومراجعة الاقتراحات ================= */
       var FB_SUBS = {}, FB_QMAP = null;
@@ -8404,6 +8587,13 @@
                 '<div class="dmeta">🚩 بلاغ عن سؤال • الفئة: ' + fbEsc(v.catLabel || catLbl) + " • من: " + fbEsc(v.byName || "لاعب") + (v.qid ? " • " + fbEsc(v.qid) : "") + "</div>" +
                 '<div>الصح المسجل: <b>' + fbEsc(v.correct || "") + "</b></div>" +
                 '<div class="dmeta">الاختيارات: ' + fbEsc((v.choices || v.wrongs || []).join(" • ")) + "</div>" +
+                '<div class="dash-actions"><button type="button" class="btn ghost" data-sub-act="reject" data-sub-id="' + fbEsc(d.id) + '" style="flex:1;padding:8px">إخفاء البلاغ ✕</button></div></div>';
+              return;
+            }
+            if (v.type === "report-player") {
+              /* ⚠️ بلاغ عن لاعب — بفرع مميز زي بلاغات الأسئلة بالظبط، وزرار إخفاء بعد المراجعة */
+              html += '<div class="dash-item"><div class="dq">⚠️ بلاغ عن لاعب: ' + fbEsc(v.targetName || "لاعب") + '</div>' +
+                '<div class="dmeta">⚠️ بلاغ عن لاعب • معرّف اللاعب: ' + fbEsc(v.targetCode || "—") + " • الأوضة: " + fbEsc(v.roomCode || "—") + " • من: " + fbEsc(v.byName || "لاعب") + "</div>" +
                 '<div class="dash-actions"><button type="button" class="btn ghost" data-sub-act="reject" data-sub-id="' + fbEsc(d.id) + '" style="flex:1;padding:8px">إخفاء البلاغ ✕</button></div></div>';
               return;
             }
