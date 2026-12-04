@@ -2190,6 +2190,11 @@
     function toast(msg) { var t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove("show"); }, 2200); }
     function copyText(text, okMsg) {
       function done() { toast(okMsg || "اتنسخ ✓"); }
+      function manual() {
+        /* النسخ التلقائي محظور في بعض الإطارات (زي itch) — نعرض النص للنسخ اليدوي بدل ما ندّعي إنه اتنسخ */
+        try { window.prompt("النسخ التلقائي مش متاح هنا — انسخ النص ده بنفسك:", text); }
+        catch (e) { toast("النسخ مش شغال هنا — النص: " + text); }
+      }
       if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(text).then(done).catch(function () { legacy(); });
       } else { legacy(); }
@@ -2198,8 +2203,9 @@
           var ta = document.createElement("textarea");
           ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
           document.body.appendChild(ta); ta.focus(); ta.select();
-          document.execCommand("copy"); document.body.removeChild(ta); done();
-        } catch (e) { toast("اضغط على الكود مطولًا لنسخه"); }
+          var ok = document.execCommand("copy"); document.body.removeChild(ta);
+          if (ok) { done(); } else { manual(); }
+        } catch (e) { manual(); }
       }
     }
     /* ===== فلتر كلمات وحشة: بيشتغل على الأسماء ورسائل الشات وبيستبدل الكلمة الوحشة بنجوم ===== */
